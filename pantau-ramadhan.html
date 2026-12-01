@@ -474,7 +474,7 @@
     <!-- MODAL 3: KONFIRMASI PARAF MASSAL (TANPA confirm())                    -->
     <!-- ===================================================================== -->
     <div id="modal-mass-paraf" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="animate-modal bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-md w-full p-6 space-y-4">
+        <div class="animate-modal bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-lg w-full p-6 space-y-4">
             <div class="flex items-start gap-3.5">
                 <div class="w-12 h-12 rounded-2xl bg-sky-100 dark:bg-sky-900/40 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl shrink-0">
                     <i class="fa-solid fa-check-double"></i>
@@ -484,6 +484,21 @@
                     <p id="mass-paraf-desc" class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed"></p>
                 </div>
             </div>
+
+            <!-- Pilihan Komentar Umum Ramadhan -->
+            <div class="space-y-2">
+                <label for="mass-paraf-note" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                    <i class="fa-solid fa-comment-dots text-emerald-500 mr-1"></i> Catatan Umum untuk Semua Siswa
+                </label>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" class="mass-praise-chip px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-[10px] font-bold transition cursor-pointer" data-text="MasyaAllah, luar biasa semangat ibadahnya hari ini! Terus jaga keistiqomahan sholat berjamaah, tadarus Al-Qur'an, dan amal kebaikannya. Semoga setiap langkah kita di bulan suci Ramadhan ini dilipatgandakan pahalanya oleh Allah SWT.">Istiqomah &amp; Pahala</button>
+                    <button type="button" class="mass-praise-chip px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-[10px] font-bold transition cursor-pointer" data-text="Alhamdulillah, terima kasih sudah disiplin mengisi jurnal hari ini. Mari terus tingkatkan semua amaliah Ramadhan dengan lebih baik agar menjadi pribadi yang bertakwa, berakhlak mulia, dan penuh keberkahan.">Disiplin &amp; Takwa</button>
+                    <button type="button" class="mass-praise-chip px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-900/30 hover:bg-sky-100 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 text-[10px] font-bold transition cursor-pointer" data-text="Barakallahu fiikum! Pertahankan semangat berpuasa dan berbuat kebaikan setiap hari. Semoga Allah SWT senantiasa melimpahkan kesehatan, kelancaran belajar, dan keberkahan untuk ananda sekeluarga.">Doa &amp; Keberkahan</button>
+                    <button type="button" class="mass-praise-chip px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 text-[10px] font-bold transition cursor-pointer" data-text="MasyaAllah, catatan ibadah yang sangat baik! Jangan lupa terus berbakti kepada orang tua, menjaga lisan, dan memperbanyak doa di bulan penuh ampunan ini.">Akhlak &amp; Orang Tua</button>
+                </div>
+                <textarea id="mass-paraf-note" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:border-emerald-500 outline-none resize-none">MasyaAllah, luar biasa semangat ibadahnya hari ini! Terus jaga keistiqomahan sholat berjamaah, tadarus Al-Qur'an, dan amal kebaikannya. Semoga setiap langkah kita di bulan suci Ramadhan ini dilipatgandakan pahalanya oleh Allah SWT.</textarea>
+            </div>
+
             <div class="flex justify-end gap-2 pt-2">
                 <button id="btn-cancel-mass" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition cursor-pointer">Batal</button>
                 <button id="btn-confirm-mass" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 transition cursor-pointer">
@@ -613,9 +628,9 @@
         const KEBAIKAN_LABELS = {
             ortu: 'Membantu Orang Tua',
             sedekah: 'Sedekah / Infak',
-            teman: 'Menolong Teman',
-            lisan: 'Menjaga Lisan & Medsos',
-            rumah: 'Merapikan Rumah / Kamar'
+            teman: 'Membuang Sampah Pada Tempatnya',
+            lisan: 'Tidak Berbicara Kotor',
+            rumah: 'Ikut serta merapikan Rumah'
         };
 
         // ---------------------------------------------------------------------
@@ -703,7 +718,7 @@
             if (connected) {
                 connBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/60';
                 connDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
-                connText.textContent = schoolLabel ? `Firebase (${schoolLabel})` : 'Terhubung Firebase';
+                connText.textContent = 'Tersinkron';
                 // Sembunyikan tombol Hubungkan Sekolah saat sudah terhubung dari login portal
                 if (btnConnect) btnConnect.classList.add('hidden');
             } else {
@@ -878,6 +893,8 @@
                 Object.entries(raw.kebaikan).forEach(([k, val]) => {
                     if (k === 'lain' && typeof val === 'string' && val.trim()) {
                         kebaikanList.push(val.trim());
+                    } else if (k === 'lain' && Array.isArray(val)) {
+                        val.forEach(item => { if (String(item).trim()) kebaikanList.push(String(item).trim()); });
                     } else if (val === true) {
                         kebaikanList.push(KEBAIKAN_LABELS[k] || k);
                     }
@@ -2079,10 +2096,11 @@
                 const d = getNormalizedDay(st.nis, day);
                 return d && !d.parafGuru && canManageStudent(st);
             });
+            const massNote = document.getElementById('mass-paraf-note').value.trim();
 
             let successCount = 0;
             for (const st of targets) {
-                const ok = await saveTeacherParaf(st.nis, day, true);
+                const ok = await saveTeacherParaf(st.nis, day, true, massNote);
                 if (ok) successCount++;
             }
 
@@ -2091,6 +2109,12 @@
             modalMassParaf.classList.add('hidden');
             renderAll();
             showToast(`Alhamdulillah! ${successCount} jurnal Hari ke-${day} berhasil diparaf.`);
+        });
+
+        document.querySelectorAll('.mass-praise-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.getElementById('mass-paraf-note').value = chip.dataset.text;
+            });
         });
 
         document.getElementById('btn-open-wa').addEventListener('click', () => {

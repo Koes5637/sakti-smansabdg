@@ -6,6 +6,7 @@
     <title>Papan Tulis Virtual (PTV) Matematika - SAKTI</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
@@ -158,7 +159,7 @@
                     <i class="fa-solid fa-chalkboard"></i>
                 </div>
                 <div class="leading-tight truncate">
-                    <h1 class="text-xs font-extrabold text-slate-800 tracking-tight">PTVirtual</h1>
+                    <h1 class="text-xs font-extrabold text-slate-800 tracking-tight">PTV Matematika</h1>
                     <p class="text-[10px] font-semibold text-teal-600">SAKTI • Interaktif</p>
                 </div>
             </div>
@@ -218,9 +219,9 @@
                 <i class="fa-solid fa-trash-can"></i>
             </button>
 
-            <button id="btn-export-png" class="h-9 px-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Unduh Papan Tulis sebagai PNG">
-                <i class="fa-solid fa-download"></i>
-                <span class="hidden xl:inline">PNG</span>
+            <button id="btn-open-save-modal" class="h-9 px-2.5 sm:px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition cursor-pointer" title="Simpan PDF, Simpan/Buka Proyek, &amp; Sesi Baru">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span class="hidden xl:inline">Simpan</span>
             </button>
 
             <button id="btn-fullscreen" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs transition cursor-pointer" title="Layar Penuh">
@@ -593,6 +594,97 @@
         </div>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: SIMPAN, BAGIKAN (PDF/PNG/PROYEK), & KELOLA SESI              -->
+    <!-- ===================================================================== -->
+    <div id="modal-save-share" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 max-w-md w-full overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-base">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-800">Simpan, Bagikan &amp; Sesi</h3>
+                        <p class="text-[11px] text-slate-500">Total aktif: <strong id="save-modal-page-count" class="text-teal-700">1 Halaman</strong></p>
+                    </div>
+                </div>
+                <button id="btn-close-save-modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-500 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4">
+                <!-- Nama File Materi -->
+                <div>
+                    <label for="input-session-filename" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Nama File / Judul Materi</label>
+                    <input type="text" id="input-session-filename" maxlength="50" placeholder="Contoh: Materi_Geometri_XI_IPA" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:border-teal-500 outline-none">
+                </div>
+
+                <!-- 1. Bagikan ke Siswa -->
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Bagikan ke Siswa</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-export-pdf" class="p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-left flex items-center gap-2.5 transition cursor-pointer">
+                            <i class="fa-solid fa-file-pdf text-lg shrink-0"></i>
+                            <div class="leading-tight">
+                                <div class="text-xs font-extrabold">Semua (PDF)</div>
+                                <div class="text-[10px] opacity-80">Gabung semua hal</div>
+                            </div>
+                        </button>
+                        <button id="btn-export-png" class="p-3 rounded-2xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-700 text-left flex items-center gap-2.5 transition cursor-pointer">
+                            <i class="fa-regular fa-image text-lg shrink-0"></i>
+                            <div class="leading-tight">
+                                <div class="text-xs font-extrabold">Hal Ini (PNG)</div>
+                                <div class="text-[10px] opacity-80">1 gambar layar</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. Simpan & Buka Kembali (Bisa Diedit Ulang) -->
+                <div class="space-y-1.5">
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Proyek Dapat Diedit Kembali</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-save-project" class="p-3 rounded-2xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-left flex items-center gap-2.5 transition cursor-pointer">
+                            <i class="fa-solid fa-file-export text-base shrink-0"></i>
+                            <div class="leading-tight">
+                                <div class="text-xs font-extrabold">Simpan Proyek</div>
+                                <div class="text-[10px] opacity-80">File .ptv.json</div>
+                            </div>
+                        </button>
+                        <label class="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-left flex items-center gap-2.5 transition cursor-pointer">
+                            <i class="fa-solid fa-folder-open text-base text-amber-600 shrink-0"></i>
+                            <div class="leading-tight">
+                                <div class="text-xs font-extrabold">Buka Proyek</div>
+                                <div class="text-[10px] opacity-80">Muat .ptv.json</div>
+                            </div>
+                            <input type="file" id="input-load-project" accept=".json,.ptv.json,application/json" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Opsi Hapus Otomatis Setelah Disimpan -->
+                <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50/70 border border-amber-200/80 cursor-pointer">
+                    <input type="checkbox" id="chk-auto-clear-after-save" class="mt-0.5 accent-teal-600 rounded cursor-pointer">
+                    <span class="text-[11px] font-semibold text-amber-900 leading-snug">
+                        Hapus semua halaman otomatis setelah menyimpan <strong>PDF</strong> atau <strong>Proyek</strong> (langsung mulai sesi baru).
+                    </span>
+                </label>
+
+                <!-- 3. Kelola Halaman / Sesi Baru -->
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                    <button id="btn-delete-current-page" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-200 text-slate-600 hover:text-rose-600 text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer">
+                        <i class="fa-solid fa-file-circle-minus"></i> Hapus Halaman Ini
+                    </button>
+                    <button id="btn-new-session" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                        <i class="fa-solid fa-broom"></i> <span id="new-session-label">Sesi Baru (Hapus Semua)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notifikasi -->
     <div id="toast-box" class="toast-hidden fixed bottom-5 left-1/2 z-[70] px-4 py-2 rounded-full bg-slate-900/95 text-white text-xs font-bold shadow-xl whitespace-nowrap">
         <span id="toast-msg">Notifikasi</span>
@@ -686,7 +778,7 @@
             const btnRedo = document.getElementById('btn-redo');
             const imageUploadInput = document.getElementById('image-upload-input');
             const btnClearPage = document.getElementById('btn-clear-page');
-            const btnExportPng = document.getElementById('btn-export-png');
+            const btnOpenSaveModal = document.getElementById('btn-open-save-modal');
             const btnFullscreen = document.getElementById('btn-fullscreen');
             const iconFullscreen = document.getElementById('icon-fullscreen');
 
@@ -725,6 +817,19 @@
             const customTplCount = document.getElementById('custom-tpl-count');
             const modalSaveTpl = document.getElementById('modal-save-tpl');
             const inputTplName = document.getElementById('input-tpl-name');
+
+            const modalSaveShare = document.getElementById('modal-save-share');
+            const saveModalPageCount = document.getElementById('save-modal-page-count');
+            const inputSessionFilename = document.getElementById('input-session-filename');
+            const btnExportPdf = document.getElementById('btn-export-pdf');
+            const btnExportPng = document.getElementById('btn-export-png');
+            const btnSaveProject = document.getElementById('btn-save-project');
+            const inputLoadProject = document.getElementById('input-load-project');
+            const chkAutoClearAfterSave = document.getElementById('chk-auto-clear-after-save');
+            const btnDeleteCurrentPage = document.getElementById('btn-delete-current-page');
+            const btnNewSession = document.getElementById('btn-new-session');
+            const newSessionLabel = document.getElementById('new-session-label');
+            let newSessionArmed = false;
 
             // -----------------------------------------------------------------
             // 3. UTILITAS UMUM, TOAST, HISTORY, & GEOMETRI
@@ -1055,8 +1160,8 @@
             // -----------------------------------------------------------------
             // 6. RENDER LATAR & OBJEK UTAMA
             // -----------------------------------------------------------------
-            function renderBackground(targetCtx = bgCtx, width = bgCanvas.width, height = bgCanvas.height) {
-                const bg = currentPage().bg;
+            function renderBackground(targetCtx = bgCtx, width = bgCanvas.width, height = bgCanvas.height, bgType = currentPage().bg) {
+                const bg = bgType;
                 targetCtx.save();
                 targetCtx.clearRect(0, 0, width, height);
 
@@ -2960,18 +3065,234 @@
                 showToast('Halaman dibersihkan');
             });
 
-            btnExportPng.addEventListener('click', () => {
+            // Helper muat gambar asinkron & render 1 halaman ke kanvas ekspor
+            function loadImageAsync(src) {
+                return new Promise((resolve) => {
+                    if (!src) return resolve(null);
+                    if (imageCache.has(src)) {
+                        const cached = imageCache.get(src);
+                        if (cached.complete && cached.naturalWidth > 0) return resolve(cached);
+                    }
+                    const img = new Image();
+                    img.onload = () => { imageCache.set(src, img); resolve(img); };
+                    img.onerror = () => resolve(null);
+                    img.src = src;
+                });
+            }
+
+            async function ensurePageImagesLoaded(objects) {
+                const urls = [];
+                function collect(list) {
+                    (list || []).forEach(o => {
+                        if ((o.type === 'image' || o.type === 'fill-layer') && o.src) urls.push(o.src);
+                        if (o.type === 'group' && o.children) collect(o.children);
+                    });
+                }
+                collect(objects);
+                await Promise.all(urls.map(loadImageAsync));
+            }
+
+            async function renderPageToCanvas(page) {
+                await ensurePageImagesLoaded(page.objects);
                 const exp = document.createElement('canvas');
-                exp.width = mainCanvas.width;
-                exp.height = mainCanvas.height;
+                exp.width = Math.max(800, mainCanvas.width);
+                exp.height = Math.max(450, mainCanvas.height);
                 const ectx = exp.getContext('2d');
-                renderBackground(ectx, exp.width, exp.height);
-                ectx.drawImage(mainCanvas, 0, 0);
+                renderBackground(ectx, exp.width, exp.height, page.bg);
+                (page.objects || []).forEach(o => drawObject(ectx, o));
+                return exp;
+            }
+
+            function getSafeFileName() {
+                const raw = (inputSessionFilename.value || '').trim();
+                const d = new Date();
+                const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+                return (raw || `Materi_PTV_SAKTI_${stamp}`).replace(/[^a-zA-Z0-9_\-\s]/g, '').replace(/\s+/g, '_');
+            }
+
+            function resetAllPages(silent = false) {
+                commitTextEditor();
+                state.pages = [createPage('plain')];
+                state.currentPageIndex = 0;
+                state.selectedIds = [];
+                state.editingVerticesId = null;
+                state.activeVertexIdx = -1;
+                state.angleDraft = null;
+                setHint('');
+                updatePageUI();
+                renderBackground();
+                renderMain();
+                updateFloatingBar();
+                if (!silent) showToast('Sesi baru dimulai (1 / 1 halaman bersih)');
+            }
+
+            function deleteCurrentPage() {
+                commitTextEditor();
+                if (state.pages.length <= 1) {
+                    currentPage().objects = [];
+                    state.selectedIds = [];
+                    state.editingVerticesId = null;
+                    commitHistory();
+                    renderMain();
+                    updateFloatingBar();
+                    showToast('Halaman 1 dibersihkan');
+                    return;
+                }
+                state.pages.splice(state.currentPageIndex, 1);
+                if (state.currentPageIndex >= state.pages.length) {
+                    state.currentPageIndex = state.pages.length - 1;
+                }
+                state.selectedIds = [];
+                state.editingVerticesId = null;
+                updatePageUI();
+                renderBackground();
+                renderMain();
+                updateFloatingBar();
+                showToast(`Halaman dihapus (tersisa ${state.pages.length} halaman)`);
+            }
+
+            btnOpenSaveModal.addEventListener('click', () => {
+                commitTextEditor();
+                newSessionArmed = false;
+                newSessionLabel.textContent = 'Sesi Baru (Hapus Semua)';
+                saveModalPageCount.textContent = `${state.pages.length} Halaman (aktif Hal ${state.currentPageIndex + 1})`;
+                if (!inputSessionFilename.value.trim()) {
+                    const d = new Date();
+                    inputSessionFilename.value = `Materi_PTV_${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
+                }
+                modalSaveShare.classList.remove('hidden');
+            });
+            document.getElementById('btn-close-save-modal').addEventListener('click', () => modalSaveShare.classList.add('hidden'));
+
+            // 1. Ekspor Semua Halaman ke 1 File PDF
+            btnExportPdf.addEventListener('click', async () => {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    showToast('Pustaka PDF belum termuat, periksa koneksi internet');
+                    return;
+                }
+                const origHtml = btnExportPdf.innerHTML;
+                btnExportPdf.disabled = true;
+                btnExportPdf.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-base"></i><span class="text-xs font-extrabold">Menyusun PDF...</span>';
+
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const w = Math.max(800, mainCanvas.width);
+                    const h = Math.max(450, mainCanvas.height);
+                    const orientation = w >= h ? 'landscape' : 'portrait';
+                    const pdf = new jsPDF({ orientation, unit: 'px', format: [w, h], hotfixes: ['px_scaling'] });
+
+                    for (let i = 0; i < state.pages.length; i++) {
+                        if (i > 0) pdf.addPage([w, h], orientation);
+                        const pageCanvas = await renderPageToCanvas(state.pages[i]);
+                        pdf.addImage(pageCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, w, h);
+                    }
+
+                    const fname = `${getSafeFileName()}.pdf`;
+                    pdf.save(fname);
+                    modalSaveShare.classList.add('hidden');
+
+                    if (chkAutoClearAfterSave.checked) {
+                        resetAllPages(true);
+                        showToast(`PDF (${state.pages.length} hal) diunduh & sesi baru dimulai`);
+                    } else {
+                        showToast(`Berhasil mengunduh ${fname}`);
+                    }
+                } catch (err) {
+                    console.error('Gagal ekspor PDF:', err);
+                    showToast('Gagal membuat file PDF');
+                } finally {
+                    btnExportPdf.disabled = false;
+                    btnExportPdf.innerHTML = origHtml;
+                }
+            });
+
+            // 2. Ekspor Halaman Aktif ke PNG
+            btnExportPng.addEventListener('click', async () => {
+                const exp = await renderPageToCanvas(currentPage());
                 const a = document.createElement('a');
-                a.download = `PTV_Matematika_Hal${state.currentPageIndex + 1}.png`;
+                a.download = `${getSafeFileName()}_Hal${state.currentPageIndex + 1}.png`;
                 a.href = exp.toDataURL('image/png');
                 a.click();
-                showToast('Papan tulis berhasil diunduh (PNG)');
+                modalSaveShare.classList.add('hidden');
+                showToast('Halaman aktif diunduh (PNG)');
+            });
+
+            // 3. Simpan Seluruh Halaman sebagai Proyek (.ptv.json) agar bisa diedit kembali
+            btnSaveProject.addEventListener('click', () => {
+                const payload = {
+                    app: 'PTV_SAKTI',
+                    version: 1,
+                    savedAt: new Date().toISOString(),
+                    pages: state.pages.map(p => ({ bg: p.bg, objects: p.objects }))
+                };
+                const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+                const a = document.createElement('a');
+                const fname = `${getSafeFileName()}.ptv.json`;
+                a.href = URL.createObjectURL(blob);
+                a.download = fname;
+                a.click();
+                modalSaveShare.classList.add('hidden');
+
+                if (chkAutoClearAfterSave.checked) {
+                    resetAllPages(true);
+                    showToast(`Proyek disimpan & sesi baru dimulai`);
+                } else {
+                    showToast(`Proyek disimpan (${fname})`);
+                }
+            });
+
+            // 4. Buka Kembali Proyek (.ptv.json) untuk Dilanjutkan / Diedit
+            inputLoadProject.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = async (ev) => {
+                    try {
+                        const parsed = JSON.parse(ev.target.result);
+                        if (!parsed || !Array.isArray(parsed.pages) || parsed.pages.length === 0) {
+                            throw new Error('Format proyek tidak valid');
+                        }
+                        state.pages = parsed.pages.map(p => {
+                            const pg = createPage(p.bg || 'plain');
+                            pg.objects = Array.isArray(p.objects) ? p.objects : [];
+                            pg.history = [JSON.stringify(pg.objects)];
+                            pg.historyIndex = 0;
+                            return pg;
+                        });
+                        state.currentPageIndex = 0;
+                        state.selectedIds = [];
+                        state.editingVerticesId = null;
+                        await ensurePageImagesLoaded(currentPage().objects);
+                        updatePageUI();
+                        renderBackground();
+                        renderMain();
+                        updateFloatingBar();
+                        modalSaveShare.classList.add('hidden');
+                        showToast(`Proyek dimuat (${state.pages.length} halaman siap diedit)`);
+                    } catch (_) {
+                        showToast('File proyek .ptv.json tidak valid');
+                    }
+                };
+                reader.readAsText(file);
+                e.target.value = '';
+            });
+
+            // 5. Hapus Halaman Ini & Sesi Baru (Hapus Semua Halaman, Konfirmasi 2-Klik)
+            btnDeleteCurrentPage.addEventListener('click', () => {
+                deleteCurrentPage();
+                saveModalPageCount.textContent = `${state.pages.length} Halaman (aktif Hal ${state.currentPageIndex + 1})`;
+            });
+
+            btnNewSession.addEventListener('click', () => {
+                if (!newSessionArmed) {
+                    newSessionArmed = true;
+                    newSessionLabel.textContent = 'Klik Lagi untuk Hapus Semua';
+                    showToast('Klik sekali lagi untuk menghapus semua halaman');
+                    return;
+                }
+                newSessionArmed = false;
+                modalSaveShare.classList.add('hidden');
+                resetAllPages();
             });
 
             btnFullscreen.addEventListener('click', () => {

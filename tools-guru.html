@@ -783,7 +783,6 @@
             const winnerIndex = validIndices[randomValidIndex];
             const winnerName = wheelNames[winnerIndex];
             
-            // Kalkulasi matematika rotasi (berhenti acak di dalam area warna pemenang)
             // Kalkulasi matematika rotasi (dengan efek dramatis nyaris di garis batas)
             const sliceAngle = 360 / wheelNames.length;
             let offsetRatio;
@@ -956,6 +955,9 @@
                         }
                         groups[minIndex].push(s);
                     });
+
+                    // Acak urutan anggota di dalam setiap kelompok agar siswa pilihan manual tidak selalu di nomor urut 1-2
+                    groups.forEach(g => shuffleArray(g));
 
                     renderGroupResults(groups);
                     document.getElementById('btn-reset-group').classList.remove('hidden');

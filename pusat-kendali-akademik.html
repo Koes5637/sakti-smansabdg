@@ -455,6 +455,111 @@
                     </div>
                 </div>
 				
+				<!-- Panel Identitas, Kepala Sekolah & Kop Surat -->
+                <div class="glass-panel p-6 rounded-2xl border border-gray-200 dark:border-gray-700 mt-4 shadow-sm">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800 dark:text-white flex items-center gap-2">
+                                <i class="fa-solid fa-school text-blue-600"></i> Identitas, Kepala Sekolah & Kop Surat
+                            </h3>
+                            <p class="text-xs text-gray-500">Data ini digunakan otomatis sebagai kop surat resmi dan kolom pengesahan Kepala Sekolah saat mencetak dokumen.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Kolom Kiri: Form Isian -->
+                        <div class="lg:col-span-6 space-y-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Logo Sekolah (Kiri)</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="file" id="profil-logo-kiri-input" accept="image/*" onchange="window.handleUploadLogo('kiri', this)" class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border rounded-lg border-gray-300 dark:border-gray-700 p-1">
+                                        <button type="button" onclick="window.hapusLogoProfil('kiri')" title="Hapus Logo Kiri" class="px-2.5 py-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-bold"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Logo Instansi/Dinas (Kanan - Opsional)</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="file" id="profil-logo-kanan-input" accept="image/*" onchange="window.handleUploadLogo('kanan', this)" class="w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer border rounded-lg border-gray-300 dark:border-gray-700 p-1">
+                                        <button type="button" onclick="window.hapusLogoProfil('kanan')" title="Hapus Logo Kanan" class="px-2.5 py-2 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs font-bold"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Baris 1 Kop (Nama Yayasan / Pemerintah Daerah / Dinas)</label>
+                                <input type="text" id="profil-instansi" oninput="window.updatePreviewKop()" placeholder="Contoh: PEMERINTAH PROVINSI JAWA BARAT / YAYASAN PENDIDIKAN..." class="w-full p-2.5 text-sm border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Baris 2 Kop (Nama Satuan Pendidikan / Sekolah)</label>
+                                <input type="text" id="profil-nama-sekolah" oninput="window.updatePreviewKop()" placeholder="Contoh: SMA NEGERI 1 NUSANTARA" class="w-full p-2.5 text-sm font-bold border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Baris 3 Kop (Alamat Lengkap, Telepon, Email, Website, NPSN)</label>
+                                <textarea id="profil-alamat-sekolah" rows="2" oninput="window.updatePreviewKop()" placeholder="Contoh: Jl. Pendidikan No. 10, Telp. (022) 123456 | Email: info@sekolah.sch.id | NPSN: 20201234" class="w-full p-2.5 text-xs border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Kota/Kabupaten</label>
+                                    <input type="text" id="profil-kota" oninput="window.updatePreviewKop()" placeholder="Contoh: Bandung" class="w-full p-2.5 text-sm border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Nama Kepala Sekolah</label>
+                                    <input type="text" id="profil-kepsek" oninput="window.updatePreviewKop()" placeholder="Nama Lengkap & Gelar" class="w-full p-2.5 text-sm border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">NIP / NIY Kepala Sekolah</label>
+                                    <input type="text" id="profil-nip-kepsek" oninput="window.updatePreviewKop()" placeholder="Kosongkan jika tidak ada" class="w-full p-2.5 text-sm border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+
+                            <button type="button" id="btn-simpan-profil-sekolah" onclick="window.simpanProfilSekolah()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg text-sm shadow-md transition-colors flex items-center justify-center gap-2 mt-2">
+                                <i class="fa-solid fa-floppy-disk"></i> Simpan Identitas & Kop Sekolah
+                            </button>
+                        </div>
+
+                        <!-- Kolom Kanan: Live Preview Kop Surat -->
+                        <div class="lg:col-span-6 flex flex-col">
+                            <span class="text-xs font-bold text-gray-500 dark:text-gray-400 mb-2"><i class="fa-solid fa-eye mr-1"></i> Pratinjau Tampilan Cetak (Kop Surat & Pengesahan)</span>
+                            <div class="flex-1 bg-white text-black p-5 rounded-xl border border-gray-300 shadow-inner flex flex-col justify-between font-serif">
+                                <!-- Area Kop Surat -->
+                                <div class="flex items-center justify-between gap-3 border-b-4 border-double border-black pb-3">
+                                    <div class="w-16 h-16 flex-shrink-0 flex items-center justify-center">
+                                        <img id="preview-logo-kiri" src="" alt="Logo Kiri" class="max-h-16 max-w-16 object-contain hidden">
+                                        <div id="placeholder-logo-kiri" class="w-14 h-14 border border-dashed border-gray-300 rounded flex items-center justify-center text-[9px] text-gray-400 text-center font-sans">Logo Kiri</div>
+                                    </div>
+                                    <div class="flex-1 text-center leading-tight">
+                                        <div id="preview-instansi" class="text-xs font-bold uppercase tracking-wide">NAMA YAYASAN / DINAS PENDIDIKAN</div>
+                                        <div id="preview-nama-sekolah" class="text-base font-extrabold uppercase my-0.5">NAMA SEKOLAH ANDA</div>
+                                        <div id="preview-alamat-sekolah" class="text-[10px] text-gray-700 leading-snug">Alamat lengkap sekolah, nomor telepon, email, dan NPSN akan tampil di sini</div>
+                                    </div>
+                                    <div id="wadah-logo-kanan" class="w-16 h-16 flex-shrink-0 flex items-center justify-center hidden">
+                                        <img id="preview-logo-kanan" src="" alt="Logo Kanan" class="max-h-16 max-w-16 object-contain">
+                                    </div>
+                                </div>
+
+                                <!-- Simulasi Isi & Tanda Tangan Kepala Sekolah -->
+                                <div class="my-4 text-center text-[11px] text-gray-400 italic font-sans">
+                                    [ Area Isi Dokumen / Jadwal Pelajaran / Leger Nilai ]
+                                </div>
+
+                                <div class="flex justify-end mt-2">
+                                    <div class="text-left text-xs leading-snug min-w-[180px]">
+                                        <div id="preview-kota-tanggal">Kota, 14 Desember 2026</div>
+                                        <div>Kepala Sekolah,</div>
+                                        <div class="h-12"></div>
+                                        <div id="preview-kepsek" class="font-bold underline">Nama Kepala Sekolah</div>
+                                        <div id="preview-nip-kepsek" class="text-[11px]">NIP. -</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+				
 				<!-- Panel Sandi & Piket (Eks Setup Sekolah) -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-2">
                     <!-- Pengaturan Sandi Akses -->
@@ -1161,6 +1266,7 @@
                     initDashboard();
                     loadEvents();
                     preloadRekapData();
+					window.muatProfilSekolah();
                 })
                 .catch((err) => {
                     console.error("Gagal autentikasi Firebase Sekolah:", err);
@@ -3188,6 +3294,150 @@
             
 			XLSX.writeFile(wb, "Jadwal_Pelajaran_SAKTI.xlsx");
             window.showToast("File Excel Berhasil Diunduh!", "📊");
+        };
+		
+		// --- SISTEM IDENTITAS, KEPALA SEKOLAH & KOP SURAT ---
+        window.profilSekolahData = {
+            instansi: '',
+            namaSekolah: '',
+            alamatSekolah: '',
+            kota: '',
+            kepsek: '',
+            nipKepsek: '',
+            logoKiri: '',
+            logoKanan: ''
+        };
+
+        window.handleUploadLogo = (posisi, input) => {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    // Kompres otomatis ke tinggi maks 150px (format PNG agar transparansi tetap terjaga)
+                    const canvas = document.createElement('canvas');
+                    const maxH = 150;
+                    const scale = img.height > maxH ? maxH / img.height : 1;
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedBase64 = canvas.toDataURL('image/png');
+
+                    if (posisi === 'kiri') window.profilSekolahData.logoKiri = compressedBase64;
+                    if (posisi === 'kanan') window.profilSekolahData.logoKanan = compressedBase64;
+                    window.updatePreviewKop();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.hapusLogoProfil = (posisi) => {
+            if (posisi === 'kiri') {
+                window.profilSekolahData.logoKiri = '';
+                const el = document.getElementById('profil-logo-kiri-input');
+                if (el) el.value = '';
+            }
+            if (posisi === 'kanan') {
+                window.profilSekolahData.logoKanan = '';
+                const el = document.getElementById('profil-logo-kanan-input');
+                if (el) el.value = '';
+            }
+            window.updatePreviewKop();
+        };
+
+        window.updatePreviewKop = () => {
+            const instansi = document.getElementById('profil-instansi')?.value.trim() || 'NAMA YAYASAN / DINAS PENDIDIKAN';
+            const namaSekolah = document.getElementById('profil-nama-sekolah')?.value.trim() || 'NAMA SEKOLAH ANDA';
+            const alamat = document.getElementById('profil-alamat-sekolah')?.value.trim() || 'Alamat lengkap sekolah, nomor telepon, email, dan NPSN akan tampil di sini';
+            const kota = document.getElementById('profil-kota')?.value.trim() || 'Kota';
+            const kepsek = document.getElementById('profil-kepsek')?.value.trim() || 'Nama Kepala Sekolah';
+            const nip = document.getElementById('profil-nip-kepsek')?.value.trim();
+
+            document.getElementById('preview-instansi').textContent = instansi;
+            document.getElementById('preview-nama-sekolah').textContent = namaSekolah;
+            document.getElementById('preview-alamat-sekolah').textContent = alamat;
+
+            const tglSekarang = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('preview-kota-tanggal').textContent = `${kota}, ${tglSekarang}`;
+            document.getElementById('preview-kepsek').textContent = kepsek;
+            document.getElementById('preview-nip-kepsek').textContent = nip ? `NIP. ${nip}` : '';
+
+            // Update Pratinjau Logo Kiri
+            const imgKiri = document.getElementById('preview-logo-kiri');
+            const phKiri = document.getElementById('placeholder-logo-kiri');
+            if (window.profilSekolahData.logoKiri) {
+                imgKiri.src = window.profilSekolahData.logoKiri;
+                imgKiri.classList.remove('hidden');
+                phKiri.classList.add('hidden');
+            } else {
+                imgKiri.classList.add('hidden');
+                phKiri.classList.remove('hidden');
+            }
+
+            // Update Pratinjau Logo Kanan
+            const wadahKanan = document.getElementById('wadah-logo-kanan');
+            const imgKanan = document.getElementById('preview-logo-kanan');
+            if (window.profilSekolahData.logoKanan) {
+                imgKanan.src = window.profilSekolahData.logoKanan;
+                wadahKanan.classList.remove('hidden');
+            } else {
+                wadahKanan.classList.add('hidden');
+            }
+        };
+
+        window.muatProfilSekolah = async () => {
+            if (!db) return;
+            try {
+                const snap = await getDoc(doc(db, 'sekolah_settings', 'profil_sekolah'));
+                if (snap.exists()) {
+                    const d = snap.data();
+                    window.profilSekolahData = { ...window.profilSekolahData, ...d };
+                    if (document.getElementById('profil-instansi')) document.getElementById('profil-instansi').value = d.instansi || '';
+                    if (document.getElementById('profil-nama-sekolah')) document.getElementById('profil-nama-sekolah').value = d.namaSekolah || '';
+                    if (document.getElementById('profil-alamat-sekolah')) document.getElementById('profil-alamat-sekolah').value = d.alamatSekolah || '';
+                    if (document.getElementById('profil-kota')) document.getElementById('profil-kota').value = d.kota || '';
+                    if (document.getElementById('profil-kepsek')) document.getElementById('profil-kepsek').value = d.kepsek || '';
+                    if (document.getElementById('profil-nip-kepsek')) document.getElementById('profil-nip-kepsek').value = d.nipKepsek || '';
+                }
+                window.updatePreviewKop();
+            } catch (e) {
+                console.error("Gagal memuat profil sekolah:", e);
+            }
+        };
+
+        window.simpanProfilSekolah = async () => {
+            const btn = document.getElementById('btn-simpan-profil-sekolah');
+            const origHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Menyimpan...';
+            btn.disabled = true;
+
+            try {
+                const payload = {
+                    instansi: document.getElementById('profil-instansi').value.trim(),
+                    namaSekolah: document.getElementById('profil-nama-sekolah').value.trim(),
+                    alamatSekolah: document.getElementById('profil-alamat-sekolah').value.trim(),
+                    kota: document.getElementById('profil-kota').value.trim(),
+                    kepsek: document.getElementById('profil-kepsek').value.trim(),
+                    nipKepsek: document.getElementById('profil-nip-kepsek').value.trim(),
+                    logoKiri: window.profilSekolahData.logoKiri || '',
+                    logoKanan: window.profilSekolahData.logoKanan || '',
+                    updatedAt: new Date().toISOString()
+                };
+
+                await setDoc(doc(db, 'sekolah_settings', 'profil_sekolah'), payload, { merge: true });
+                window.profilSekolahData = payload;
+                window.showToast('Identitas & Kop Surat Sekolah tersimpan!', '✅');
+            } catch (e) {
+                alert('Gagal menyimpan profil sekolah: ' + e.message);
+            } finally {
+                btn.innerHTML = origHTML;
+                btn.disabled = false;
+            }
         };
 		
     </script>

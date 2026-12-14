@@ -146,6 +146,31 @@
     <!-- ===================================================================== -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 space-y-5">
 
+        <!-- 0. PANEL KONTROL AKTIVASI BUKU RAMADHAN (SEMUA GURU) -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+            <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+                <div id="ramadhan-ctrl-icon" class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg shrink-0 transition-colors">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Status Buku Ramadhan Siswa:</span>
+                        <span id="ramadhan-ctrl-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-300/60 dark:border-rose-700/60">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> NONAKTIF (TERKUNCI)
+                        </span>
+                    </div>
+                    <p id="ramadhan-ctrl-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                        Kartu Buku Ramadhan di dashboard siswa saat ini terkunci hingga diaktifkan oleh guru.
+                    </p>
+                </div>
+            </div>
+
+            <button type="button" id="btn-toggle-ramadhan" class="h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm active:scale-95 transition shrink-0 cursor-pointer">
+                <i class="fa-solid fa-power-off"></i>
+                <span>Aktifkan Buku Ramadhan</span>
+            </button>
+        </section>
+
         <!-- 1. TOOLBAR FILTER & AKSI CEPAT -->
         <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
@@ -584,6 +609,70 @@
         </div>
     </div>
 
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: KONFIRMASI AKTIVASI BUKU RAMADHAN                           -->
+    <!-- ===================================================================== -->
+    <div id="modal-ramadhan-activate" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="animate-modal bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-mosque"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-800 dark:text-white">Aktifkan Buku Ramadhan?</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pembukaan Akses Jurnal Ibadah Siswa</p>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed space-y-1.5">
+                <p>Setelah diaktifkan, seluruh siswa yang login di Dashboard Siswa akan langsung dapat membuka dan mengisi <strong>Buku Ramadhan Digital</strong>.</p>
+                <p class="text-[11px] opacity-85">Pastikan bulan suci Ramadhan sudah tiba atau sekolah siap memulai pengisian jurnal.</p>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" id="btn-cancel-activate" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="btn-confirm-activate" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md flex items-center gap-1.5 transition cursor-pointer">
+                    <i class="fa-solid fa-power-off"></i>
+                    <span>Ya, Aktifkan Sekarang</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6: PERINGATAN KERAS LARANGAN MENONAKTIFKAN SAAT RAMADHAN        -->
+    <!-- ===================================================================== -->
+    <div id="modal-ramadhan-deactivate" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="animate-modal bg-white dark:bg-slate-900 rounded-3xl border-2 border-rose-500/70 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-start gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <h3 class="text-base font-extrabold text-rose-600 dark:text-rose-400">Dilarang Menonaktifkan Saat Ramadhan!</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Peringatan Keamanan Akses Jurnal Siswa</p>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-xs text-rose-900 dark:text-rose-200 leading-relaxed space-y-2">
+                <p><strong>Buku Ramadhan saat ini SUDAH AKTIF.</strong></p>
+                <p>Apabila bulan Ramadhan sedang berlangsung, fitur ini <strong>DILARANG dinonaktifkan</strong> karena akan langsung mengunci akses jurnal ibadah seluruh siswa di sekolah.</p>
+                <p class="text-[11px] opacity-85">Hanya lanjutkan penonaktifan apabila tombol aktivasi tadi tidak sengaja tertekan sebelum bulan Ramadhan dimulai.</p>
+            </div>
+
+            <div class="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-1">
+                <button type="button" id="btn-cancel-deactivate" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
+                    Batalkan (Biarkan Tetap Aktif)
+                </button>
+                <button type="button" id="btn-confirm-deactivate" class="px-3.5 py-2.5 rounded-xl bg-slate-200 hover:bg-rose-600 text-slate-700 hover:text-white dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-rose-600 text-xs font-bold transition cursor-pointer">
+                    Tetap Nonaktifkan
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notifikasi Melayang -->
     <div id="toast-box" class="toast-hidden fixed bottom-6 left-1/2 z-[70] px-4 py-2.5 rounded-full bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs font-bold shadow-xl backdrop-blur-md flex items-center gap-2">
         <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
@@ -596,7 +685,7 @@
     <script type="module">
         import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
         import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-        import { getFirestore, collection, doc, getDoc, getDocs, setDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+        import { getFirestore, collection, doc, getDoc, getDocs, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
         // ---------------------------------------------------------------------
         // 1. KONFIGURASI FIREBASE MASTER & KONSTANTA
@@ -647,6 +736,8 @@
             activeTab: 'daily', // 'daily' | 'matrix'
             detailTarget: null, // { nis, day }
             toastTimer: null,
+            ramadhanActive: false,
+            ramadhanUpdatedBy: '',
             userAccess: {       // Hak akses: 'admin' | 'wali' | 'guru' | 'demo'
                 role: 'demo',
                 name: 'Mode Pratinjau',
@@ -815,6 +906,72 @@
             btnMass.classList.toggle('hidden', !canManage);
             btnWa.classList.toggle('hidden', !canManage);
             readonlyNotice.classList.toggle('hidden', canManage);
+        }
+
+        // Perbarui tampilan panel saklar Buku Ramadhan di header konten
+        function updateRamadhanControlUI() {
+            const iconBox = document.getElementById('ramadhan-ctrl-icon');
+            const badge = document.getElementById('ramadhan-ctrl-badge');
+            const desc = document.getElementById('ramadhan-ctrl-desc');
+            const btn = document.getElementById('btn-toggle-ramadhan');
+            if (!iconBox || !badge || !desc || !btn) return;
+
+            if (state.ramadhanActive) {
+                iconBox.className = 'w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0 transition-colors';
+                iconBox.innerHTML = '<i class="fa-solid fa-lock-open"></i>';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/60';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> AKTIF (DIBUKA UNTUK SISWA)';
+                const byInfo = state.ramadhanUpdatedBy ? ` (Diaktifkan oleh ${escapeHtml(state.ramadhanUpdatedBy)})` : '';
+                desc.innerHTML = `Seluruh siswa sudah dapat membuka jurnal ibadah di dashboard.${byInfo} <strong>Jangan dinonaktifkan selama bulan Ramadhan.</strong>`;
+                btn.className = 'h-10 px-4 rounded-xl bg-slate-200 hover:bg-rose-600 text-slate-700 hover:text-white dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-rose-600 text-xs font-extrabold flex items-center justify-center gap-2 transition shrink-0 cursor-pointer';
+                btn.innerHTML = '<i class="fa-solid fa-lock"></i><span>Nonaktifkan</span>';
+            } else {
+                iconBox.className = 'w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-lg shrink-0 transition-colors';
+                iconBox.innerHTML = '<i class="fa-solid fa-lock"></i>';
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-300/60 dark:border-rose-700/60';
+                badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> NONAKTIF (TERKUNCI)';
+                desc.textContent = 'Kartu Buku Ramadhan di dashboard siswa saat ini terkunci hingga diaktifkan oleh guru.';
+                btn.className = 'h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm active:scale-95 transition shrink-0 cursor-pointer';
+                btn.innerHTML = '<i class="fa-solid fa-power-off"></i><span>Aktifkan Buku Ramadhan</span>';
+            }
+        }
+
+        // Simpan perubahan status aktif/nonaktif Buku Ramadhan ke Firestore (atau Demo)
+        async function setRamadhanStatus(nextActive) {
+            const actorName = state.userAccess.name || safeGetStorage('cbt_user_id') || 'Guru';
+
+            if (state.isDemo || !state.db) {
+                state.ramadhanActive = nextActive;
+                state.ramadhanUpdatedBy = actorName;
+                safeSetStorage('sakti_demo_ramadhan_aktif', nextActive ? '1' : '0');
+                updateRamadhanControlUI();
+                showToast(nextActive
+                    ? '[Mode Pratinjau] Buku Ramadhan diaktifkan'
+                    : '[Mode Pratinjau] Buku Ramadhan dinonaktifkan'
+                );
+                return true;
+            }
+
+            try {
+                await setDoc(doc(state.db, 'pengaturan', 'ramadhan'), {
+                    aktif: nextActive,
+                    diubahOleh: actorName,
+                    updatedAt: serverTimestamp()
+                }, { merge: true });
+
+                state.ramadhanActive = nextActive;
+                state.ramadhanUpdatedBy = actorName;
+                updateRamadhanControlUI();
+                showToast(nextActive
+                    ? 'Alhamdulillah! Buku Ramadhan BERHASIL DIAKTIFKAN untuk seluruh siswa.'
+                    : 'Buku Ramadhan berhasil dinonaktifkan kembali.'
+                );
+                return true;
+            } catch (err) {
+                console.error('Gagal memperbarui status Buku Ramadhan:', err);
+                showToast('Gagal menyimpan status ke Firebase. Periksa koneksi internet.');
+                return false;
+            }
         }
 
         /**
@@ -1119,9 +1276,10 @@
                 await signInAnonymously(auth);
 
                 loadingText.textContent = 'Mengambil Data Siswa & Jurnal...';
-                const [siswaSnap, jurnalSnap] = await Promise.all([
+                const [siswaSnap, jurnalSnap, ramadhanSnap] = await Promise.all([
                     getDocs(collection(db, 'siswa')),
-                    getDocs(collection(db, 'jurnal_ramadhan'))
+                    getDocs(collection(db, 'jurnal_ramadhan')),
+                    getDoc(doc(db, 'pengaturan', 'ramadhan')).catch(() => null)
                 ]);
 
                 const loadedStudents = [];
@@ -1149,15 +1307,19 @@
 
                 loadedStudents.sort((a, b) => (a.kelas || '').localeCompare(b.kelas || '') || (a.nama || '').localeCompare(b.nama || ''));
 
+                const ramadhanData = ramadhanSnap && ramadhanSnap.exists() ? (ramadhanSnap.data() || {}) : {};
                 state.isDemo = false;
                 state.db = db;
                 state.students = loadedStudents;
                 state.journals = loadedJournals;
+                state.ramadhanActive = ramadhanData.aktif === true;
+                state.ramadhanUpdatedBy = ramadhanData.diubahOleh || '';
 
                 await resolveUserAccess(db);
                 updateConnectionBadge(true, schoolCode || safeGetStorage('sakti_school_kode') || safeGetStorage('sakti_school_code') || '');
                 initFiltersAndDefaultDay();
                 updateAccessUI();
+                updateRamadhanControlUI();
                 renderAll();
                 loadingOverlay.classList.add('hidden');
                 return true;
@@ -1176,9 +1338,12 @@
             state.students = demo.students;
             state.journals = demo.journals;
             state.userAccess = { role: 'demo', name: 'Mode Pratinjau', waliKelas: null };
+            state.ramadhanActive = safeGetStorage('sakti_demo_ramadhan_aktif') === '1';
+            state.ramadhanUpdatedBy = '';
             updateConnectionBadge(false);
             initFiltersAndDefaultDay();
             updateAccessUI();
+            updateRamadhanControlUI();
             renderAll();
             loadingOverlay.classList.add('hidden');
         }
@@ -2152,6 +2317,44 @@
         });
 
         document.getElementById('btn-export-excel').addEventListener('click', exportToExcel);
+
+        // Event Listeners Kontrol Aktivasi Buku Ramadhan (Semua Guru)
+        const modalActivate = document.getElementById('modal-ramadhan-activate');
+        const modalDeactivate = document.getElementById('modal-ramadhan-deactivate');
+
+        document.getElementById('btn-toggle-ramadhan').addEventListener('click', () => {
+            if (!state.ramadhanActive) {
+                modalActivate.classList.remove('hidden');
+            } else {
+                modalDeactivate.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('btn-cancel-activate').addEventListener('click', () => {
+            modalActivate.classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-activate').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-confirm-activate');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengaktifkan...';
+            await setRamadhanStatus(true);
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-power-off"></i> <span>Ya, Aktifkan Sekarang</span>';
+            modalActivate.classList.add('hidden');
+        });
+
+        document.getElementById('btn-cancel-deactivate').addEventListener('click', () => {
+            modalDeactivate.classList.add('hidden');
+        });
+        document.getElementById('btn-confirm-deactivate').addEventListener('click', async () => {
+            const btn = document.getElementById('btn-confirm-deactivate');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses...';
+            await setRamadhanStatus(false);
+            btn.disabled = false;
+            btn.textContent = 'Tetap Nonaktifkan';
+            modalDeactivate.classList.add('hidden');
+        });
 
         // ---------------------------------------------------------------------
         // 12. INISIALISASI SAAT HALAMAN DIMUAT

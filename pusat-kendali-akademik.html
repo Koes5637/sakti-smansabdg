@@ -1146,21 +1146,26 @@
 
         // Bypass Layar Login jika localStorage config sudah ada & terotorisasi
         const dynamicFirebaseConfig = localStorage.getItem('sakti_school_config') ? JSON.parse(localStorage.getItem('sakti_school_config')) : null;
-        
+
         if (dynamicFirebaseConfig) {
             // Sembunyikan overlay login karena config sudah tersedia
             document.getElementById('security-overlay').classList.add('hidden');
-            
+
             // Set tanggal & Tema
             document.getElementById('current-date').innerText = new Date().toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
             if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
 
-            // Inisialisasi Dashboard
-            setTimeout(() => {
-                initDashboard();
-                loadEvents();
-                preloadRekapData();
-            }, 500);
+            // Login anonim ke Firebase Sekolah dulu baru tarik data dashboard
+            signInAnonymously(auth)
+                .then(() => {
+                    initDashboard();
+                    loadEvents();
+                    preloadRekapData();
+                })
+                .catch((err) => {
+                    console.error("Gagal autentikasi Firebase Sekolah:", err);
+                    alert("Gagal masuk ke server sekolah: " + err.message);
+                });
         }
 
         // --- UI HELPERS ---

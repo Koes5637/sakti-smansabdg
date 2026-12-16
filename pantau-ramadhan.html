@@ -260,14 +260,14 @@
                 </div>
             </div>
 
-            <!-- Kartu 2: Rata-rata Sholat Wajib & Jamaah -->
+            <!-- Kartu 2: Rata-rata Sholat Wajib & Puasa (Acuan Utama Evaluasi) -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-2">
                 <div class="flex items-start justify-between gap-2">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Sholat Wajib &amp; Jamaah</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Ibadah Wajib (Sholat &amp; Puasa)</p>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span id="stat-sholat-pct" class="text-2xl font-black font-mono text-teal-600 dark:text-teal-400">0%</span>
-                            <span class="text-[11px] font-semibold text-slate-400">terlaksana</span>
+                            <span class="text-[11px] font-semibold text-slate-400">sholat 5 waktu</span>
                         </div>
                     </div>
                     <div class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/40 text-teal-600 dark:text-teal-400 flex items-center justify-center text-lg shrink-0">
@@ -275,7 +275,7 @@
                     </div>
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400">
-                    Berjamaah: <strong id="stat-jamaah-pct" class="text-emerald-600 dark:text-emerald-400 font-mono">0%</strong> dari siswa yang mengisi
+                    Puasa Penuh: <strong id="stat-puasa-pct" class="text-emerald-600 dark:text-emerald-400 font-mono">0%</strong> • Jamaah: <strong id="stat-jamaah-pct" class="text-teal-600 dark:text-teal-400 font-mono">0%</strong>
                 </p>
             </div>
 
@@ -298,11 +298,11 @@
                 </p>
             </div>
 
-            <!-- Kartu 4: Status Paraf Guru -->
+            <!-- Kartu 4: Paraf & Catatan Apresiasi Guru -->
             <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between gap-2">
                 <div class="flex items-start justify-between gap-2">
                     <div>
-                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Status Paraf Hari Ini</p>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Paraf &amp; Catatan Apresiasi</p>
                         <div class="flex items-baseline gap-2 mt-1">
                             <span id="stat-paraf-done" class="text-2xl font-black font-mono text-sky-600 dark:text-sky-400">0</span>
                             <span class="text-xs font-semibold text-slate-400">sudah diparaf</span>
@@ -314,6 +314,16 @@
                 </div>
                 <p class="text-xs text-slate-500 dark:text-slate-400">
                     Menunggu paraf: <strong id="stat-paraf-wait" class="text-rose-600 dark:text-rose-400 font-mono">0</strong> jurnal terisi
+                </p>
+            </div>
+        </section>
+
+        <!-- 2B. PANDUAN ACUAN EVALUASI WALI KELAS (TANPA PAPAN PERINGKAT) -->
+        <section class="bg-emerald-50/70 dark:bg-emerald-950/30 rounded-2xl px-4 py-3 border border-emerald-200/80 dark:border-emerald-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-start sm:items-center gap-2.5 text-slate-700 dark:text-slate-200">
+                <i class="fa-solid fa-compass text-emerald-600 dark:text-emerald-400 text-sm mt-0.5 sm:mt-0 shrink-0"></i>
+                <p class="leading-relaxed">
+                    <strong class="text-emerald-800 dark:text-emerald-300">Acuan Evaluasi Wali Kelas:</strong> Ketuntasan ibadah wajib (<strong>puasa</strong> &amp; <strong>sholat lima waktu</strong>) serta <strong>catatan apresiasi guru</strong> menjadi acuan utama evaluasi. <strong class="text-amber-700 dark:text-amber-300">Total Bintang</strong> diposisikan sebagai <em>indikator keaktifan catatan kualitatif</em> (tanpa papan peringkat antar siswa).
                 </p>
             </div>
         </section>
@@ -350,16 +360,16 @@
 
             <!-- TAB 1: PANTAUAN HARIAN & PARAF (TABEL DETAIL) -->
             <div id="panel-daily" class="overflow-x-auto custom-scroll">
-                <table class="w-full text-left border-collapse min-w-[820px]">
+                <table class="w-full text-left border-collapse min-w-[860px]">
                     <thead>
                         <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             <th class="py-3 px-3.5 w-12 text-center">No</th>
                             <th class="py-3 px-3.5">Nama &amp; NIS Siswa</th>
                             <th class="py-3 px-3 text-center">Status</th>
-                            <th class="py-3 px-3 text-center">Puasa</th>
-                            <th class="py-3 px-3 text-center">Sholat Wajib (S-D-A-M-I)</th>
+                            <th class="py-3 px-3 text-center" title="Acuan Utama Evaluasi">Puasa</th>
+                            <th class="py-3 px-3 text-center" title="Acuan Utama Evaluasi">Sholat Wajib (S-D-A-M-I)</th>
                             <th class="py-3 px-3">Tadarus</th>
-                            <th class="py-3 px-3 text-center">Misi &amp; Kultum</th>
+                            <th class="py-3 px-3 text-center" title="Indikator Keaktifan Catatan Kualitatif">Kualitatif &amp; Bintang</th>
                             <th class="py-3 px-3.5 text-right">Aksi &amp; Paraf</th>
                         </tr>
                     </thead>
@@ -455,7 +465,7 @@
                 <!-- Mode Lihat Saja (Untuk Guru Bukan Wali Kelas) -->
                 <div id="md-readonly-info" class="hidden space-y-2">
                     <div id="md-readonly-note-box" class="hidden p-3 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60 text-xs text-sky-800 dark:text-sky-200">
-                        <p class="text-[10px] font-extrabold uppercase text-sky-600 dark:text-sky-400 mb-0.5">Catatan Wali Kelas / Guru:</p>
+                        <p class="text-[10px] font-extrabold uppercase text-sky-600 dark:text-sky-400 mb-0.5">Catatan Apresiasi Wali Kelas / Guru:</p>
                         <p id="md-readonly-note-text"></p>
                     </div>
                     <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -468,7 +478,7 @@
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
                             <label for="md-teacher-note" class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                                <i class="fa-solid fa-comment-dots text-emerald-500 mr-1"></i> Catatan / Apresiasi Guru
+                                <i class="fa-solid fa-comment-dots text-emerald-500 mr-1"></i> Catatan / Apresiasi Guru (Acuan Utama Evaluasi)
                             </label>
                         </div>
                         <!-- Chip Pujian Cepat -->
@@ -478,7 +488,7 @@
                             <button type="button" data-praise="Yuk tingkatkan sholat berjamaahnya!" class="praise-chip px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-900/30 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/60 text-[11px] font-bold transition cursor-pointer">Yuk tingkatkan sholat berjamaahnya!</button>
                             <button type="button" data-praise="Ringkasan kultum sangat baik & inspiratif!" class="praise-chip px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 text-[11px] font-bold transition cursor-pointer">Catatan kultum sangat baik!</button>
                         </div>
-                        <textarea id="md-teacher-note" rows="2" placeholder="Tulis pesan motivasi atau catatan untuk siswa..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:border-emerald-500 outline-none resize-none"></textarea>
+                        <textarea id="md-teacher-note" rows="2" placeholder="Tulis pesan motivasi atau catatan apresiasi untuk siswa..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-white focus:border-emerald-500 outline-none resize-none"></textarea>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-end gap-2">
@@ -513,7 +523,7 @@
             <!-- Pilihan Komentar Umum Ramadhan -->
             <div class="space-y-2">
                 <label for="mass-paraf-note" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                    <i class="fa-solid fa-comment-dots text-emerald-500 mr-1"></i> Catatan Umum untuk Semua Siswa
+                    <i class="fa-solid fa-comment-dots text-emerald-500 mr-1"></i> Catatan Apresiasi Umum untuk Semua Siswa
                 </label>
                 <div class="flex flex-wrap gap-1.5">
                     <button type="button" class="mass-praise-chip px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-[10px] font-bold transition cursor-pointer" data-text="MasyaAllah, luar biasa semangat ibadahnya hari ini! Terus jaga keistiqomahan sholat berjamaah, tadarus Al-Qur'an, dan amal kebaikannya. Semoga setiap langkah kita di bulan suci Ramadhan ini dilipatgandakan pahalanya oleh Allah SWT.">Istiqomah &amp; Pahala</button>
@@ -585,7 +595,7 @@
                     </label>
                     <label class="inline-flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" id="wa-inc-stats" checked class="accent-emerald-600 rounded">
-                        <span>Top Tadarus &amp; Statistik Sholat</span>
+                        <span>Ibadah Wajib, Tadarus &amp; Keaktifan Kualitatif</span>
                     </label>
                 </div>
 
@@ -810,7 +820,6 @@
                 connBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/60';
                 connDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse';
                 connText.textContent = 'Tersinkron';
-                // Sembunyikan tombol Hubungkan Sekolah saat sudah terhubung dari login portal
                 if (btnConnect) btnConnect.classList.add('hidden');
             } else {
                 connBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60';
@@ -820,7 +829,6 @@
             }
         }
 
-        // Cek apakah pengguna berhak memberi paraf/catatan pada siswa tertentu
         function canManageStudent(student) {
             const role = state.userAccess.role;
             if (role === 'admin' || role === 'demo') return true;
@@ -830,7 +838,6 @@
             return false;
         }
 
-        // Cek apakah pengguna berhak memakai Paraf Massal & Rekap WA pada filter kelas aktif
         function canManageCurrentClass() {
             const role = state.userAccess.role;
             if (role === 'admin' || role === 'demo') return true;
@@ -840,7 +847,6 @@
             return false;
         }
 
-        // Deteksi otomatis peran pengguna dari localStorage + Firestore (users_guru)
         async function resolveUserAccess(db) {
             const guruId = safeGetStorage('cbt_user_id');
             const adminKode = safeGetStorage('sakti_school_kode');
@@ -865,17 +871,14 @@
                 return;
             }
 
-            // Jika masuk tanpa cbt_user_id tetapi punya sesi PKA (sakti_school_kode) -> Admin Sekolah
             if (adminKode) {
                 state.userAccess = { role: 'admin', name: 'Admin / Kurikulum', waliKelas: null };
                 return;
             }
 
-            // Fallback aman: Mode Pantau (lihat saja)
             state.userAccess = { role: 'guru', name: 'Guru', waliKelas: null };
         }
 
-        // Perbarui lencana peran & visibilitas tombol Paraf Massal / Rekap WA
         function updateAccessUI() {
             const roleBadge = document.getElementById('role-badge');
             const roleIcon = document.getElementById('role-icon');
@@ -908,7 +911,6 @@
             readonlyNotice.classList.toggle('hidden', canManage);
         }
 
-        // Perbarui tampilan panel saklar Buku Ramadhan di header konten
         function updateRamadhanControlUI() {
             const iconBox = document.getElementById('ramadhan-ctrl-icon');
             const badge = document.getElementById('ramadhan-ctrl-badge');
@@ -936,7 +938,6 @@
             }
         }
 
-        // Simpan perubahan status aktif/nonaktif Buku Ramadhan ke Firestore (atau Demo)
         async function setRamadhanStatus(nextActive) {
             const actorName = state.userAccess.name || safeGetStorage('cbt_user_id') || 'Guru';
 
@@ -976,7 +977,6 @@
 
         /**
          * Normalisasi struktur dokumen jurnal_ramadhan/{nis} secara fleksibel
-         * Mendukung variasi schema dari buku-ramadhan.html maupun schema kustom.
          */
         function getRawDaysMap(nis) {
             const docData = state.journals[nis];
@@ -990,7 +990,6 @@
             const raw = daysMap[String(dayNum)];
             if (!raw) return null;
 
-            // Normalisasi sholat wajib
             const rawSholat = raw.sholat || {};
             const sholat = {};
             SHOLAT_KEYS.forEach(s => {
@@ -998,7 +997,6 @@
                 sholat[s.key] = (v === 'jamaah' || v === 'sendiri') ? v : 'belum';
             });
 
-            // Normalisasi sholat sunnah (objek atau array)
             const sunnahList = [];
             if (Array.isArray(raw.sunnah)) {
                 raw.sunnah.forEach(item => {
@@ -1011,7 +1009,6 @@
                 });
             }
 
-            // Normalisasi tadarus
             let tadarusSurah = '';
             let tadarusAyat = '';
             let tadarusJumlah = 0;
@@ -1026,7 +1023,6 @@
                 tadarusJumlah = Number(raw.jumlahAyat) || 0;
             }
 
-            // Normalisasi kultum
             let kultumPenceramah = '';
             let kultumTempat = '';
             let kultumJudul = '';
@@ -1040,7 +1036,6 @@
                 kultumRingkasan = raw.kultum.ringkasan || '';
             }
 
-            // Normalisasi kebaikan harian
             const kebaikanList = [];
             if (typeof raw.kebaikan === 'string' && raw.kebaikan.trim()) {
                 kebaikanList.push(raw.kebaikan.trim());
@@ -1058,7 +1053,6 @@
                 });
             }
 
-            // Normalisasi misi harian & paraf guru
             const misiSelesai = Boolean(
                 raw.misiSelesai ||
                 (docData.missionsCompleted && docData.missionsCompleted[String(dayNum)])
@@ -1083,20 +1077,33 @@
         }
 
         // Hitung ringkasan 30 hari (atau s.d. maxDay) untuk 1 siswa
+        // Mencakup acuan utama evaluasi (puasa, sholat wajib, paraf & catatan guru)
+        // serta indikator keaktifan catatan kualitatif (total bintang & misi harian)
         function getStudentSummary(nis, maxDay = 30) {
+            const docData = state.journals[nis] || {};
+            const missionsMap = docData.missionsCompleted || {};
             let filledDays = 0;
             let puasaPenuh = 0;
+            let puasaHalangan = 0;
             let sholatDone = 0;
             let sholatJamaah = 0;
             let totalAyat = 0;
             let misiCount = 0;
             let parafCount = 0;
+            let teacherNotesCount = 0;
 
             for (let d = 1; d <= maxDay; d++) {
                 const dayData = getNormalizedDay(nis, d);
+                const missionCompletedOnDay = Boolean(
+                    missionsMap[String(d)] || (dayData && dayData.misiSelesai)
+                );
+                if (missionCompletedOnDay) misiCount++;
+
                 if (!dayData) continue;
                 filledDays++;
                 if (dayData.puasa === 'penuh') puasaPenuh++;
+                else if (dayData.puasa === 'halangan') puasaHalangan++;
+
                 SHOLAT_KEYS.forEach(s => {
                     if (dayData.sholat[s.key] === 'jamaah') {
                         sholatDone++;
@@ -1106,20 +1113,28 @@
                     }
                 });
                 totalAyat += dayData.tadarus.jumlahAyat;
-                if (dayData.misiSelesai) misiCount++;
                 if (dayData.parafGuru) parafCount++;
+                if (dayData.catatanGuru && dayData.catatanGuru.trim().length > 0) teacherNotesCount++;
             }
 
             const totalSlots = filledDays * 5;
+            const rawStoredStars = Number(docData.stars || 0);
+            const totalStars = maxDay === 30
+                ? Math.max(rawStoredStars, misiCount * 10)
+                : misiCount * 10;
+
             return {
                 filledDays,
                 fillPct: Math.round((filledDays / maxDay) * 100),
                 puasaPenuh,
+                puasaHalangan,
                 sholatPct: totalSlots > 0 ? Math.round((sholatDone / totalSlots) * 100) : 0,
                 jamaahPct: totalSlots > 0 ? Math.round((sholatJamaah / totalSlots) * 100) : 0,
                 totalAyat,
                 misiCount,
-                parafCount
+                totalStars,
+                parafCount,
+                teacherNotesCount
             };
         }
 
@@ -1154,12 +1169,16 @@
                 'Menjaga lisan dan menjauhi ghibah agar pahala puasa tetap utuh hingga waktu maghrib.'
             ];
 
-            // Cek apakah sudah ada data demo tersimpan di localStorage
             try {
                 const saved = safeGetStorage(DEMO_STORAGE_KEY);
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (parsed && parsed.students && parsed.journals) {
+                        Object.values(parsed.journals).forEach(j => {
+                            if (typeof j.stars !== 'number') {
+                                j.stars = Object.keys(j.missionsCompleted || {}).length * 10;
+                            }
+                        });
                         return parsed;
                     }
                 }
@@ -1243,7 +1262,8 @@
                     nama: st.nama,
                     kelas: st.kelas,
                     days,
-                    missionsCompleted
+                    missionsCompleted,
+                    stars: Object.keys(missionsCompleted).length * 10
                 };
             });
 
@@ -1305,6 +1325,7 @@
                     }
                 });
 
+                // Urutkan alfabetis berdasarkan kelas & nama (tanpa papan peringkat)
                 loadedStudents.sort((a, b) => (a.kelas || '').localeCompare(b.kelas || '') || (a.nama || '').localeCompare(b.nama || ''));
 
                 const ramadhanData = ramadhanSnap && ramadhanSnap.exists() ? (ramadhanSnap.data() || {}) : {};
@@ -1468,7 +1489,6 @@
             if (uniqueClasses.includes(prevClass)) {
                 filterKelas.value = prevClass;
             } else if (state.userAccess.role === 'wali' && state.userAccess.waliKelas) {
-                // Cocokkan kelas perwalian (case-insensitive)
                 const matchedClass = uniqueClasses.find(c => c.trim().toUpperCase() === state.userAccess.waliKelas.trim().toUpperCase());
                 if (matchedClass) {
                     state.selectedClass = matchedClass;
@@ -1507,6 +1527,7 @@
             const day = state.selectedDay;
             const totalStudents = list.length;
             let filledToday = 0;
+            let puasaPenuhToday = 0;
             let sholatDoneToday = 0;
             let sholatJamaahToday = 0;
             let tadarusToday = 0;
@@ -1521,6 +1542,7 @@
 
                 if (d) {
                     filledToday++;
+                    if (d.puasa === 'penuh') puasaPenuhToday++;
                     SHOLAT_KEYS.forEach(sk => {
                         if (d.sholat[sk.key] === 'jamaah') {
                             sholatDoneToday++;
@@ -1536,6 +1558,7 @@
             });
 
             const partPct = totalStudents > 0 ? Math.round((filledToday / totalStudents) * 100) : 0;
+            const puasaPct = filledToday > 0 ? Math.round((puasaPenuhToday / filledToday) * 100) : 0;
             const totalSholatSlots = filledToday * 5;
             const sholatPct = totalSholatSlots > 0 ? Math.round((sholatDoneToday / totalSholatSlots) * 100) : 0;
             const jamaahPct = totalSholatSlots > 0 ? Math.round((sholatJamaahToday / totalSholatSlots) * 100) : 0;
@@ -1549,6 +1572,7 @@
             document.getElementById('stat-part-bar').style.width = `${partPct}%`;
 
             document.getElementById('stat-sholat-pct').textContent = `${sholatPct}%`;
+            document.getElementById('stat-puasa-pct').textContent = `${puasaPct}%`;
             document.getElementById('stat-jamaah-pct').textContent = `${jamaahPct}%`;
 
             document.getElementById('stat-tadarus-total').textContent = tadarusAccumulated.toLocaleString('id-ID');
@@ -1589,6 +1613,7 @@
 
             dailyTableBody.innerHTML = list.map((st, idx) => {
                 const d = getNormalizedDay(st.nis, day);
+                const sum = getStudentSummary(st.nis, 30);
                 const sholatBadges = SHOLAT_KEYS.map(sk => {
                     const status = d ? d.sholat[sk.key] : 'belum';
                     let cls = 'bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-500';
@@ -1605,6 +1630,7 @@
 
                 const hasKultum = Boolean(d && d.kultum.ringkasan && d.kultum.ringkasan.trim().length > 2);
                 const hasMisi = Boolean(d && d.misiSelesai);
+                const hasTeacherNote = Boolean(d && d.catatanGuru && d.catatanGuru.trim().length > 0);
                 const isParaf = Boolean(d && d.parafGuru);
                 const canParaf = canManageStudent(st);
 
@@ -1613,9 +1639,10 @@
                         <td class="py-3 px-3.5 text-center font-mono text-slate-400 font-bold">${idx + 1}</td>
                         <td class="py-3 px-3.5">
                             <div class="font-bold text-slate-800 dark:text-white">${escapeHtml(st.nama)}</div>
-                            <div class="flex items-center gap-1.5 mt-0.5">
+                            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
                                 <span class="text-[10px] font-mono text-slate-500 dark:text-slate-400">${escapeHtml(st.nis)}</span>
                                 ${state.selectedClass === 'ALL' ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[9px] font-bold text-teal-600 dark:text-teal-400">${escapeHtml(st.kelas)}</span>` : ''}
+                                ${hasTeacherNote ? `<span title="Catatan Apresiasi: ${escapeHtml(d.catatanGuru)}" class="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-900/40 text-[9px] font-bold text-sky-700 dark:text-sky-300"><i class="fa-solid fa-comment-dots mr-0.5"></i>Catatan</span>` : ''}
                             </div>
                         </td>
                         <td class="py-3 px-3 text-center">
@@ -1635,17 +1662,20 @@
                         </td>
                         <td class="py-3 px-3 text-center">
                             <div class="flex items-center justify-center gap-1.5">
-                                <span title="${hasMisi ? 'Misi Harian Selesai' : 'Misi Belum Selesai'}" class="w-7 h-7 rounded-lg inline-flex items-center justify-center ${hasMisi ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-600'}">
-                                    <i class="fa-solid fa-star text-xs"></i>
+                                <span title="${hasMisi ? 'Misi Harian Hari Ini Selesai' : 'Misi Hari Ini Belum Selesai'}" class="w-6 h-6 rounded-lg inline-flex items-center justify-center ${hasMisi ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-600'}">
+                                    <i class="fa-solid fa-star text-[10px]"></i>
                                 </span>
-                                <span title="${hasKultum ? 'Catatan Kultum Terisi' : 'Belum Ada Catatan Kultum'}" class="w-7 h-7 rounded-lg inline-flex items-center justify-center ${hasKultum ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-600'}">
-                                    <i class="fa-solid fa-microphone-lines text-xs"></i>
+                                <span title="${hasKultum ? 'Catatan Kultum Terisi' : 'Belum Ada Catatan Kultum'}" class="w-6 h-6 rounded-lg inline-flex items-center justify-center ${hasKultum ? 'bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-600'}">
+                                    <i class="fa-solid fa-microphone-lines text-[10px]"></i>
+                                </span>
+                                <span title="Total Bintang (${sum.misiCount}/30 misi): Indikator keaktifan catatan kualitatif (bukan peringkat)" class="px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-mono text-[10px] font-bold">
+                                    ★ ${sum.totalStars}
                                 </span>
                             </div>
                         </td>
                         <td class="py-3 px-3.5 text-right">
                             <div class="inline-flex items-center gap-1.5">
-                                <button data-action="detail" data-nis="${escapeHtml(st.nis)}" data-day="${day}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 text-[11px] font-bold transition cursor-pointer" title="Lihat Detail Jurnal">
+                                <button data-action="detail" data-nis="${escapeHtml(st.nis)}" data-day="${day}" class="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-900/40 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 text-[11px] font-bold transition cursor-pointer" title="Lihat Detail Jurnal &amp; Evaluasi">
                                     <i class="fa-solid fa-eye mr-1"></i>Detail
                                 </button>
                                 ${canParaf
@@ -1678,14 +1708,16 @@
                 <tr class="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     <th class="sticky left-0 z-20 bg-slate-50 dark:bg-slate-800 py-2.5 px-3.5 min-w-[190px] border-r border-slate-200 dark:border-slate-700 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)]">Siswa</th>
                     ${dayHeaders}
-                    <th class="py-2.5 px-2.5 text-center border-l border-slate-200 dark:border-slate-700">% Isi</th>
+                    <th class="py-2.5 px-2.5 text-center border-l border-slate-200 dark:border-slate-700 text-emerald-700 dark:text-emerald-400" title="Acuan Utama Evaluasi: Hari Puasa Penuh">Puasa</th>
+                    <th class="py-2.5 px-2.5 text-center text-teal-700 dark:text-teal-400" title="Acuan Utama Evaluasi: Ketuntasan Sholat 5 Waktu">Sholat</th>
+                    <th class="py-2.5 px-2.5 text-center text-sky-700 dark:text-sky-400" title="Acuan Utama Evaluasi: Jurnal Diparaf &amp; Catatan Apresiasi">Paraf</th>
                     <th class="py-2.5 px-2.5 text-center">Ayat</th>
-                    <th class="py-2.5 px-2.5 text-center">Paraf</th>
+                    <th class="py-2.5 px-2.5 text-center text-amber-700 dark:text-amber-400" title="Indikator Keaktifan Catatan Kualitatif (Bukan Peringkat)">Bintang</th>
                 </tr>
             `;
 
             if (list.length === 0) {
-                matrixTableBody.innerHTML = `<tr><td colspan="34" class="py-10 text-center text-slate-400">Tidak ada siswa yang ditampilkan.</td></tr>`;
+                matrixTableBody.innerHTML = `<tr><td colspan="36" class="py-10 text-center text-slate-400">Tidak ada siswa yang ditampilkan.</td></tr>`;
                 return;
             }
 
@@ -1725,9 +1757,11 @@
                             <div class="text-[10px] font-mono text-slate-400">${escapeHtml(st.kelas)} • ${escapeHtml(st.nis)}</div>
                         </td>
                         ${cells}
-                        <td class="py-2.5 px-2.5 text-center font-mono font-extrabold text-emerald-600 dark:text-emerald-400 border-l border-slate-200 dark:border-slate-800">${sum.fillPct}%</td>
-                        <td class="py-2.5 px-2.5 text-center font-mono font-bold text-amber-600 dark:text-amber-400">${sum.totalAyat}</td>
-                        <td class="py-2.5 px-2.5 text-center font-mono font-bold text-sky-600 dark:text-sky-400">${sum.parafCount}</td>
+                        <td class="py-2.5 px-2.5 text-center font-mono font-extrabold text-emerald-600 dark:text-emerald-400 border-l border-slate-200 dark:border-slate-800" title="Puasa Penuh: ${sum.puasaPenuh} dari ${sum.filledDays} hari diisi">${sum.puasaPenuh}/${sum.filledDays}</td>
+                        <td class="py-2.5 px-2.5 text-center font-mono font-extrabold text-teal-600 dark:text-teal-400" title="Ketuntasan Sholat Wajib 5 Waktu">${sum.sholatPct}%</td>
+                        <td class="py-2.5 px-2.5 text-center font-mono font-bold text-sky-600 dark:text-sky-400" title="${sum.parafCount} diparaf • ${sum.teacherNotesCount} catatan apresiasi">${sum.parafCount}</td>
+                        <td class="py-2.5 px-2.5 text-center font-mono font-bold text-slate-600 dark:text-slate-300">${sum.totalAyat}</td>
+                        <td class="py-2.5 px-2.5 text-center font-mono font-bold text-amber-600 dark:text-amber-400" title="Indikator keaktifan catatan kualitatif (${sum.misiCount}/30 misi)">★ ${sum.totalStars}</td>
                     </tr>
                 `;
             }).join('');
@@ -1749,6 +1783,7 @@
 
             state.detailTarget = { nis, day: dayNum };
             const d = getNormalizedDay(nis, dayNum);
+            const sum = getStudentSummary(nis, 30);
 
             document.getElementById('md-day-badge').textContent = `Hari ke-${dayNum} Ramadhan`;
             document.getElementById('md-student-name').textContent = st.nama;
@@ -1780,9 +1815,42 @@
             }
             noteInput.value = d ? (d.catatanGuru || '') : '';
 
+            // Ringkasan Evaluasi Akumulasi 30 Hari untuk Wali Kelas
+            const evalSummaryHtml = `
+                <div class="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                            <i class="fa-solid fa-scale-balanced mr-1"></i> Ringkasan Evaluasi Siswa (30 Hari)
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-[10px] font-bold" title="Indikator keaktifan catatan kualitatif (bukan peringkat)">
+                            ★ ${sum.totalStars} Bintang • Indikator Keaktifan Kualitatif
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                        <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80">
+                            <p class="text-[9px] font-bold uppercase text-slate-400">Puasa Penuh</p>
+                            <p class="text-xs font-black font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">${sum.puasaPenuh}/${sum.filledDays} Hari</p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80">
+                            <p class="text-[9px] font-bold uppercase text-slate-400">Sholat 5 Waktu</p>
+                            <p class="text-xs font-black font-mono text-teal-600 dark:text-teal-400 mt-0.5">${sum.sholatPct}% <span class="text-[9px] font-normal text-slate-400">(${sum.jamaahPct}% Jmh)</span></p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80">
+                            <p class="text-[9px] font-bold uppercase text-slate-400">Paraf &amp; Catatan</p>
+                            <p class="text-xs font-black font-mono text-sky-600 dark:text-sky-400 mt-0.5">${sum.parafCount} Paraf • ${sum.teacherNotesCount} Cat.</p>
+                        </div>
+                        <div class="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80">
+                            <p class="text-[9px] font-bold uppercase text-slate-400">Keaktifan Misi</p>
+                            <p class="text-xs font-black font-mono text-amber-600 dark:text-amber-400 mt-0.5">${sum.misiCount}/30 Misi</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
             const body = document.getElementById('md-body');
             if (!d) {
                 body.innerHTML = `
+                    ${evalSummaryHtml}
                     <div class="p-8 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-2">
                         <i class="fa-regular fa-calendar-xmark text-4xl text-slate-400"></i>
                         <p class="font-bold text-slate-700 dark:text-slate-200">Siswa Belum Mengisi Jurnal Hari ke-${dayNum}</p>
@@ -1804,24 +1872,26 @@
                 }).join('');
 
                 body.innerHTML = `
+                    ${evalSummaryHtml}
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                            <p class="text-[10px] font-extrabold uppercase text-slate-400 mb-1">Status Puasa</p>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400 mb-1">Status Puasa (Acuan Utama)</p>
                             <div class="flex items-center gap-2">
                                 ${renderPuasaBadge(d)}
                                 ${d.puasaAlasan ? `<span class="text-xs text-slate-500 dark:text-slate-400">(${escapeHtml(d.puasaAlasan)})</span>` : ''}
                             </div>
                         </div>
                         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                            <p class="text-[10px] font-extrabold uppercase text-slate-400 mb-1">Misi Harian Ramadhan</p>
+                            <p class="text-[10px] font-extrabold uppercase text-slate-400 mb-1">Misi Kualitatif Hari Ini</p>
                             ${d.misiSelesai
-                                ? '<span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-600 dark:text-amber-400"><i class="fa-solid fa-star"></i> Selesai (+10 Bintang)</span>'
+                                ? '<span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-600 dark:text-amber-400"><i class="fa-solid fa-star"></i> Selesai (+10 Bintang Keaktifan)</span>'
                                 : '<span class="text-xs font-semibold text-slate-400">Belum diselesaikan</span>'}
                         </div>
                     </div>
 
                     <div>
-                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">Sholat Wajib 5 Waktu</p>
+                        <p class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">Sholat Wajib 5 Waktu (Acuan Utama)</p>
                         <div class="grid grid-cols-5 gap-1.5 sm:gap-2">${sholatGrid}</div>
                     </div>
 
@@ -1866,7 +1936,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 9. GENERATOR REKAP WHATSAPP
+        // 9. GENERATOR REKAP WHATSAPP (TANPA PAPAN PERINGKAT)
         // ---------------------------------------------------------------------
         function generateWhatsAppText() {
             const list = getFilteredStudents();
@@ -1890,17 +1960,19 @@
             if (scope === 'daily') {
                 const doneList = [];
                 const missingList = [];
-                let sholatDone = 0, sholatJamaah = 0, totalAyat = 0;
+                let puasaPenuhCount = 0, sholatDone = 0, sholatJamaah = 0, totalAyat = 0, misiHariIni = 0;
 
                 list.forEach(st => {
                     const d = getNormalizedDay(st.nis, day);
                     if (d) {
                         doneList.push({ st, d });
+                        if (d.puasa === 'penuh') puasaPenuhCount++;
                         SHOLAT_KEYS.forEach(sk => {
                             if (d.sholat[sk.key] === 'jamaah') { sholatDone++; sholatJamaah++; }
                             else if (d.sholat[sk.key] === 'sendiri') { sholatDone++; }
                         });
                         totalAyat += d.tadarus.jumlahAyat;
+                        if (d.misiSelesai) misiHariIni++;
                     } else {
                         missingList.push(st);
                     }
@@ -1913,20 +1985,10 @@
                     const slots = doneList.length * 5;
                     const sPct = slots > 0 ? Math.round((sholatDone / slots) * 100) : 0;
                     const jPct = slots > 0 ? Math.round((sholatJamaah / slots) * 100) : 0;
+                    lines.push(`🌙 *Puasa Penuh:* ${puasaPenuhCount}/${doneList.length} siswa yang mengisi`);
                     lines.push(`🕌 *Sholat Wajib:* ${sPct}% (Berjamaah: ${jPct}%)`);
                     lines.push(`📖 *Total Tadarus Hari Ini:* ${totalAyat} ayat`);
-
-                    const topTadarus = [...doneList]
-                        .filter(x => x.d.tadarus.jumlahAyat > 0)
-                        .sort((a, b) => b.d.tadarus.jumlahAyat - a.d.tadarus.jumlahAyat)
-                        .slice(0, 3);
-                    if (topTadarus.length > 0) {
-                        lines.push(``);
-                        lines.push(`🌟 *Apresiasi Tadarus Terbanyak Hari Ini:*`);
-                        topTadarus.forEach((item, i) => {
-                            lines.push(`${i + 1}. ${item.st.nama} (${item.d.tadarus.jumlahAyat} ayat - ${item.d.tadarus.surah || 'Al-Qur\'an'})`);
-                        });
-                    }
+                    lines.push(`✨ *Keaktifan Misi Kualitatif:* ${misiHariIni} siswa`);
                 }
 
                 if (incDone) {
@@ -1947,20 +2009,13 @@
                 const totalAyatAll = rows.reduce((a, r) => a + r.sum.totalAyat, 0);
                 const avgFill = rows.length > 0 ? Math.round(rows.reduce((a, r) => a + r.sum.fillPct, 0) / rows.length) : 0;
                 const avgSholat = rows.length > 0 ? Math.round(rows.reduce((a, r) => a + r.sum.sholatPct, 0) / rows.length) : 0;
+                const avgPuasa = rows.length > 0 ? (rows.reduce((a, r) => a + r.sum.puasaPenuh, 0) / rows.length).toFixed(1) : '0';
 
                 lines.push(`📊 *Rata-rata Kehadiran Jurnal:* ${avgFill}%`);
                 if (incStats) {
+                    lines.push(`🌙 *Rata-rata Puasa Penuh:* ${avgPuasa} hari`);
                     lines.push(`🕌 *Rata-rata Sholat Wajib:* ${avgSholat}%`);
                     lines.push(`📖 *Akumulasi Tadarus Kelas:* ${totalAyatAll.toLocaleString('id-ID')} ayat`);
-
-                    const top3 = [...rows].sort((a, b) => b.sum.totalAyat - a.sum.totalAyat).slice(0, 3);
-                    if (top3.length > 0 && top3[0].sum.totalAyat > 0) {
-                        lines.push(``);
-                        lines.push(`🌟 *Top Tadarus (s.d. Hari ke-${day}):*`);
-                        top3.forEach((r, i) => {
-                            if (r.sum.totalAyat > 0) lines.push(`${i + 1}. ${r.st.nama} — ${r.sum.totalAyat} ayat`);
-                        });
-                    }
                 }
 
                 if (incDone) {
@@ -1968,7 +2023,7 @@
                     lines.push(``);
                     lines.push(`✅ *Ringkasan Progres Siswa (${activeRows.length}/${rows.length}):*`);
                     activeRows.forEach((r, i) => {
-                        lines.push(`${i + 1}. ${r.st.nama}: ${r.sum.filledDays}/${day} hari • ${r.sum.totalAyat} ayat`);
+                        lines.push(`${i + 1}. ${r.st.nama}: Puasa ${r.sum.puasaPenuh}/${r.sum.filledDays} hr • Sholat ${r.sum.sholatPct}% • ${r.sum.totalAyat} ayat`);
                     });
                 }
 
@@ -2013,14 +2068,16 @@
                     'NIS': st.nis,
                     'Nama Siswa': st.nama,
                     'Kelas': st.kelas,
-                    'Total Hari Mengisi': s.filledDays,
-                    '% Kehadiran Jurnal': `${s.fillPct}%`,
                     'Puasa Penuh (Hari)': s.puasaPenuh,
                     '% Sholat Wajib': `${s.sholatPct}%`,
                     '% Berjamaah': `${s.jamaahPct}%`,
+                    'Total Paraf Guru': s.parafCount,
+                    'Jumlah Catatan Apresiasi': s.teacherNotesCount,
+                    'Total Hari Mengisi': s.filledDays,
+                    '% Kehadiran Jurnal': `${s.fillPct}%`,
                     'Total Ayat Tadarus': s.totalAyat,
-                    'Misi Selesai': s.misiCount,
-                    'Total Paraf Guru': s.parafCount
+                    'Misi Kualitatif Selesai': s.misiCount,
+                    'Total Bintang (Indikator Kualitatif)': s.totalStars
                 };
             });
 
@@ -2045,9 +2102,9 @@
                     'Penceramah Kultum': d && d.kultum.penceramah ? d.kultum.penceramah : '-',
                     'Ringkasan Kultum': d && d.kultum.ringkasan ? d.kultum.ringkasan : '-',
                     'Kebaikan Harian': d && d.kebaikanList.length ? d.kebaikanList.join('; ') : '-',
-                    'Misi Harian': d && d.misiSelesai ? 'Selesai' : 'Belum',
+                    'Misi Kualitatif': d && d.misiSelesai ? 'Selesai (+10 Bintang)' : 'Belum',
                     'Paraf Guru': d && d.parafGuru ? 'Sudah Diparaf' : 'Belum',
-                    'Catatan Guru': d && d.catatanGuru ? d.catatanGuru : '-'
+                    'Catatan Apresiasi Guru': d && d.catatanGuru ? d.catatanGuru : '-'
                 };
             });
 
@@ -2057,12 +2114,13 @@
 
             ws1['!cols'] = [
                 { wch: 5 }, { wch: 15 }, { wch: 26 }, { wch: 12 }, { wch: 18 },
-                { wch: 18 }, { wch: 18 }, { wch: 15 }, { wch: 14 }, { wch: 18 }, { wch: 14 }, { wch: 16 }
+                { wch: 15 }, { wch: 14 }, { wch: 16 }, { wch: 22 }, { wch: 18 },
+                { wch: 18 }, { wch: 18 }, { wch: 20 }, { wch: 28 }
             ];
             ws2['!cols'] = [
                 { wch: 5 }, { wch: 15 }, { wch: 26 }, { wch: 12 }, { wch: 14 }, { wch: 12 },
                 { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 22 },
-                { wch: 18 }, { wch: 12 }, { wch: 22 }, { wch: 40 }, { wch: 30 }, { wch: 12 }, { wch: 14 }, { wch: 28 }
+                { wch: 18 }, { wch: 12 }, { wch: 22 }, { wch: 40 }, { wch: 30 }, { wch: 20 }, { wch: 14 }, { wch: 30 }
             ];
 
             XLSX.utils.book_append_sheet(wb, ws1, 'Rekap 30 Hari');

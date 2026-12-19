@@ -488,17 +488,17 @@
 
             <div>
                 <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Baris 1 Kop (Pemda / Dinas / Cabang Dinas / Yayasan)</label>
-                <textarea id="profil-instansi" rows="3" oninput="window.updatePreviewKop()" placeholder="PEMERINTAH DAERAH PROVINSI JAWA BARAT&#10;DINAS PENDIDIKAN&#10;CABANG DINAS PENDIDIKAN WILAYAH VII" class="w-full p-2.5 text-xs border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <textarea id="profil-instansi" rows="3" oninput="window.updatePreviewKop()" placeholder="PEMERINTAH DAERAH / YAYASAN&#10;DINAS PENDIDIKAN&#10;CABANG DINAS / INSTANSI PEMBINA" class="w-full p-2.5 text-xs border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"></textarea>
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Baris 2 Kop (Nama Sekolah)</label>
-                <textarea id="profil-nama-sekolah" rows="1" oninput="window.updatePreviewKop()" placeholder="SEKOLAH MENENGAH ATAS NEGERI 1 BANDUNG" class="w-full p-2.5 text-xs font-bold border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <textarea id="profil-nama-sekolah" rows="1" oninput="window.updatePreviewKop()" placeholder="NAMA SEKOLAH ANDA" class="w-full p-2.5 text-xs font-bold border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"></textarea>
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Baris 3 Kop (Alamat, Telepon, Website, E-mail)</label>
-                <textarea id="profil-alamat-sekolah" rows="2" oninput="window.updatePreviewKop()" placeholder="Jalan Ir. H. Juanda No. 93 Telp 2503948 BANDUNG 40132&#10;Website : www.sman1bdg.sch.id, E-mail : info@sman1bdg.sch.id" class="w-full p-2.5 text-xs border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                <textarea id="profil-alamat-sekolah" rows="2" oninput="window.updatePreviewKop()" placeholder="Alamat Lengkap Sekolah, Telepon, Kota, Kode Pos&#10;Website : www.sekolah.sch.id, E-mail : info@sekolah.sch.id" class="w-full p-2.5 text-xs border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500"></textarea>
             </div>
 
             <!-- Kontrol Tipografi Manual -->
@@ -579,7 +579,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
                 <div>
                     <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Kota/Kabupaten</label>
-                    <input type="text" id="profil-kota" oninput="window.updatePreviewKop()" placeholder="Bandung" class="w-full p-2 text-xs border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="profil-kota" oninput="window.updatePreviewKop()" placeholder="Kota/Kabupaten" class="w-full p-2 text-xs border rounded-lg bg-white dark:bg-cyber-900 border-gray-300 dark:border-gray-700 dark:text-white outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-600 dark:text-gray-400 mb-1">Kepala Sekolah</label>
@@ -610,13 +610,13 @@
                             <div id="placeholder-logo-kiri" class="w-full h-full border border-dashed border-gray-300 rounded flex items-center justify-center text-[10px] text-gray-400 text-center font-sans">Logo Kiri</div>
                         </div>
                         <div id="preview-kop-text-wrap" style="line-height: 1.2;" class="flex-1 text-center text-black">
-                            <div id="preview-instansi" style="font-size: 10.5pt; font-weight: 400;" class="uppercase whitespace-pre-line">PEMERINTAH DAERAH PROVINSI JAWA BARAT
+                          <div id="preview-instansi" style="font-size: 10.5pt; font-weight: 400;" class="uppercase whitespace-pre-line">PEMERINTAH DAERAH / YAYASAN
 DINAS PENDIDIKAN
-CABANG DINAS PENDIDIKAN WILAYAH VII</div>
-                            <div id="preview-nama-sekolah" style="font-size: 12.5pt; font-weight: 700;" class="uppercase whitespace-pre-line mt-0.5">SEKOLAH MENENGAH ATAS NEGERI 1 BANDUNG</div>
-                            <div id="preview-alamat-sekolah" style="font-size: 8.5pt; font-weight: 400;" class="text-black whitespace-pre-line mt-0.5">Jalan Ir. H. Juanda No. 93 Telp 2503948 BANDUNG 40132
-Website : <u class="underline underline-offset-2">www.sman1bdg.sch.id</u>, E-mail : <u class="underline underline-offset-2">info@sman1bdg.sch.id</u></div>
-                        </div>
+CABANG DINAS / INSTANSI PEMBINA</div>
+                          <div id="preview-nama-sekolah" style="font-size: 12.5pt; font-weight: 700;" class="uppercase whitespace-pre-line mt-0.5">NAMA SEKOLAH ANDA</div>
+                          <div id="preview-alamat-sekolah" style="font-size: 8.5pt; font-weight: 400;" class="text-black whitespace-pre-line mt-0.5">Alamat Lengkap Sekolah, Telepon, Kota, Kode Pos
+Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail : <u class="underline underline-offset-2">info@sekolah.sch.id</u></div>
+                      </div>
                         <div id="wadah-logo-kanan" style="width: 82px; height: 82px;" class="flex-shrink-0 flex items-center justify-center hidden">
                             <img id="preview-logo-kanan" src="" alt="Logo Kanan" style="max-width: 82px; max-height: 82px;" class="object-contain">
                         </div>
@@ -631,7 +631,7 @@ Website : <u class="underline underline-offset-2">www.sman1bdg.sch.id</u>, E-mai
 
                 <div class="flex justify-end mt-2">
                     <div class="text-left text-xs leading-snug min-w-[180px]">
-                        <div id="preview-kota-tanggal">Bandung, 17 Desember 2026</div>
+                        <div id="preview-kota-tanggal">Kota/Kabupaten, Tanggal</div>
                         <div>Kepala Sekolah,</div>
                         <div class="h-12"></div>
                         <div id="preview-kepsek" class="font-bold underline">Nama Kepala Sekolah</div>
@@ -2691,7 +2691,7 @@ Website : <u class="underline underline-offset-2">www.sman1bdg.sch.id</u>, E-mai
             // Blokir Manual Default (Dengan Label)
             window.jamHaramData = []; // Kosongkan dulu agar tidak ganda saat pindah tab
             window.toggleJamHaram('Senin', 1, 'UPACARA'); 
-            window.toggleJamHaram('Senin', 2, 'BERSEKA'); 
+            window.toggleJamHaram('Senin', 2, 'LITERASI'); 
             window.toggleJamHaram('Jumat', 1, 'SENAM'); 
         };
 
@@ -3489,10 +3489,10 @@ Website : <u class="underline underline-offset-2">www.sman1bdg.sch.id</u>, E-mai
 		};
 
 		window.updatePreviewKop = () => {
-			const instansi = document.getElementById('profil-instansi')?.value.trim() || 'PEMERINTAH DAERAH PROVINSI JAWA BARAT\nDINAS PENDIDIKAN\nCABANG DINAS PENDIDIKAN WILAYAH VII';
-			const namaSekolah = document.getElementById('profil-nama-sekolah')?.value.trim() || 'SEKOLAH MENENGAH ATAS NEGERI 1 BANDUNG';
-			const alamat = document.getElementById('profil-alamat-sekolah')?.value.trim() || 'Jalan Ir. H. Juanda No. 93 Telp 2503948 BANDUNG 40132\nWebsite : www.sman1bdg.sch.id, E-mail : info@sman1bdg.sch.id';
-			const kota = document.getElementById('profil-kota')?.value.trim() || 'Bandung';
+			const instansi = document.getElementById('profil-instansi')?.value.trim() || 'PEMERINTAH DAERAH / YAYASAN\nDINAS PENDIDIKAN\nCABANG DINAS / INSTANSI PEMBINA';
+			const namaSekolah = document.getElementById('profil-nama-sekolah')?.value.trim() || 'NAMA SEKOLAH ANDA';
+			const alamat = document.getElementById('profil-alamat-sekolah')?.value.trim() || 'Alamat Lengkap Sekolah, Telepon, Kota, Kode Pos\nWebsite : www.sekolah.sch.id, E-mail : info@sekolah.sch.id';
+			const kota = document.getElementById('profil-kota')?.value.trim() || 'Kota/Kabupaten';
 			const kepsek = document.getElementById('profil-kepsek')?.value.trim() || 'Nama Kepala Sekolah';
 			const nip = document.getElementById('profil-nip-kepsek')?.value.trim();
 

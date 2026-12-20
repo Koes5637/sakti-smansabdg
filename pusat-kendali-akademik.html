@@ -140,7 +140,7 @@
         <div class="bg-white/80 dark:bg-cyber-900/80 backdrop-blur border-b border-gray-200 dark:border-gray-700 p-4 flex justify-between items-center sticky top-0 z-10">
             <div class="flex items-center gap-4">
                 <!-- Mobile Menu Button -->
-                <button class="md:hidden p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-cyber-700 rounded-lg">
+                <button onclick="window.toggleMobileSidebar()" aria-label="Buka menu" class="md:hidden p-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-cyber-700 rounded-lg">
                     <i class="fa-solid fa-bars text-xl"></i>
                 </button>
                 <div>
@@ -1234,15 +1234,70 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
         const masterDb = getFirestore(masterApp);
         const masterAuth = getAuth(masterApp);
 
+        window.toggleMobileSidebar = () => {
+            const sidebar = document.querySelector('aside');
+            if (!sidebar) return;
+
+            if (!sidebar.dataset.autoCloseBound) {
+                sidebar.addEventListener('click', (e) => {
+                    if (window.innerWidth < 768 && e.target.closest('button, a') && (sidebar.dataset.mobileOpen === '1' || sidebar.dataset.mobileSlideOpen === '1')) {
+                        window.toggleMobileSidebar();
+                    }
+                });
+                sidebar.dataset.autoCloseBound = '1';
+            }
+
+            if (!window.__mobileSidebarResizeBound) {
+                window.addEventListener('resize', () => {
+                    if (window.innerWidth >= 768 && (sidebar.dataset.mobileOpen === '1' || sidebar.dataset.mobileSlideOpen === '1')) {
+                        window.toggleMobileSidebar();
+                    }
+                });
+                window.__mobileSidebarResizeBound = true;
+            }
+
+            const getBackdrop = () => {
+                let backdrop = document.getElementById('mobile-sidebar-backdrop');
+                if (!backdrop) {
+                    backdrop = document.createElement('div');
+                    backdrop.id = 'mobile-sidebar-backdrop';
+                    backdrop.className = 'fixed inset-0 bg-black/50 backdrop-blur-sm z-[55] md:hidden hidden';
+                    backdrop.onclick = window.toggleMobileSidebar;
+                    document.body.appendChild(backdrop);
+                }
+                return backdrop;
+            };
+
+            if (sidebar.classList.contains('hidden')) {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('fixed', 'inset-y-0', 'left-0', 'z-[60]', 'flex', 'shadow-2xl');
+                sidebar.dataset.mobileOpen = '1';
+                getBackdrop().classList.remove('hidden');
+            } else if (sidebar.dataset.mobileOpen === '1') {
+                sidebar.classList.add('hidden');
+                sidebar.classList.remove('fixed', 'inset-y-0', 'left-0', 'z-[60]', 'flex', 'shadow-2xl');
+                delete sidebar.dataset.mobileOpen;
+                getBackdrop().classList.add('hidden');
+            } else if (sidebar.classList.contains('-translate-x-full') || sidebar.dataset.mobileSlideOpen === '1') {
+                const willOpen = sidebar.classList.contains('-translate-x-full');
+                sidebar.classList.toggle('-translate-x-full', !willOpen);
+                sidebar.classList.toggle('translate-x-0', willOpen);
+                if (willOpen) sidebar.dataset.mobileSlideOpen = '1';
+                else delete sidebar.dataset.mobileSlideOpen;
+                getBackdrop().classList.toggle('hidden', !willOpen);
+            }
+        };
+
         document.addEventListener('DOMContentLoaded', () => {
             const savedKode = localStorage.getItem('sakti_school_kode');
-            if (savedKode) document.getElementById('login-kode').value = savedKode;
+            const elLoginKode = document.getElementById('login-kode');
+            if (savedKode && elLoginKode) elLoginKode.value = savedKode;
 
-            // Atur Tombol Header (Hanya muncul jika sudah login/ada config)
-            const headerActions = document.querySelector('.flex.items-center.gap-4.flex-col.md\\:flex-row, .flex.items-center.gap-4 > .hidden.md\\:flex');
-            if(headerActions && localStorage.getItem('sakti_school_config')) {
+            // Atur Tombol Header pada kontainer induk agar sejajar & tampil di mobile
+            const headerActions = document.querySelector('.flex.items-center.gap-4 > .hidden.md\\:flex')?.parentElement;
+            if (headerActions && localStorage.getItem('sakti_school_config') && !document.getElementById('btn-sandi-admin-header')) {
                 headerActions.insertAdjacentHTML('afterbegin', `
-                    <button onclick="window.openModal('modal-password-admin')" class="px-3 py-1.5 bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-400 rounded-lg text-xs font-bold transition-colors mr-2 shadow-sm">🔑 Sandi Admin</button>
+                    <button id="btn-sandi-admin-header" onclick="window.openModal('modal-password-admin')" class="px-3 py-1.5 bg-amber-100 text-amber-700 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-400 rounded-lg text-xs font-bold transition-colors whitespace-nowrap shadow-sm">🔑 Sandi Admin</button>
                 `);
             }
         });
@@ -1272,10 +1327,10 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
                     const data = docSnap.data();
                     if (data.status !== "Aktif") throw new Error("Lisensi sekolah ini ditangguhkan!");
 
-                    // 3. Verifikasi Password Manual (Bypass darurat tetap aktif)
+                    // 3. Verifikasi Password Manual (tanpa kode bypass darurat)
                     if (data.password && pass !== data.password) {
                         throw new Error("Sandi Admin Salah!");
-                    } else if (!data.password && pass !== 'admin123' && pass !== '762672') {
+                    } else if (!data.password && pass !== 'admin123') {
                         throw new Error("Sandi Admin Salah!");
                     }
 
@@ -1415,7 +1470,7 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
             document.getElementById('page-title').innerText = titles[tabId];
 
             if (tabId === 'tugas') loadTasks();
-            if (tabId === 'validasi') loadNaskahMasuk();
+            if (tabId === 'validasi') window.loadValidasiData();
             if (tabId === 'monitoring') loadMonitorData();
             if (tabId === 'jadwal') { 
                 window.initMesinJadwal(); 
@@ -1443,8 +1498,8 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
         window.masterKelasData = [];
 
         window.loadMasterDatabase = async () => {
-            window.loadTeachers(); 
-            window.loadSandiDanPiket();
+            await window.loadTeachers();
+            await window.loadSandiDanPiket();
             
             try {
                 const docSnap = await getDoc(doc(db, 'sekolah_settings', 'master_data'));
@@ -1519,18 +1574,31 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
         };
      
         window.resetTahunAjaran = async function() {
-            const konfirmasi1 = confirm("PERINGATAN SANGAT BERBAHAYA!\\n\\nProses ini akan menghapus seluruh data Transaksi (Ujian, Presensi, Nilai, dll) secara permanen.\\nApakah Anda YAKIN ingin melanjutkan?");
+            const konfirmasi1 = confirm("PERINGATAN SANGAT BERBAHAYA!\n\nProses ini akan menghapus seluruh data Transaksi (Ujian, Presensi, Izin, Nilai, dll) secara permanen.\nApakah Anda YAKIN ingin melanjutkan?");
             if(!konfirmasi1) return;
 
-            const konfirmasi2 = prompt("Ketik kalimat berikut persis sama (huruf besar semua) untuk otorisasi:\\n\\nRESET TAHUN AJARAN");
+            const konfirmasi2 = prompt("Ketik kalimat berikut persis sama (huruf besar semua) untuk otorisasi:\n\nRESET TAHUN AJARAN");
             if(konfirmasi2 !== "RESET TAHUN AJARAN") return alert("Otorisasi gagal. Kata kunci tidak sesuai. Dibatalkan.");
 
             const btn = document.getElementById('btn-reset-sistem');
-            const originalBtnText = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Membersihkan...';
+            const originalBtnText = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Membersihkan...';
+            }
 
-            const collectionsToClear = ['hasil_ujian', 'leger_terkirim', 'laporan_siswa', 'bukti_izin', 'izin_global', 'presensi', 'presensi_piket', 'ujian_terjadwal'];
+            const collectionsToClear = [
+                'hasil_ujian',
+                'leger_terkirim',
+                'laporan_siswa',
+                'bukti_izin',
+                'izin_global',
+                'presensi',
+                'presensi_piket',
+                'ujian_terjadwal',
+                'artifacts/presensi-sekolah-terintegrasi/public/data/attendance',
+                'artifacts/presensi-sekolah-terintegrasi/public/data/izin_global'
+            ];
             let totalDihapus = 0;
 
             try {
@@ -1539,17 +1607,20 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
                     let batch = writeBatch(db);
                     let count = 0;
                     for (const docItem of snap.docs) {
-                        batch.delete(doc(db, colName, docItem.id));
+                        batch.delete(docItem.ref);
                         count++; totalDihapus++;
                         // Firebase Batch limit is 500
                         if (count === 490) { await batch.commit(); batch = writeBatch(db); count = 0; }
                     }
                     if (count > 0) await batch.commit();
                 }
-                alert(`SISTEM BERHASIL DIBERSIHKAN!\\n\\nTotal: ${totalDihapus} dokumen transaksi disapu bersih.\\nSistem siap untuk tahun ajaran baru.`);
+                alert(`SISTEM BERHASIL DIBERSIHKAN!\n\nTotal: ${totalDihapus} dokumen transaksi disapu bersih.\nSistem siap untuk tahun ajaran baru.`);
             } catch (error) { alert("Kesalahan saat membersihkan: " + error.message); } 
             finally {
-                btn.disabled = false; btn.innerHTML = originalBtnText;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnText;
+                }
             }
         };
 		
@@ -2423,16 +2494,26 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
             const kelasFilter = document.getElementById('rekap-filter-kelas').value;
             const filename = `Rekap_Nilai_PAS_${kelasFilter === 'ALL' ? 'SEMUA_KELAS' : kelasFilter}.xlsx`;
             const wb = XLSX.utils.table_to_book(table, { sheet: "Rekap Nilai" });
-            XLSwriteFile(wb, filename);
+            XLSX.writeFile(wb, filename);
         };
 		
 		window.cetakFormatManual = () => {
             const kelas = document.getElementById('cetak-manual-kelas').value;
-            if(!kelas) return alert("Silakan pilih kelas terlebih dahulu!");
-            
-            // Filter dan urutkan siswa abjad
-            const siswaKelas = allStudentsRekap.filter(s => s.kelas === kelas).sort((a,b) => a.nama.localeCompare(b.nama));
-            if(siswaKelas.length === 0) return alert("Belum ada data siswa yang terdaftar di kelas ini!");
+            if (!kelas) return alert("Silakan pilih kelas terlebih dahulu!");
+
+            // Filter dan urutkan siswa abjad secara aman
+            const siswaKelas = allStudentsRekap
+                .filter(s => s.kelas === kelas)
+                .sort((a, b) => (a.nama || '').localeCompare(b.nama || ''));
+            if (siswaKelas.length === 0) return alert("Belum ada data siswa yang terdaftar di kelas ini!");
+
+            // Hitung Semester & Tahun Pelajaran otomatis sesuai kalender akademik
+            const now = new Date();
+            const bln = now.getMonth() + 1;
+            const thn = now.getFullYear();
+            const semester = bln >= 7 ? 'GANJIL' : 'GENAP';
+            const thnPelajaran = bln >= 7 ? `${thn}/${thn + 1}` : `${thn - 1}/${thn}`;
+            const labelPeriode = `SEMESTER ${semester} TAHUN PELAJARAN ${thnPelajaran}`;
 
             const wb = XLSX.utils.book_new();
 
@@ -2441,23 +2522,23 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
             // ---------------------------------------------------------
             let wsHadirData = [];
             wsHadirData.push([`DAFTAR HADIR SISWA KELAS ${kelas}`]);
-            wsHadirData.push([`SEMESTER GANJIL TAHUN PELAJARAN 2026/2027`]);
+            wsHadirData.push([labelPeriode]);
             wsHadirData.push([`MATA PELAJARAN : .............................`]);
-            
+
             let headHadir1 = ['No', 'NIS / NISN', 'Nama Siswa', 'L/P', 'Kelas', 'PERTEMUAN KE-'];
-            for(let i=0; i<24; i++) headHadir1.push(''); 
+            for (let i = 0; i < 24; i++) headHadir1.push('');
             headHadir1.push('KETERANGAN', '', '', '', 'Catatan');
             wsHadirData.push(headHadir1);
 
             let headHadir2 = ['', '', '', '', ''];
-            for(let i=1; i<=25; i++) headHadir2.push(i);
+            for (let i = 1; i <= 25; i++) headHadir2.push(i);
             headHadir2.push('H', 'S', 'I', 'A', '');
             wsHadirData.push(headHadir2);
 
             siswaKelas.forEach((s, idx) => {
                 let row = [idx + 1, s.nis || s.id, s.nama, s.jk || '-', kelas];
-                for(let i=0; i<25; i++) row.push(''); 
-                row.push('', '', '', '', ''); 
+                for (let i = 0; i < 25; i++) row.push('');
+                row.push('', '', '', '', '');
                 wsHadirData.push(row);
             });
 
@@ -2466,22 +2547,22 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
             // ---------------------------------------------------------
             let wsNilaiData = [];
             wsNilaiData.push([`DAFTAR NILAI SISWA KELAS ${kelas}`]);
-            wsNilaiData.push([`SEMESTER GANJIL TAHUN PELAJARAN 2026/2027`]);
+            wsNilaiData.push([labelPeriode]);
             wsNilaiData.push([`MATA PELAJARAN : .............................`]);
-            
+
             let headNilai1 = ['No', 'NIS / NISN', 'Nama Siswa', 'L/P', 'Kelas', 'PENILAIAN KE-'];
-            for(let i=0; i<24; i++) headNilai1.push(''); 
+            for (let i = 0; i < 24; i++) headNilai1.push('');
             headNilai1.push('Catatan');
             wsNilaiData.push(headNilai1);
 
             let headNilai2 = ['', '', '', '', ''];
-            for(let i=1; i<=25; i++) headNilai2.push(i);
+            for (let i = 1; i <= 25; i++) headNilai2.push(i);
             headNilai2.push('');
             wsNilaiData.push(headNilai2);
 
             siswaKelas.forEach((s, idx) => {
                 let row = [idx + 1, s.nis || s.id, s.nama, s.jk || '-', kelas];
-                for(let i=0; i<25; i++) row.push(''); 
+                for (let i = 0; i < 25; i++) row.push('');
                 row.push('');
                 wsNilaiData.push(row);
             });
@@ -2490,8 +2571,9 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
             const wsNilai = XLSX.utils.aoa_to_sheet(wsNilaiData);
             XLSX.utils.book_append_sheet(wb, wsHadir, "DAFTAR HADIR");
             XLSX.utils.book_append_sheet(wb, wsNilai, "DAFTAR NILAI");
-            
-            XLSX.writeFile(wb, `Format_Absen_Nilai_${kelas}.xlsx`);
+
+            const safeKelas = String(kelas).replace(/[\\/:*?"<>|]/g, '-');
+            XLSX.writeFile(wb, `Format_Absen_Nilai_${safeKelas}.xlsx`);
             window.showToast(`Format Manual Kelas ${kelas} Berhasil Diunduh!`, "📊");
         };
 		
@@ -2507,25 +2589,54 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
             const selKelas = document.getElementById('jadwal-kelas');
             
             try {
-                // 1. Tarik Data Guru (Dengan Injeksi ID 2 Digit)
+                // 1. Tarik Data Guru (Hormati kodeId asli & siapkan cadangan tanpa bentrok)
                 const snapGuru = await getDocs(collection(db, 'users_guru'));
                 selGuru.innerHTML = '<option value="">-- Pilih Guru Pengampu --</option>';
-                const selPiket = document.getElementById('piket-guru'); 
-                selPiket.innerHTML = '<option value="">-- Pilih Guru Piket --</option>'; 
-                
-                window.daftarGuruGlobal = []; // Memori untuk laporan Excel nanti
-                let noUrutGuru = 1;
+                const selPiket = document.getElementById('piket-guru');
+                if (selPiket) selPiket.innerHTML = '<option value="">-- Pilih Guru Piket --</option>';
 
+                const rawDocs = [];
+                const usedCodes = new Set();
                 snapGuru.forEach(d => {
                     const guru = d.data();
-                    const idDuaDigit = String(noUrutGuru).padStart(2, '0');
-                    const teksGuru = `${idDuaDigit} - ${guru.fullName}`;
-                    
-                    window.daftarGuruGlobal.push({ id: idDuaDigit, nip: guru.nip || '-', nama: guru.fullName });
-                    
-                    selGuru.add(new Option(teksGuru, d.id));
-                    selPiket.add(new Option(teksGuru, d.id));
-                    noUrutGuru++;
+                    const rawKode = guru.kodeId != null ? String(guru.kodeId).trim() : '';
+                    const kodeNorm = rawKode ? (/^\d+$/.test(rawKode) ? rawKode.padStart(2, '0') : rawKode) : '';
+                    if (kodeNorm) usedCodes.add(kodeNorm);
+                    rawDocs.push({ docId: d.id, guru, kodeNorm });
+                });
+
+                let noUrutGuru = 1;
+                const listGuru = rawDocs.map(({ docId, guru, kodeNorm }) => {
+                    let idDuaDigit = kodeNorm;
+                    if (!idDuaDigit) {
+                        do {
+                            idDuaDigit = String(noUrutGuru).padStart(2, '0');
+                            noUrutGuru++;
+                        } while (usedCodes.has(idDuaDigit));
+                        usedCodes.add(idDuaDigit);
+                    }
+                    const namaGuru = guru.fullName || guru.nama || docId;
+                    return { docId, id: idDuaDigit, nip: guru.nip || '-', nama: namaGuru };
+                });
+
+                listGuru.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+
+                window.daftarGuruGlobal = []; // Memori untuk laporan Excel nanti
+                listGuru.forEach(g => {
+                    const teksGuru = `${g.id} - ${g.nama}`;
+                    window.daftarGuruGlobal.push({ id: g.id, docId: g.docId, nip: g.nip, nama: g.nama });
+
+                    const optGuru = new Option(teksGuru, g.docId);
+                    optGuru.dataset.nama = g.nama;
+                    optGuru.dataset.nip = g.nip === '-' ? '' : g.nip;
+                    selGuru.add(optGuru);
+
+                    if (selPiket) {
+                        const optPiket = new Option(teksGuru, g.docId);
+                        optPiket.dataset.nama = g.nama;
+                        optPiket.dataset.nip = g.nip === '-' ? '' : g.nip;
+                        selPiket.add(optPiket);
+                    }
                 });
 
                 // 2. Tarik Data Master Mapel & Kelas
@@ -2645,12 +2756,14 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
 
         window.lukisGridJamHaram = () => {
             const container = document.getElementById('grid-jam-haram');
+            if (!container) return;
+
             const maxJp = window.getMaxJpGlobal(); // Menggunakan JP terbesar dari semua hari
-            const hariKerja = parseInt(document.getElementById('waktu-hari-kerja')?.value) || 5; 
-            
+            const hariKerja = parseInt(document.getElementById('waktu-hari-kerja')?.value) || 5;
+
             const hariList = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
             if (hariKerja === 6) hariList.push('Sabtu');
-            
+
             // Pengendali Tombol Sabtu yang Benar
             const btnSabtu = document.getElementById('btn-tab-sabtu');
             if (btnSabtu) {
@@ -2658,27 +2771,43 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
                     btnSabtu.classList.remove('hidden');
                 } else {
                     btnSabtu.classList.add('hidden');
-                    if(window.activeTabWaktu === 'sabtu') window.ubahTabWaktu('senin-kamis'); // Lempar balik jika sedang di tab sabtu
+                    if (window.activeTabWaktu === 'sabtu') window.ubahTabWaktu('senin-kamis');
                 }
             }
-            
+
+            // Simpan blokir manual berlabel sebelumnya (pisahkan dari sel TUTUP otomatis)
+            const prevBlocks = Array.isArray(window.jamHaramData) ? window.jamHaramData : [];
+            const prevManual = [];
+            const seenManual = new Set();
+            prevBlocks.forEach(x => {
+                if (!Array.isArray(x) || x.length < 3) return;
+                const h = x[0];
+                const j = Number(x[1]);
+                const lbl = String(x[2] ?? '').trim().toUpperCase();
+                if (!lbl || lbl === 'TUTUP') return;
+                const key = `${h}__${j}`;
+                if (seenManual.has(key)) return;
+                seenManual.add(key);
+                prevManual.push([h, j, lbl]);
+            });
+
+            const tutupBlocks = [];
             let html = '<table class="w-full text-xs text-center border-collapse"><thead class="bg-gray-100 dark:bg-cyber-800 text-gray-500"><tr><th class="p-2 border dark:border-gray-700 w-20">HARI</th>';
-            for(let i=1; i<=maxJp; i++) html += `<th class="p-2 border dark:border-gray-700 w-16">JP ${i}</th>`;
+            for (let i = 1; i <= maxJp; i++) html += `<th class="p-2 border dark:border-gray-700 w-16">JP ${i}</th>`;
             html += '</tr></thead><tbody>';
 
             hariList.forEach(hari => {
-                // Cari tahu max JP spesifik untuk hari ini, jika melebihi batas, kotak dikunci hitam
-                let limitJpHariIni = window.pengaturanWaktu['senin-kamis'].maxJp;
-                if(hari === 'Jumat') limitJpHariIni = window.pengaturanWaktu['jumat'].maxJp;
-                if(hari === 'Sabtu') limitJpHariIni = window.pengaturanWaktu['sabtu'].maxJp;
+                const limitJpHariIni = (hari === 'Jumat')
+                    ? (window.pengaturanWaktu['jumat']?.maxJp ?? maxJp)
+                    : (hari === 'Sabtu')
+                        ? (window.pengaturanWaktu['sabtu']?.maxJp ?? maxJp)
+                        : (window.pengaturanWaktu['senin-kamis']?.maxJp ?? maxJp);
 
                 html += `<tr><td class="p-2 border dark:border-gray-700 font-bold bg-gray-50 dark:bg-cyber-800 text-gray-700 dark:text-gray-300">${hari}</td>`;
-                for(let i=1; i<=maxJp; i++) {
+                for (let i = 1; i <= maxJp; i++) {
                     if (i > limitJpHariIni) {
-                        // Kotak Hitam (Tidak Ada Jam di Hari Tersebut)
                         html += `<td class="p-2 border dark:border-gray-700 bg-gray-200 dark:bg-gray-900 text-gray-400 select-none">TUTUP</td>`;
-                        // Otomatis daftarkan ke jam haram agar AI tidak pakai
-                        if(!window.jamHaramData.find(x => x[0] === hari && x[1] === i)) window.jamHaramData.push([hari, i]);
+                        tutupBlocks.push([hari, i]);
                     } else {
                         html += `<td id="cell-${hari}-${i}" onclick="window.toggleJamHaram('${hari}', ${i})" class="p-2 border dark:border-gray-700 cursor-pointer bg-green-50 hover:bg-green-100 text-green-600 dark:bg-green-900/20 dark:text-green-400 font-bold transition-colors select-none">TERSEDIA</td>`;
                     }
@@ -2688,11 +2817,19 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
             html += '</tbody></table>';
             container.innerHTML = html;
 
-            // Blokir Manual Default (Dengan Label)
-            window.jamHaramData = []; // Kosongkan dulu agar tidak ganda saat pindah tab
-            window.toggleJamHaram('Senin', 1, 'UPACARA'); 
-            window.toggleJamHaram('Senin', 2, 'LITERASI'); 
-            window.toggleJamHaram('Jumat', 1, 'SENAM'); 
+            // Pertahankan seluruh sel TUTUP (format asli [hari, jp]) lalu pulihkan blokir manual
+            window.jamHaramData = [...tutupBlocks];
+            const isFirstInit = !window.__jamHaramInitialized && prevManual.length === 0;
+            if (isFirstInit) {
+                window.toggleJamHaram('Senin', 1, 'UPACARA');
+                window.toggleJamHaram('Senin', 2, 'LITERASI');
+                window.toggleJamHaram('Jumat', 1, 'SENAM');
+            } else {
+                prevManual.forEach(([h, j, lbl]) => {
+                    if (hariList.includes(h)) window.toggleJamHaram(h, j, lbl);
+                });
+            }
+            window.__jamHaramInitialized = true;
         };
 
         window.toggleJamHaram = (hari, jam, autoLabel = null) => {
@@ -2843,9 +2980,13 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
             const elGuru = document.getElementById('piket-guru');
             const hari = document.getElementById('piket-hari').value;
             
-            if(!elGuru.value) return alert("Pilih gurunya terlebih dahulu!");
+            if(!elGuru || !elGuru.value) return alert("Pilih gurunya terlebih dahulu!");
             
-            const nama = elGuru.options[elGuru.selectedIndex].text.split('] ').pop();
+            const selectedOpt = elGuru.options[elGuru.selectedIndex];
+            const parts = selectedOpt.text.split(' - ');
+            const nama = selectedOpt.dataset.nama || (parts.length > 1 ? parts.slice(1).join(' - ').trim() : selectedOpt.text.trim());
+
+            if (!Array.isArray(window.guruPiketData)) window.guruPiketData = [];
             
             // Cek apakah sudah ada
             if(window.guruPiketData.find(x => x.guruId === elGuru.value && x.hari === hari)) {
@@ -3018,27 +3159,41 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
                 const setSnap = await getDoc(doc(db, 'sekolah_settings', 'settings'));
                 if (setSnap.exists()) {
                     const data = setSnap.data();
-                    document.getElementById('setting-piket-password').value = data.passwordPiket || 'piket123';
-                    document.getElementById('setting-pengawas-password').value = data.passwordPengawas || 'AWAS2026';
+                    const elPiketPass = document.getElementById('setting-piket-password');
+                    const elPengawasPass = document.getElementById('setting-pengawas-password');
+                    if (elPiketPass) elPiketPass.value = data.passwordPiket || 'piket123';
+                    if (elPengawasPass) elPengawasPass.value = data.passwordPengawas || 'AWAS2026';
                 }
                 
                 // 2. Tarik Jadwal Piket Aktif (Yang sudah diterbitkan AI)
                 const piketSnap = await getDoc(doc(db, 'sekolah_settings', 'jadwal_piket'));
                 const piketContainer = document.getElementById('jadwal-piket-readonly');
+                if (!piketContainer) return;
+
+                // Pastikan daftar guru tersedia agar tidak tampil ID/NIP mentah
+                let daftarGuru = Array.isArray(window.teachersData) ? window.teachersData : [];
+                if (daftarGuru.length === 0) {
+                    const snapGuruFallback = await getDocs(collection(db, 'users_guru'));
+                    daftarGuru = snapGuruFallback.docs.map(d => ({ id: d.id, ...d.data() }));
+                }
                 
                 if (piketSnap.exists()) {
                     const jadwalPiket = piketSnap.data();
                     const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-                    let html = '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">';
+                    const labelHariKerja = (Number(jadwalPiket.hariKerja) === 5 || Number(jadwalPiket.hariKerja) === 6)
+                        ? `<div class="mb-2 text-[10px] font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">Mode Aktif: ${Number(jadwalPiket.hariKerja)} Hari Kerja</div>`
+                        : '';
+                    let html = `${labelHariKerja}<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">`;
                     
                     let adaIsi = false;
                     days.forEach(hari => {
-                        const listGuru = jadwalPiket[hari] || [];
+                        const listGuru = Array.isArray(jadwalPiket[hari]) ? jadwalPiket[hari] : [];
                         if (listGuru.length > 0) {
                             adaIsi = true;
-                            let guruItems = listGuru.map(nip => {
-                                const guru = window.teachersData.find(t => t.id === nip || t.nip === nip) || { fullName: nip };
-                                return `<div class="text-[11px] font-bold text-gray-700 dark:text-gray-300 py-1 border-b border-gray-100 dark:border-gray-700 last:border-0 truncate">${guru.fullName}</div>`;
+                            let guruItems = listGuru.map(rawKey => {
+                                const key = String(rawKey || '').trim();
+                                const guru = daftarGuru.find(t => t.id === key || (t.nip && String(t.nip).trim() === key)) || { fullName: key };
+                                return `<div class="text-[11px] font-bold text-gray-700 dark:text-gray-300 py-1 border-b border-gray-100 dark:border-gray-700 last:border-0 truncate">${guru.fullName || guru.nama || key}</div>`;
                             }).join('');
                             
                             html += `
@@ -3238,18 +3393,26 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
                     diterbitkanOleh: 'Tim Kurikulum'
                 }, { merge: true });
                 
-                // 2. OPERASI CESAR: Format & Terbitkan Jadwal Piket
-                // Ubah format window.guruPiketData menjadi objek {Senin: ['id1'], Selasa: ['id2']}
-                const formatPiketApp = { Senin: [], Selasa: [], Rabu: [], Kamis: [], Jumat: [], Sabtu: [] };
+                // 2. OPERASI CESAR: Format & Terbitkan Jadwal Piket (+ mode 5/6 hari kerja)
+                const hariKerja = parseInt(document.getElementById('waktu-hari-kerja')?.value) === 6 ? 6 : 5;
+                const formatPiketApp = {
+                    Senin: [], Selasa: [], Rabu: [], Kamis: [], Jumat: [], Sabtu: [],
+                    hariKerja: hariKerja,
+                    diperbaruiPada: serverTimestamp()
+                };
                 
                 (window.guruPiketData || []).forEach(p => {
-                    if (formatPiketApp[p.hari] && !formatPiketApp[p.hari].includes(p.guruId)) {
-                        formatPiketApp[p.hari].push(p.guruId);
+                    const guruId = p.guruId ? String(p.guruId).trim() : '';
+                    if (!guruId || !Array.isArray(formatPiketApp[p.hari])) return;
+                    if (hariKerja === 5 && p.hari === 'Sabtu') return;
+                    if (!formatPiketApp[p.hari].includes(guruId)) {
+                        formatPiketApp[p.hari].push(guruId);
                     }
                 });
                 
                 // Lempar ke brankas 'jadwal_piket' agar otomatis disedot oleh Aplikasi Piket
                 await setDoc(doc(db, 'sekolah_settings', 'jadwal_piket'), formatPiketApp);
+                if (typeof window.loadSandiDanPiket === 'function') window.loadSandiDanPiket();
 
                 window.showToast("Jadwal Mapel & Piket Resmi Diterbitkan!", "🚀");
 
@@ -3414,12 +3577,27 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
 			.replace(/'/g, '&#39;');
 
 		const formatAlamatKop = (rawText, autoUnderline) => {
-			const safe = escapeHtmlKop(rawText);
-			if (!autoUnderline) return safe;
-			return safe.replace(
-				/(https?:\/\/[^\s,<]+|www\.[^\s,<]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g,
-				'<u class="underline underline-offset-2">$1</u>'
-			);
+			const src = String(rawText ?? '');
+			if (!autoUnderline) return escapeHtmlKop(src);
+			const pattern = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|(?:https?:\/\/|www\.)[^\s<,;)"']+|\b[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.(?:sch\.id|ac\.id|go\.id|co\.id|or\.id|web\.id|my\.id|id|com|net|org|edu)(?:\/[^\s<,;)"']*)?)/gi;
+			let out = '';
+			let lastIdx = 0;
+			let match;
+			while ((match = pattern.exec(src)) !== null) {
+				if (match.index > lastIdx) {
+					out += escapeHtmlKop(src.slice(lastIdx, match.index));
+				}
+				const rawMatch = match[0];
+				const tailM = rawMatch.match(/^(.+?)([.,:!?]+)?$/);
+				const core = tailM ? tailM[1] : rawMatch;
+				const tail = (tailM && tailM[2]) ? tailM[2] : '';
+				out += `<u class="underline underline-offset-2">${escapeHtmlKop(core)}</u>${escapeHtmlKop(tail)}`;
+				lastIdx = pattern.lastIndex;
+			}
+			if (lastIdx < src.length) {
+				out += escapeHtmlKop(src.slice(lastIdx));
+			}
+			return out;
 		};
 
 		const bacaAngkaKop = (id, fallback) => {
@@ -3550,9 +3728,13 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
 			}
 
 			const tglSekarang = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-			document.getElementById('preview-kota-tanggal').textContent = `${kota}, ${tglSekarang}`;
-			document.getElementById('preview-kepsek').textContent = kepsek;
-			document.getElementById('preview-nip-kepsek').textContent = nip ? `NIP. ${nip}` : '';
+			const elKotaTgl = document.getElementById('preview-kota-tanggal');
+			const elKepsek = document.getElementById('preview-kepsek');
+			const elNipKepsek = document.getElementById('preview-nip-kepsek');
+			const kotaBersih = (kota || '').trim();
+			if (elKotaTgl) elKotaTgl.textContent = kotaBersih ? `${kotaBersih}, ${tglSekarang}` : tglSekarang;
+			if (elKepsek) elKepsek.textContent = kepsek;
+			if (elNipKepsek) elNipKepsek.textContent = nip ? `NIP. ${nip}` : '';
 
 			// Update Ukuran & Pratinjau Logo Kiri
 			const wrapKiri = document.getElementById('preview-logo-kiri-wrap');
@@ -3566,13 +3748,15 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
 				imgKiri.style.maxWidth = `${logoSize}px`;
 				imgKiri.style.maxHeight = `${logoSize}px`;
 			}
-			if (window.profilSekolahData.logoKiri) {
-				imgKiri.src = window.profilSekolahData.logoKiri;
-				imgKiri.classList.remove('hidden');
-				phKiri.classList.add('hidden');
+			if (window.profilSekolahData?.logoKiri) {
+				if (imgKiri) {
+					imgKiri.src = window.profilSekolahData.logoKiri;
+					imgKiri.classList.remove('hidden');
+				}
+				if (phKiri) phKiri.classList.add('hidden');
 			} else {
-				imgKiri.classList.add('hidden');
-				phKiri.classList.remove('hidden');
+				if (imgKiri) imgKiri.classList.add('hidden');
+				if (phKiri) phKiri.classList.remove('hidden');
 			}
 
 			// Update Ukuran & Pratinjau Logo Kanan
@@ -3586,11 +3770,11 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
 				imgKanan.style.maxWidth = `${logoSize}px`;
 				imgKanan.style.maxHeight = `${logoSize}px`;
 			}
-			if (window.profilSekolahData.logoKanan) {
-				imgKanan.src = window.profilSekolahData.logoKanan;
-				wadahKanan.classList.remove('hidden');
+			if (window.profilSekolahData?.logoKanan) {
+				if (imgKanan) imgKanan.src = window.profilSekolahData.logoKanan;
+				if (wadahKanan) wadahKanan.classList.remove('hidden');
 			} else {
-				wadahKanan.classList.add('hidden');
+				if (wadahKanan) wadahKanan.classList.add('hidden');
 			}
 		};
 
@@ -3648,7 +3832,7 @@ Website : <u class="underline underline-offset-2">www.sekolah.sch.id</u>, E-mail
 				};
 
 				await setDoc(doc(db, 'sekolah_settings', 'profil_sekolah'), payload, { merge: true });
-				window.profilSekolahData = payload;
+				window.profilSekolahData = { ...window.profilSekolahData, ...payload };
 				window.showToast('Identitas & Kop Surat Sekolah tersimpan!', '✅');
 			} catch (e) {
 				alert('Gagal menyimpan profil sekolah: ' + e.message);

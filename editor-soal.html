@@ -31,7 +31,9 @@
         };
     </script>
     <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         body { font-family: 'Inter', sans-serif; }
@@ -136,6 +138,7 @@
 			background-color: #1e293b;
 			color: white;
 		}
+		
     </style>
 </head>
 <body class="bg-soft-bg text-soft-text dark:bg-cyber-900 dark:text-emerald-50 transition-colors duration-500 flex flex-col h-screen overflow-hidden">
@@ -593,40 +596,142 @@
 	<div id="importModal" class="modal fixed inset-0 z-[65] hidden" role="dialog" aria-modal="true">
         <div class="fixed inset-0 bg-gray-900/60 dark:bg-black/80 backdrop-blur-sm transition-opacity"></div>
         <div class="fixed inset-0 z-10 overflow-y-auto flex items-center justify-center p-4">
-            <div class="modal-content bg-white dark:bg-cyber-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-emerald-900 w-full max-w-4xl p-6 relative max-h-[90vh] flex flex-col">
-                <div class="flex justify-between items-center mb-4 border-b border-gray-100 dark:border-emerald-800 pb-2">
-                    <h3 class="text-lg font-bold text-gray-800 dark:text-emerald-50">📥 Impor Soal Massal (Teks Saja)</h3>
-                    <button onclick="document.getElementById('importModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-2xl">&times;</button>
+            <div class="modal-content bg-white dark:bg-cyber-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-emerald-900 w-full max-w-5xl p-6 relative max-h-[92vh] flex flex-col">
+                <div class="flex justify-between items-center mb-3 border-b border-gray-100 dark:border-emerald-800 pb-2 flex-none">
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-emerald-50">📥 Impor Soal Massal</h3>
+                    <button type="button" id="close-import-modal-btn" onclick="document.getElementById('importModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-2xl leading-none">&times;</button>
                 </div>
 
-                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 mb-4 text-sm text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200">
-                    <strong>Perhatian:</strong> Fitur ini KHUSUS TEKS POLOS. Gambar dan Equation tidak didukung. Pastikan format teks mengikuti SOP (diawali #PG, #PGK, atau #BS, dan diakhiri KUNCI:). Level Kognitif otomatis diatur ke C3.
+                <!-- Navigasi 2 Tab -->
+                <div class="flex gap-2 mb-4 border-b border-gray-200 dark:border-emerald-800 pb-2 flex-none">
+                    <button type="button" id="import-tab-btn-word" onclick="window.switchImportTab('word')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all bg-purple-600 text-white shadow-sm">
+                        📄 Word / Teks Saja
+                    </button>
+                    <button type="button" id="import-tab-btn-excel" onclick="window.switchImportTab('excel')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all bg-gray-100 text-gray-600 dark:bg-cyber-900 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-cyber-700">
+                        📊 Excel (.xlsx) + Gambar / .zip
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-                    <div><label class="text-xs font-bold text-gray-500">Mata Pelajaran</label><input type="text" id="import-mapel" list="mapel-list" class="w-full border dark:bg-cyber-900 dark:border-emerald-800 rounded p-2 text-sm" placeholder="Mapel"></div>
+                <!-- Area Scroll Tengah -->
+                <div class="flex-1 overflow-y-auto pr-1 space-y-4">
+                    <!-- Metadata Default (Dipakai Word Wajib / Excel Fallback jika sel kosong) -->
                     <div>
-                        <label class="text-xs font-bold text-gray-500">Kelas</label>
-                        <select id="import-kelas" class="w-full border dark:bg-cyber-900 dark:border-emerald-800 rounded p-2 text-sm">
-                            <option value="" disabled selected>Pilih Kelas</option><option value="X">Kelas X</option><option value="XI">Kelas XI</option><option value="XII">Kelas XII</option>
-                        </select>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Metadata Default</span>
+                            <span id="import-meta-hint" class="text-[10px] text-gray-400 italic">Wajib diisi untuk Impor Word</span>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div><label class="text-xs font-bold text-gray-500">Mata Pelajaran</label><input type="text" id="import-mapel" list="mapel-list" class="w-full border dark:bg-cyber-900 dark:border-emerald-800 rounded p-2 text-sm dark:text-emerald-50" placeholder="Mapel"></div>
+                            <div>
+                                <label class="text-xs font-bold text-gray-500">Kelas</label>
+                                <select id="import-kelas" class="w-full border dark:bg-cyber-900 dark:border-emerald-800 rounded p-2 text-sm dark:text-emerald-50">
+                                    <option value="" disabled selected>Pilih Kelas</option><option value="X">Kelas X</option><option value="XI">Kelas XI</option><option value="XII">Kelas XII</option>
+                                </select>
+                            </div>
+                            <div><label class="text-xs font-bold text-gray-500">BAB</label><input type="text" id="import-bab" list="bab-list" class="w-full border dark:bg-cyber-900 dark:border-emerald-800 rounded p-2 text-sm dark:text-emerald-50" placeholder="Bab"></div>
+                            <div><label class="text-xs font-bold text-gray-500">Sub BAB</label><input type="text" id="import-subbab" list="subbab-list" class="w-full border dark:bg-cyber-900 dark:border-emerald-800 rounded p-2 text-sm dark:text-emerald-50" placeholder="Sub Bab"></div>
+                        </div>
                     </div>
-                    <div><label class="text-xs font-bold text-gray-500">BAB</label><input type="text" id="import-bab" list="bab-list" class="w-full border dark:bg-cyber-900 dark:border-emerald-800 rounded p-2 text-sm" placeholder="Bab"></div>
-                    <div><label class="text-xs font-bold text-gray-500">Sub BAB</label><input type="text" id="import-subbab" list="subbab-list" class="w-full border dark:bg-cyber-900 dark:border-emerald-800 rounded p-2 text-sm" placeholder="Sub Bab"></div>
+
+                    <!-- TAB 1: WORD / TEKS POLOS (UTUH) -->
+                    <div id="import-panel-word" class="space-y-3">
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 text-sm text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-200">
+                            <strong>Perhatian:</strong> Fitur ini KHUSUS TEKS POLOS. Gambar dan Equation tidak didukung. Pastikan format teks mengikuti SOP (diawali #PG, #PGK, #BS, #ES, atau #EK, dan diakhiri KUNCI: bila diperlukan). Level Kognitif otomatis diatur ke C3.
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Teks Naskah Soal</span>
+                            <button type="button" onclick="window.unduhTemplateWord()" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 dark:text-blue-300 py-1.5 px-3 rounded-lg font-bold border border-blue-200 dark:border-blue-800 flex items-center gap-1.5 transition-colors shadow-sm">
+                                <span>📄</span> Unduh Template MS Word
+                            </button>
+                        </div>
+                        <textarea id="import-textarea" class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:border-indigo-500 font-mono text-sm bg-gray-50 dark:bg-cyber-900 dark:text-white" placeholder="Paste (Ctrl+V) kumpulan soal dari MS Word di sini..."></textarea>
+                    </div>
+
+                    <!-- TAB 2: EXCEL (.xlsx) + GAMBAR / .zip -->
+                    <div id="import-panel-excel" class="hidden space-y-3">
+                        <div class="bg-emerald-50 border-l-4 border-emerald-500 p-3 text-xs text-emerald-900 dark:bg-emerald-900/20 dark:text-emerald-200 rounded-r-lg leading-relaxed">
+                            <strong>Aturan Ringkas:</strong>
+                            <strong>PG</strong> (4–5 opsi, kunci 1 huruf),
+                            <strong>PGK</strong> (min 3 opsi tanpa batas maksimal — tambahkan kolom <code>Opsi_F</code>, <code>Opsi_G</code>, dst. &amp; <code>Gambar_Opsi_F</code> jika perlu),
+                            <strong>BS</strong> (3–5 pernyataan, kunci <code>B/S</code> atau <code>Benar/Salah</code>),
+                            <strong>ES</strong> (kunci singkat, boleh multi-jawaban dipisah koma mis. <code>Akar, batang, daun</code>),
+                            <strong>EK</strong> (uraian tanpa kunci).
+                            Kolom <code>Kesulitan</code> kosong otomatis diisi <strong>C3</strong>. Mendukung LaTeX <code>$...$</code> / <code>$$...$$</code> dan nama file gambar (tidak peka huruf besar/kecil).
+                        </div>
+
+                        <!-- Aksi Template & File Picker -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-gray-50 dark:bg-cyber-900/60 border border-dashed border-gray-300 dark:border-emerald-800 rounded-xl p-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg shadow-sm transition-colors inline-flex items-center gap-1.5">
+                                    <span>📂</span> Pilih .xlsx + Gambar / 1 File .zip
+                                    <input type="file" id="excel-file-input" class="hidden" multiple accept=".xlsx,.xls,.zip,.png,.jpg,.jpeg,.webp,.gif">
+                                </label>
+                                <button type="button" id="btn-excel-reset-files" class="text-xs bg-gray-200 hover:bg-gray-300 dark:bg-cyber-800 dark:hover:bg-cyber-700 text-gray-700 dark:text-gray-200 font-bold px-3 py-2 rounded-lg transition-colors">
+                                    Reset File
+                                </button>
+                            </div>
+                            <button type="button" onclick="window.unduhTemplateExcel()" class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:hover:bg-emerald-900/50 dark:text-emerald-300 py-2 px-3 rounded-lg font-bold border border-emerald-200 dark:border-emerald-700 inline-flex items-center gap-1.5 transition-colors shadow-sm">
+                                <span>📊</span> Unduh Template Excel (.xlsx)
+                            </button>
+                            <div id="excel-file-summary" class="w-full text-[11px] text-gray-500 dark:text-gray-400 pt-1">
+                                Belum ada file dipilih. Anda bisa memilih <strong>1 file .zip</strong> (berisi Excel + gambar) atau memblok <strong>.xlsx beserta gambarnya</strong> sekaligus.
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar Upload -->
+                        <div id="excel-progress-wrap" class="hidden bg-indigo-50 dark:bg-cyber-900 border border-indigo-200 dark:border-emerald-800 rounded-xl p-3 space-y-1.5">
+                            <div class="flex justify-between text-xs font-bold text-indigo-700 dark:text-emerald-300">
+                                <span id="excel-progress-label">Menyiapkan unggahan...</span>
+                                <span id="excel-progress-percent">0%</span>
+                            </div>
+                            <div class="w-full bg-indigo-100 dark:bg-cyber-800 rounded-full h-2.5 overflow-hidden">
+                                <div id="excel-progress-bar" class="bg-gradient-to-r from-indigo-500 to-emerald-500 h-2.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Laporan Akhir -->
+                        <div id="excel-report-wrap" class="hidden rounded-xl border p-3 text-xs space-y-2"></div>
+
+                        <!-- Ringkasan Audit & Tabel Pratinjau -->
+                        <div id="excel-audit-wrap" class="hidden space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <div id="excel-audit-badges" class="flex flex-wrap gap-1.5 text-[11px] font-bold"></div>
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-gray-600 dark:text-gray-300 cursor-pointer select-none">
+                                    <input type="checkbox" id="excel-filter-issues" class="rounded border-gray-300 text-rose-600 focus:ring-rose-500">
+                                    Hanya tampilkan Error / Peringatan
+                                </label>
+                            </div>
+                            <div id="excel-unused-images" class="hidden text-[11px] bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 rounded-lg px-3 py-2"></div>
+                            <div class="border border-gray-200 dark:border-emerald-800 rounded-xl overflow-hidden">
+                                <div class="max-h-72 overflow-y-auto overflow-x-auto">
+                                    <table class="w-full text-left text-[11px] border-collapse">
+                                        <thead class="bg-gray-100 dark:bg-cyber-900 sticky top-0 z-10 text-gray-600 dark:text-emerald-300 uppercase">
+                                            <tr>
+                                                <th class="p-2 border-b dark:border-emerald-800">Baris</th>
+                                                <th class="p-2 border-b dark:border-emerald-800">Tipe</th>
+                                                <th class="p-2 border-b dark:border-emerald-800">Lvl</th>
+                                                <th class="p-2 border-b dark:border-emerald-800">Grup</th>
+                                                <th class="p-2 border-b dark:border-emerald-800">Ringkasan Naskah</th>
+                                                <th class="p-2 border-b dark:border-emerald-800">Opsi/Gbr</th>
+                                                <th class="p-2 border-b dark:border-emerald-800">Kunci</th>
+                                                <th class="p-2 border-b dark:border-emerald-800">Status &amp; Catatan</th>
+                                                <th class="p-2 border-b dark:border-emerald-800 text-center">Cek</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="excel-preview-tbody" class="divide-y divide-gray-100 dark:divide-emerald-900/60 bg-white dark:bg-cyber-800"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- TOMBOL UNDUH TEMPLATE & KOTAK KETIK -->
-                    <div class="mb-2 flex justify-between items-center">
-                        <span class="text-[11px] font-bold text-gray-500 dark:text-gray-400 uppercase tracking-widest">Teks Naskah Soal</span>
-                        <button type="button" onclick="window.unduhTemplateWord()" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 dark:text-blue-300 py-1.5 px-3 rounded-lg font-bold border border-blue-200 dark:border-blue-800 flex items-center gap-1.5 transition-colors shadow-sm">
-                            <span>📄</span> Unduh Template MS Word
-                        </button>
-                    </div>
-                    <textarea id="import-textarea" class="w-full h-64 p-4 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:border-indigo-500 font-mono text-sm bg-gray-50 dark:bg-cyber-900 dark:text-white" placeholder="Paste (Ctrl+V) kumpulan soal dari MS Word di sini..."></textarea> </textarea>
-
-                <div class="mt-4 flex justify-end gap-2 border-t border-gray-100 dark:border-emerald-800 pt-3">
-                    <button onclick="document.getElementById('importModal').classList.add('hidden')" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg font-bold hover:bg-gray-300">Batal</button>
-                    <button id="btn-proses-import" class="bg-purple-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-purple-700 flex items-center gap-2">🚀 Proses & Simpan</button>
+                <!-- Footer Tombol -->
+                <div class="mt-4 flex flex-wrap justify-end gap-2 border-t border-gray-100 dark:border-emerald-800 pt-3 flex-none">
+                    <button type="button" id="btn-import-cancel" onclick="document.getElementById('importModal').classList.add('hidden')" class="bg-gray-200 dark:bg-cyber-900 text-gray-700 dark:text-gray-200 px-4 py-2 rounded-lg font-bold hover:bg-gray-300 dark:hover:bg-cyber-700 text-sm">Tutup</button>
+                    <button type="button" id="btn-proses-import" class="bg-purple-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-purple-700 flex items-center gap-2 text-sm">🚀 Proses &amp; Simpan</button>
+                    <button type="button" id="btn-excel-parse" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold items-center gap-2 text-sm">🔍 Cek &amp; Pratinjau</button>
+                    <button type="button" id="btn-excel-commit" disabled class="hidden bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-white px-4 py-2 rounded-lg font-bold items-center gap-2 text-sm">🚀 Impor Soal Siap</button>
                 </div>
             </div>
         </div>
@@ -1233,8 +1338,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Teks Bawah
             if (d.naskahBawah) {
-				html += `<div class="text-lg text-gray-800 dark:text-white leading-relaxed mb-4 prose dark:prose-invert max-w-none">${d.naskah}</div>`;				html += `<div class="text-lg text-gray-800 dark:text-white leading-relaxed mb-4 prose dark:prose-invert max-w-none">${d.naskahBawah}</div>`;
-			}
+                html += `<div class="text-lg text-gray-800 dark:text-white leading-relaxed mb-4 prose dark:prose-invert max-w-none">${d.naskahBawah}</div>`;
+            }
 
             // RENDER OPSI & KUNCI
             if (d.type === 'pg') {
@@ -1532,22 +1637,6 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('btn-ai-generate').addEventListener('click', generateAIExplanation);
 
             try {
-                // --- JALAN PINTAS NINJA: AMBIL CONFIG DINAMIS DARI MEMORI BROWSER ---
-				const savedConfigStr = localStorage.getItem('sakti_school_config');
-				if (!savedConfigStr) {
-					alert("Akses ditolak! Silakan login terlebih dahulu melalui Portal Utama SAKTI.");
-					window.location.href = 'index.html'; // Tendang keluar jika tidak punya kunci
-					return; 
-				}
-				
-				// Ubah teks memori menjadi objek Config kembali
-				const dynamicFirebaseConfig = JSON.parse(savedConfigStr);
-				
-				// Inisialisasi Firebase dengan Config sekolah yang sedang aktif login
-				const app = initializeApp(dynamicFirebaseConfig);
-                db = getFirestore(app);
-				bankSoalCollectionRef = collection(db, 'bank_soal');
-                auth = getAuth(app);
                 showNotification("Menghubungkan sistem...");
                 // --- LOGIKA KEAMANAN BARU (REPLACE) ---
             
@@ -3973,6 +4062,1470 @@ async function bangunPetaKurikulum() {
                 showNotification("✅ File Template_Format_Soal_Lengkap.doc berhasil diunduh!");
             }
         };
+
+        // ============================================================
+        // MODUL IMPOR MASSAL EXCEL (.xlsx) + GAMBAR / .zip (OPSI B)
+        // ============================================================
+        (function initExcelImportModule() {
+            const ALLOWED_IMG_EXT = ['.png', '.jpg', '.jpeg', '.webp', '.gif'];
+            const DEFAULT_HEADERS = [
+                'Tipe', 'Kesulitan', 'Skor',
+                'Mapel', 'Kelas', 'BAB', 'SubBAB',
+                'GroupID', 'UrutanGrup',
+                'Naskah', 'Gambar_Naskah', 'Naskah_Bawah',
+                'Opsi_A', 'Opsi_B', 'Opsi_C', 'Opsi_D', 'Opsi_E',
+                'Gambar_Opsi_A', 'Gambar_Opsi_B', 'Gambar_Opsi_C', 'Gambar_Opsi_D', 'Gambar_Opsi_E',
+                'Kunci', 'Pembahasan', 'Gambar_Pembahasan', 'Resep_3D'
+            ];
+
+            let excelFileEntry = null;   // { name, arrayBuffer }
+            let imageEntries = [];     // { id, name, relPath, relLower, baseLower, stemLower, blob, mime }
+            let parsedRows = [];       // hasil audit baris
+            let unusedImgEntries = [];
+            let previewObjectUrls = [];
+            let activeTab = 'word';
+            let isImporting = false;
+            let lastImgUid = 0;
+
+            const el = (id) => document.getElementById(id);
+
+            function escHtml(s) {
+                return String(s ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function getExt(path) {
+                const idx = path.lastIndexOf('.');
+                return idx >= 0 ? path.slice(idx).toLowerCase() : '';
+            }
+
+            function getBaseName(path) {
+                const norm = String(path || '').replace(/\\/g, '/');
+                const idx = norm.lastIndexOf('/');
+                return idx >= 0 ? norm.slice(idx + 1) : norm;
+            }
+
+            function getStem(filename) {
+                const base = getBaseName(filename);
+                const idx = base.lastIndexOf('.');
+                return idx >= 0 ? base.slice(0, idx) : base;
+            }
+
+            function extToMime(ext) {
+                switch (ext) {
+                    case '.png': return 'image/png';
+                    case '.jpg':
+                    case '.jpeg': return 'image/jpeg';
+                    case '.webp': return 'image/webp';
+                    case '.gif': return 'image/gif';
+                    default: return 'application/octet-stream';
+                }
+            }
+
+            function isJunkPath(path) {
+                const norm = String(path || '').replace(/\\/g, '/');
+                const base = getBaseName(norm);
+                const lower = norm.toLowerCase();
+                if (!base) return true;
+                if (lower.includes('__macosx/')) return true;
+                if (base.startsWith('~$')) return true;
+                const bLow = base.toLowerCase();
+                if (bLow === '.ds_store' || bLow === 'thumbs.db' || bLow === 'desktop.ini') return true;
+                if (base.startsWith('._')) return true;
+                return false;
+            }
+
+            function lettersToIndex(letters) {
+                const s = String(letters || '').toUpperCase().trim();
+                if (!/^[A-Z]+$/.test(s)) return -1;
+                let idx = 0;
+                for (let i = 0; i < s.length; i++) {
+                    idx = idx * 26 + (s.charCodeAt(i) - 64);
+                }
+                return idx - 1;
+            }
+
+            function indexToLetters(index) {
+                let n = index + 1;
+                let s = '';
+                while (n > 0) {
+                    const rem = (n - 1) % 26;
+                    s = String.fromCharCode(65 + rem) + s;
+                    n = Math.floor((n - 1) / 26);
+                }
+                return s;
+            }
+
+            function cellStr(v) {
+                if (v === null || v === undefined) return '';
+                return String(v).trim();
+            }
+
+            function normalizeHeader(h) {
+                return String(h || '')
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[\s\-]+/g, '_')
+                    .replace(/_+/g, '_');
+            }
+
+            function escapeStrayAngles(s) {
+                return s.replace(/<(?!(?:\/?(?:b|i|u|strong|em|sub|sup|br|p|div|span|ul|ol|li|table|thead|tbody|tr|th|td|img)(?=[\s/>])))/gi, '&lt;');
+            }
+
+            function formatRichText(raw) {
+                if (raw === null || raw === undefined) return '';
+                const norm = String(raw).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+                if (!norm) return '';
+                const safeAngles = escapeStrayAngles(norm);
+                const hasBlockTag = /<(?:br|p|div|table|ul|ol|li)\b/i.test(safeAngles);
+                return hasBlockTag ? safeAngles : safeAngles.replace(/\n/g, '<br>');
+            }
+
+            function sanitizeForPreview(html) {
+                if (!html) return '';
+                const parser = new DOMParser();
+                const docHtml = parser.parseFromString(String(html), 'text/html');
+                docHtml.querySelectorAll('script, style, iframe, object, embed, link, meta, form').forEach(n => n.remove());
+                docHtml.body.querySelectorAll('*').forEach(node => {
+                    Array.from(node.attributes).forEach(attr => {
+                        const name = attr.name.toLowerCase();
+                        const val = String(attr.value || '').trim().toLowerCase();
+                        if (name.startsWith('on')) node.removeAttribute(attr.name);
+                        if ((name === 'href' || name === 'src') && (val.startsWith('javascript:') || val.startsWith('vbscript:'))) {
+                            node.removeAttribute(attr.name);
+                        }
+                    });
+                });
+                return docHtml.body.innerHTML;
+            }
+
+            function revokePreviewUrls() {
+                previewObjectUrls.forEach(u => {
+                    try { URL.revokeObjectURL(u); } catch (_) {}
+                });
+                previewObjectUrls = [];
+            }
+
+            function makeTempUrl(blob) {
+                const u = URL.createObjectURL(blob);
+                previewObjectUrls.push(u);
+                return u;
+            }
+
+            function lockImportMapelIfNeeded() {
+                const tokenMapel = localStorage.getItem('cbt_user_mapel');
+                const iMapel = el('import-mapel');
+                if (!iMapel) return;
+                if (tokenMapel && tokenMapel !== 'ADMIN PUSAT') {
+                    iMapel.value = tokenMapel;
+                    iMapel.readOnly = true;
+                    iMapel.classList.add('bg-gray-200', 'cursor-not-allowed');
+                    iMapel.title = 'Terkunci sesuai Mapel akun Dashboard';
+                } else {
+                    iMapel.readOnly = false;
+                    iMapel.classList.remove('bg-gray-200', 'cursor-not-allowed');
+                    iMapel.title = '';
+                }
+            }
+
+            // --- TAB SWITCHER ---
+            window.switchImportTab = (tab) => {
+                if (isImporting) return;
+                activeTab = tab === 'excel' ? 'excel' : 'word';
+                const isExcel = activeTab === 'excel';
+
+                el('import-panel-word')?.classList.toggle('hidden', isExcel);
+                el('import-panel-excel')?.classList.toggle('hidden', !isExcel);
+
+                const btnWordTab = el('import-tab-btn-word');
+                const btnExcelTab = el('import-tab-btn-excel');
+                if (btnWordTab && btnExcelTab) {
+                    if (isExcel) {
+                        btnExcelTab.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all bg-emerald-600 text-white shadow-sm';
+                        btnWordTab.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all bg-gray-100 text-gray-600 dark:bg-cyber-900 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-cyber-700';
+                    } else {
+                        btnWordTab.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all bg-purple-600 text-white shadow-sm';
+                        btnExcelTab.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all bg-gray-100 text-gray-600 dark:bg-cyber-900 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-cyber-700';
+                    }
+                }
+
+                const hint = el('import-meta-hint');
+                if (hint) {
+                    hint.textContent = isExcel
+                        ? 'Otomatis dipakai jika sel Mapel / Kelas / BAB / SubBAB di Excel kosong'
+                        : 'Wajib diisi untuk Impor Word';
+                }
+
+                el('btn-proses-import')?.classList.toggle('hidden', isExcel);
+                el('btn-excel-parse')?.classList.toggle('hidden', !isExcel);
+                el('btn-excel-parse')?.classList.toggle('flex', isExcel);
+                el('btn-excel-commit')?.classList.toggle('hidden', !isExcel);
+                el('btn-excel-commit')?.classList.toggle('flex', isExcel);
+            };
+
+            // --- GENERATOR TEMPLATE EXCEL (.xlsx) ---
+            window.unduhTemplateExcel = () => {
+                if (typeof XLSX === 'undefined') {
+                    return showNotification('Library Excel (SheetJS) gagal dimuat. Periksa koneksi internet lalu refresh halaman.', true);
+                }
+
+                const sampleRows = [
+                    DEFAULT_HEADERS,
+                    // PG (5 opsi)
+                    [
+                        'PG', 'C2', '1', '', '', '', '', '', '',
+                        'Keanekaragaman hayati tingkat gen dapat ditunjukkan pada variasi makhluk hidup berikut, yaitu...', '', '',
+                        'Kucing rumah, harimau, dan singa',
+                        'Kelapa gading, kelapa hijau, dan kelapa kopyor',
+                        'Padi, jagung, dan gandum',
+                        'Mangga, kuweni, dan gandaria',
+                        'Kerbau, sapi, dan kambing',
+                        '', '', '', '', '',
+                        'B', 'Variasi kelapa gading, hijau, dan kopyor berada dalam satu spesies ($Cocos\\ nucifera$).', '', ''
+                    ],
+                    // PGK (5 opsi, catatan bisa tambah Opsi_F+ tanpa batas)
+                    [
+                        'PGK', 'C4', '1', '', '', '', '', '', '',
+                        'Manakah di antara pernyataan berikut yang merupakan ciri-ciri khas dari virus?', '', '',
+                        'Memiliki asam nukleat DNA saja atau RNA saja',
+                        'Dapat melakukan pembelahan biner di luar tubuh inang',
+                        'Bersifat aseluler (tidak memiliki struktur sel)',
+                        'Menggunakan organel selnya sendiri untuk sintesis protein',
+                        'Tubuhnya dapat dikristalkan di luar sel hidup',
+                        '', '', '', '', '',
+                        'A, C, E', 'Virus bersifat aseluler, hanya punya DNA atau RNA, dan dapat dikristalkan.', '', ''
+                    ],
+                    // BS (3 pernyataan)
+                    [
+                        'BS', 'C3', '1', '', '', '', '', '', '',
+                        'Tentukan Benar (B) atau Salah (S) pernyataan mengenai interaksi ekosistem berikut:', '', '',
+                        'Simbiosis mutualisme menguntungkan kedua spesies yang berinteraksi.',
+                        'Tanaman anggrek menempel pada pohon mangga termasuk parasitisme.',
+                        'Kompetisi interspesifik terjadi antarindividu dari spesies yang sama.',
+                        '', '',
+                        '', '', '', '', '',
+                        'B, S, S', 'Anggrek pada mangga adalah komensalisme; interspesifik terjadi antar spesies berbeda.', '', ''
+                    ],
+                    // ES (multi-jawaban dipisah koma)
+                    [
+                        'ES', '', '1', '', '', '', '', '', '',
+                        'Sebutkan 3 bagian utama dari sebuah pohon!', '', '',
+                        '', '', '', '', '',
+                        '', '', '', '', '',
+                        'Akar, batang, daun', 'Kolom Kesulitan kosong otomatis menjadi C3. Jawaban ES boleh lebih dari satu dipisah koma.', '', ''
+                    ],
+                    // EK (uraian tanpa kunci)
+                    [
+                        'EK', 'C5', '2', '', '', '', '', '', '',
+                        'Jelaskan perbedaan siklus litik dan siklus lisogenik pada replikasi virus serta kondisi pemicu perubahannya! Contoh rumus: $f(x) = x^2 + 2x + 1$.', '', '',
+                        '', '', '', '', '',
+                        '', '', '', '', '',
+                        '', 'Dinilai secara manual oleh guru.', '', ''
+                    ],
+                    // Contoh Grup Wacana (2 soal berantai)
+                    [
+                        'PG', 'C3', '1', '', '', '', '', 'WACANA-01', '1',
+                        '<b>Bacalah wacana berikut!</b>\nVolume air sungai meluap akibat curah hujan tinggi sejak Sabtu sore dan alih fungsi lahan di hulu.', '', 'Faktor utama penyebab banjir bandang adalah...',
+                        'Curah hujan tinggi dan alih fungsi lahan',
+                        'Sampah menumpuk di hilir',
+                        'Drainase perkotaan buruk',
+                        'Pasang air laut (rob)',
+                        '',
+                        '', '', '', '', '',
+                        'A', 'Sesuai kalimat utama wacana.', '', ''
+                    ],
+                    [
+                        'ES', 'C2', '1', '', '', '', '', 'WACANA-01', '2',
+                        'Berdasarkan wacana sebelumnya, sejak hari apa curah hujan tinggi mulai terjadi?', '', '',
+                        '', '', '', '', '',
+                        '', '', '', '', '',
+                        'Sabtu sore', 'Soal ke-2 dalam grup WACANA-01.', '', ''
+                    ]
+                ];
+
+                const guideRows = [
+                    ['PANDUAN PENGISIAN TEMPLATE EXCEL — EDITOR SOAL (OPSI B)'],
+                    [''],
+                    ['1. ATURAN TIPE SOAL & JUMLAH OPSI'],
+                    ['Tipe', 'Arti', 'Batas Opsi / Pernyataan', 'Format Kolom Kunci'],
+                    ['PG', 'Pilihan Ganda', 'Minimal 4, Maksimal 5 opsi', '1 huruf: A, B, C, D, atau E'],
+                    ['PGK', 'Pilihan Ganda Kompleks', 'Minimal 3, TANPA BATAS MAKSIMAL (bebas)', 'Pisah koma/titik koma, mis: A, C, E atau A, F, G'],
+                    ['BS', 'Benar / Salah', 'Minimal 3, Maksimal 5 pernyataan', 'Pisah koma/titik koma sesuai urutan: B, S, B atau Benar, Salah, Benar'],
+                    ['ES', 'Esai Singkat / Isian', 'Opsi dikosongkan', 'Teks jawaban singkat; boleh >1 dipisah koma, mis: Akar, batang, daun'],
+                    ['EK', 'Esai Kompleks / Uraian', 'Opsi dikosongkan', 'Kosongkan kolom Kunci (koreksi manual)'],
+                    [''],
+                    ['2. CARA MENAMBAH OPSI PGK LEBIH DARI 5'],
+                    ['Cukup tambahkan kolom baru bernama Opsi_F, Opsi_G, Opsi_H, dst. (serta Gambar_Opsi_F, Gambar_Opsi_G, dst. bila opsi bergambar) di samping kolom yang sudah ada. Sistem membaca secara dinamis.'],
+                    [''],
+                    ['3. METADATA, LEVEL & GRUP WACANA'],
+                    ['Kesulitan', 'Isi C1 sampai C6. Jika dikosongkan otomatis menjadi C3.'],
+                    ['Skor', 'Angka bobot soal. Jika dikosongkan otomatis bernilai 1.'],
+                    ['Mapel/Kelas/BAB/SubBAB', 'Jika dikosongkan, otomatis mengikuti isian Metadata Default di bagian atas modal impor. Huruf disimpan kapital & kata "Kelas " dihapus otomatis.'],
+                    ['GroupID & UrutanGrup', 'Soal dengan GroupID sama akan berkelompok. Jika UrutanGrup kosong, urutan dihitung otomatis sesuai posisi baris Excel.'],
+                    [''],
+                    ['4. GAMBAR, LATEX & UNGGAHAN'],
+                    ['Gambar_Naskah / Gambar_Opsi_*', 'Tulis nama file gambar saja (misal: grafik1.png). Format didukung: .png, .jpg, .jpeg, .webp, .gif. Pencocokan tidak peka huruf besar/kecil.'],
+                    ['Gambar_Pembahasan', 'Otomatis disisipkan di akhir teks Pembahasan. Jika lebih dari 1 gambar, pisahkan dengan titik koma (;) mis: langkah1.png; langkah2.png.'],
+                    ['Gambar Dipakai Ulang', 'Jika beberapa soal memakai gambar sama (mis. peta.png), cukup tulis nama yang sama — file hanya diunggah 1 kali ke Firebase Storage.'],
+                    ['Cara Unggah', 'Pilih 1 file .zip (berisi .xlsx + folder gambar) ATAU blok file .xlsx dan seluruh file gambar sekaligus di pemilih file.'],
+                    ['LaTeX / Rumus', 'Gunakan $...$ untuk rumus sebaris (contoh: $x^2 + \\frac{1}{2}$) dan $$...$$ untuk rumus blok.'],
+                    [''],
+                    ['5. PENTING SEBELUM MENGIMPOR'],
+                    ['Hapus atau ganti baris contoh pada sheet Template_Soal dengan soal Anda sendiri sebelum diunggah.'],
+                    ['Jangan melompati kolom opsi (misal mengisi Opsi_A, Opsi_B, dan Opsi_D sambil mengosongkan Opsi_C) agar huruf Kunci tidak bergeser.']
+                ];
+
+                const wb = XLSX.utils.book_new();
+                const wsSoal = XLSX.utils.aoa_to_sheet(sampleRows);
+                wsSoal['!cols'] = DEFAULT_HEADERS.map(h => {
+                    if (h === 'Naskah' || h === 'Naskah_Bawah' || h === 'Pembahasan') return { wch: 38 };
+                    if (h.startsWith('Opsi_')) return { wch: 24 };
+                    if (h.startsWith('Gambar_')) return { wch: 18 };
+                    if (h === 'Kunci') return { wch: 20 };
+                    if (h === 'Resep_3D') return { wch: 22 };
+                    return { wch: 13 };
+                });
+
+                const wsGuide = XLSX.utils.aoa_to_sheet(guideRows);
+                wsGuide['!cols'] = [{ wch: 28 }, { wch: 34 }, { wch: 42 }, { wch: 42 }];
+
+                XLSX.utils.book_append_sheet(wb, wsSoal, 'Template_Soal');
+                XLSX.utils.book_append_sheet(wb, wsGuide, 'Panduan');
+                XLSX.writeFile(wb, 'Template_Excel_Soal_Lengkap.xlsx');
+                showNotification('Template_Excel_Soal_Lengkap.xlsx berhasil diunduh!');
+            };
+
+            // --- BANGUN INDEKS GAMBAR ---
+            function buildImageIndex(entries) {
+                const byRelLower = new Map();
+                const byBaseLower = new Map();
+                const byStemLower = new Map();
+
+                entries.forEach(entry => {
+                    byRelLower.set(entry.relLower, entry);
+                    if (!byBaseLower.has(entry.baseLower)) byBaseLower.set(entry.baseLower, []);
+                    byBaseLower.get(entry.baseLower).push(entry);
+                    if (!byStemLower.has(entry.stemLower)) byStemLower.set(entry.stemLower, []);
+                    byStemLower.get(entry.stemLower).push(entry);
+                });
+
+                return { byRelLower, byBaseLower, byStemLower };
+            }
+
+            function resolveImageRef(refRaw, imgIndex) {
+                const cleaned = String(refRaw || '').replace(/\\/g, '/').replace(/^\.\//, '').trim();
+                if (!cleaned) return { ok: true, entry: null, note: null };
+
+                const ext = getExt(cleaned);
+                if (ext && !ALLOWED_IMG_EXT.includes(ext)) {
+                    return { ok: false, entry: null, error: `Ekstensi gambar tidak didukung: "${cleaned}" (gunakan png/jpg/jpeg/webp/gif)` };
+                }
+
+                const relLow = cleaned.toLowerCase();
+                if (imgIndex.byRelLower.has(relLow)) {
+                    return { ok: true, entry: imgIndex.byRelLower.get(relLow), note: null };
+                }
+
+                const baseLow = getBaseName(cleaned).toLowerCase();
+                const baseMatches = imgIndex.byBaseLower.get(baseLow) || [];
+                if (baseMatches.length === 1) {
+                    return { ok: true, entry: baseMatches[0], note: null };
+                }
+                if (baseMatches.length > 1) {
+                    return { ok: false, entry: null, error: `Nama gambar "${cleaned}" ambigu (${baseMatches.length} file bernama sama di subfolder berbeda)` };
+                }
+
+                // Fallback beda ekstensi bila nama depan unik
+                const stemLow = getStem(cleaned).toLowerCase();
+                const stemMatches = imgIndex.byStemLower.get(stemLow) || [];
+                if (stemMatches.length === 1) {
+                    return {
+                        ok: true,
+                        entry: stemMatches[0],
+                        note: `Gambar "${cleaned}" otomatis dicocokkan ke "${stemMatches[0].name}"`
+                    };
+                }
+                if (stemMatches.length > 1) {
+                    return { ok: false, entry: null, error: `Gambar "${cleaned}" ambigu (beberapa ekstensi ditemukan untuk "${stemLow}")` };
+                }
+
+                return { ok: false, entry: null, error: `Gambar "${cleaned}" tidak ditemukan di file unggahan` };
+            }
+
+            function updateFileSummaryUi(extraNote = '') {
+                const sumEl = el('excel-file-summary');
+                if (!sumEl) return;
+                if (!excelFileEntry && imageEntries.length === 0) {
+                    sumEl.innerHTML = 'Belum ada file dipilih. Anda bisa memilih <strong>1 file .zip</strong> (berisi Excel + gambar) atau memblok <strong>.xlsx beserta gambarnya</strong> sekaligus.';
+                    return;
+                }
+                const excelTxt = excelFileEntry
+                    ? `<span class="font-bold text-emerald-700 dark:text-emerald-300">📄 ${escHtml(excelFileEntry.name)}</span>`
+                    : `<span class="font-bold text-rose-600 dark:text-rose-400">⚠️ File .xlsx belum dipilih</span>`;
+                const imgTxt = `<span class="font-bold text-indigo-700 dark:text-indigo-300">🖼️ ${imageEntries.length} file gambar</span>`;
+                sumEl.innerHTML = `${excelTxt} &nbsp;•&nbsp; ${imgTxt}${extraNote ? ` &nbsp;•&nbsp; <span class="text-amber-600 dark:text-amber-300">${escHtml(extraNote)}</span>` : ''}`;
+            }
+
+            function resetExcelState() {
+                if (isImporting) return;
+                revokePreviewUrls();
+                excelFileEntry = null;
+                imageEntries = [];
+                parsedRows = [];
+                unusedImgEntries = [];
+                const fi = el('excel-file-input');
+                if (fi) fi.value = '';
+                el('excel-audit-wrap')?.classList.add('hidden');
+                el('excel-report-wrap')?.classList.add('hidden');
+                el('excel-progress-wrap')?.classList.add('hidden');
+                const btnCommit = el('btn-excel-commit');
+                if (btnCommit) {
+                    btnCommit.disabled = true;
+                    btnCommit.textContent = '🚀 Impor Soal Siap';
+                }
+                updateFileSummaryUi();
+            }
+
+            // --- BACA FILE (.zip atau .xlsx + gambar) ---
+            async function handleExcelFileSelection(files) {
+                if (isImporting || !files || files.length === 0) return;
+                const fileArr = Array.from(files);
+                const zipFiles = fileArr.filter(f => getExt(f.name) === '.zip');
+                let extraNote = '';
+
+                el('excel-report-wrap')?.classList.add('hidden');
+                el('excel-progress-wrap')?.classList.add('hidden');
+
+                if (zipFiles.length > 0) {
+                    if (typeof JSZip === 'undefined') {
+                        return showNotification('Library ZIP (JSZip) gagal dimuat. Periksa koneksi internet lalu refresh halaman.', true);
+                    }
+                    if (zipFiles.length > 1) {
+                        extraNote = `Ditemukan ${zipFiles.length} file ZIP, membaca "${zipFiles[0].name}"`;
+                    }
+                    revokePreviewUrls();
+                    excelFileEntry = null;
+                    imageEntries = [];
+                    showNotification(`Membongkar arsip ${zipFiles[0].name}...`, false);
+
+                    try {
+                        const zip = await JSZip.loadAsync(await zipFiles[0].arrayBuffer());
+                        const excelCandidates = [];
+                        const paths = Object.keys(zip.files);
+
+                        for (const p of paths) {
+                            const zObj = zip.files[p];
+                            if (zObj.dir || isJunkPath(p)) continue;
+                            const ext = getExt(p);
+                            if (ext === '.xlsx' || ext === '.xls') {
+                                excelCandidates.push({ path: p, zObj });
+                            } else if (ALLOWED_IMG_EXT.includes(ext)) {
+                                const rawBlob = await zObj.async('blob');
+                                const mime = extToMime(ext);
+                                const blob = rawBlob.type ? rawBlob : new Blob([rawBlob], { type: mime });
+                                const base = getBaseName(p);
+                                imageEntries.push({
+                                    id: `img_${++lastImgUid}`,
+                                    name: base,
+                                    relPath: p.replace(/\\/g, '/'),
+                                    relLower: p.replace(/\\/g, '/').toLowerCase(),
+                                    baseLower: base.toLowerCase(),
+                                    stemLower: getStem(base).toLowerCase(),
+                                    blob,
+                                    mime
+                                });
+                            }
+                        }
+
+                        if (excelCandidates.length === 0) {
+                            updateFileSummaryUi('Tidak ada file .xlsx/.xls di dalam ZIP');
+                            return showNotification('File .xlsx tidak ditemukan di dalam arsip ZIP!', true);
+                        }
+                        if (excelCandidates.length > 1) {
+                            extraNote = `${excelCandidates.length} file Excel di ZIP, memakai "${getBaseName(excelCandidates[0].path)}"`;
+                        }
+                        const chosen = excelCandidates[0];
+                        excelFileEntry = {
+                            name: getBaseName(chosen.path),
+                            arrayBuffer: await chosen.zObj.async('arraybuffer')
+                        };
+                    } catch (err) {
+                        console.error('ZIP Error:', err);
+                        return showNotification('Gagal membaca file ZIP: ' + err.message, true);
+                    }
+                } else {
+                    const imgMapByBase = new Map(imageEntries.map(e => [e.baseLower, e]));
+                    let excelCountInPick = 0;
+
+                    for (const f of fileArr) {
+                        if (isJunkPath(f.name)) continue;
+                        const ext = getExt(f.name);
+                        if (ext === '.xlsx' || ext === '.xls') {
+                            excelCountInPick++;
+                            if (excelCountInPick === 1) {
+                                excelFileEntry = { name: f.name, arrayBuffer: await f.arrayBuffer() };
+                            } else {
+                                extraNote = `Lebih dari 1 Excel dipilih, memakai "${excelFileEntry.name}"`;
+                            }
+                        } else if (ALLOWED_IMG_EXT.includes(ext)) {
+                            const base = getBaseName(f.name);
+                            const baseLow = base.toLowerCase();
+                            const mime = f.type || extToMime(ext);
+                            imgMapByBase.set(baseLow, {
+                                id: `img_${++lastImgUid}`,
+                                name: base,
+                                relPath: base,
+                                relLower: baseLow,
+                                baseLower: baseLow,
+                                stemLower: getStem(base).toLowerCase(),
+                                blob: f,
+                                mime
+                            });
+                        }
+                    }
+                    imageEntries = Array.from(imgMapByBase.values());
+                }
+
+                updateFileSummaryUi(extraNote);
+                if (excelFileEntry) {
+                    cekDanPratinjauExcel();
+                } else {
+                    showNotification(`${imageEntries.length} gambar siap. Silakan pilih file .xlsx-nya.`, false);
+                }
+            }
+
+            // --- PARSING & AUDIT PRA-UPLOAD ---
+            function cekDanPratinjauExcel() {
+                if (isImporting) return;
+                if (typeof XLSX === 'undefined') {
+                    return showNotification('Library Excel (SheetJS) gagal dimuat. Periksa koneksi internet.', true);
+                }
+                if (!excelFileEntry) {
+                    return showNotification('Pilih file .xlsx (atau .zip berisi .xlsx) terlebih dahulu!', true);
+                }
+
+                revokePreviewUrls();
+                parsedRows = [];
+                unusedImgEntries = [];
+                el('excel-report-wrap')?.classList.add('hidden');
+
+                let wb;
+                try {
+                    wb = XLSX.read(excelFileEntry.arrayBuffer, { type: 'array', cellDates: false });
+                } catch (err) {
+                    console.error(err);
+                    return showNotification('Gagal membaca workbook Excel: ' + err.message, true);
+                }
+
+                if (!wb.SheetNames || wb.SheetNames.length === 0) {
+                    return showNotification('File Excel tidak memiliki sheet.', true);
+                }
+
+                let sheetName = wb.SheetNames.find(n => n.toLowerCase().trim() === 'template_soal');
+                if (!sheetName) {
+                    sheetName = wb.SheetNames.find(n => n.toLowerCase().trim() !== 'panduan') || wb.SheetNames[0];
+                }
+
+                const ws = wb.Sheets[sheetName];
+                const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+                if (aoa.length < 2) {
+                    return showNotification(`Sheet "${sheetName}" belum berisi baris soal.`, true);
+                }
+
+                const headers = aoa[0].map(normalizeHeader);
+                const colMap = {
+                    tipe: -1, kesulitan: -1, skor: -1,
+                    mapel: -1, kelas: -1, bab: -1, subbab: -1,
+                    groupId: -1, urutanGrup: -1,
+                    naskah: -1, gambarNaskah: -1, naskahBawah: -1,
+                    kunci: -1, pembahasan: -1, gambarPembahasan: -1, resep3d: -1,
+                    opsi: {},       // optionIndex -> colIdx
+                    gambarOpsi: {}  // optionIndex -> colIdx
+                };
+
+                headers.forEach((h, colIdx) => {
+                    if (h === 'tipe' || h === 'type' || h === 'tipe_soal') colMap.tipe = colIdx;
+                    else if (h === 'kesulitan' || h === 'level' || h === 'level_kognitif') colMap.kesulitan = colIdx;
+                    else if (h === 'skor' || h === 'score' || h === 'bobot') colMap.skor = colIdx;
+                    else if (h === 'mapel' || h === 'mata_pelajaran') colMap.mapel = colIdx;
+                    else if (h === 'kelas') colMap.kelas = colIdx;
+                    else if (h === 'bab') colMap.bab = colIdx;
+                    else if (h === 'subbab' || h === 'sub_bab') colMap.subbab = colIdx;
+                    else if (h === 'groupid' || h === 'group_id' || h === 'grup' || h === 'id_grup' || h === 'id_kelompok') colMap.groupId = colIdx;
+                    else if (h === 'urutangrup' || h === 'urutan_grup' || h === 'urutan') colMap.urutanGrup = colIdx;
+                    else if (h === 'naskah' || h === 'soal' || h === 'naskah_soal' || h === 'pertanyaan') colMap.naskah = colIdx;
+                    else if (h === 'gambar_naskah' || h === 'gambar_soal') colMap.gambarNaskah = colIdx;
+                    else if (h === 'naskah_bawah') colMap.naskahBawah = colIdx;
+                    else if (h === 'kunci' || h === 'kunci_jawaban') colMap.kunci = colIdx;
+                    else if (h === 'pembahasan') colMap.pembahasan = colIdx;
+                    else if (h === 'gambar_pembahasan') colMap.gambarPembahasan = colIdx;
+                    else if (h === 'resep_3d' || h === 'resep3d') colMap.resep3d = colIdx;
+                    else {
+                        let m = h.match(/^opsi_([a-z]+)$/);
+                        if (m) {
+                            const oIdx = lettersToIndex(m[1]);
+                            if (oIdx >= 0) colMap.opsi[oIdx] = colIdx;
+                            return;
+                        }
+                        m = h.match(/^gambar_opsi_([a-z]+)$/);
+                        if (m) {
+                            const oIdx = lettersToIndex(m[1]);
+                            if (oIdx >= 0) colMap.gambarOpsi[oIdx] = colIdx;
+                        }
+                    }
+                });
+
+                if (colMap.tipe === -1 || colMap.naskah === -1) {
+                    return showNotification(`Kolom wajib "Tipe" atau "Naskah" tidak ditemukan pada sheet "${sheetName}". Gunakan Template Excel.`, true);
+                }
+
+                const allOptIndices = Array.from(new Set([
+                    ...Object.keys(colMap.opsi).map(Number),
+                    ...Object.keys(colMap.gambarOpsi).map(Number)
+                ])).sort((a, b) => a - b);
+
+                const defMapel = cellStr(el('import-mapel')?.value);
+                const defKelas = cellStr(el('import-kelas')?.value);
+                const defBab = cellStr(el('import-bab')?.value);
+                const defSubbab = cellStr(el('import-subbab')?.value);
+                const tokenMapel = localStorage.getItem('cbt_user_mapel');
+                const isMapelLocked = Boolean(tokenMapel && tokenMapel !== 'ADMIN PUSAT');
+
+                const imgIndex = buildImageIndex(imageEntries);
+                const usedImgIds = new Set();
+                const groupCounters = {};
+                const encoder = new TextEncoder();
+
+                const readCol = (row, colIdx) => (colIdx >= 0 && colIdx < row.length) ? cellStr(row[colIdx]) : '';
+
+                for (let r = 1; r < aoa.length; r++) {
+                    const row = aoa[r];
+                    if (!row || row.every(c => cellStr(c) === '')) continue;
+
+                    const excelRow = r + 1;
+                    const errors = [];
+                    const warnings = [];
+
+                    // 1. Tipe Soal
+                    const tipeRaw = readCol(row, colMap.tipe).toUpperCase().replace(/\s+/g, ' ');
+                    let internalType = '';
+                    let typeLabel = tipeRaw || '?';
+                    if (tipeRaw === 'PG') { internalType = 'pg'; typeLabel = 'PG'; }
+                    else if (tipeRaw === 'PGK') { internalType = 'pgk'; typeLabel = 'PGK'; }
+                    else if (tipeRaw === 'BS') { internalType = 'bs'; typeLabel = 'BS'; }
+                    else if (['ES', 'ISIAN', 'ESAI SINGKAT', 'ESAI-SINGKAT', 'ESSAI SINGKAT'].includes(tipeRaw)) {
+                        internalType = 'esai-singkat'; typeLabel = 'ES';
+                    } else if (['EK', 'URAIAN', 'ESAI KOMPLEKS', 'ESAI-KOMPLEKS', 'ESSAI KOMPLEKS'].includes(tipeRaw)) {
+                        internalType = 'esai-kompleks'; typeLabel = 'EK';
+                    } else {
+                        errors.push(`Tipe "${tipeRaw || '(kosong)'}" tidak valid (gunakan PG, PGK, BS, ES, atau EK)`);
+                    }
+
+                    // 2. Kesulitan (default C3)
+                    let kesRaw = readCol(row, colMap.kesulitan).toUpperCase();
+                    let kesulitan = 'C3';
+                    if (kesRaw) {
+                        const mk = kesRaw.match(/^(C[1-6])\b/);
+                        if (mk) {
+                            kesulitan = mk[1];
+                        } else {
+                            errors.push(`Kesulitan "${kesRaw}" tidak valid (gunakan C1–C6 atau kosongkan untuk C3)`);
+                        }
+                    }
+
+                    // 3. Skor (default '1')
+                    const skor = readCol(row, colMap.skor) || '1';
+
+                    // 4. Metadata (fallback dari form default modal)
+                    let mapel = (readCol(row, colMap.mapel) || defMapel).toUpperCase().trim();
+                    if (isMapelLocked) {
+                        const lockedUpper = tokenMapel.toUpperCase().trim();
+                        if (mapel && mapel !== lockedUpper) {
+                            warnings.push(`Mapel "${mapel}" dikunci ke akun "${lockedUpper}"`);
+                        }
+                        mapel = lockedUpper;
+                    }
+                    let kelas = (readCol(row, colMap.kelas) || defKelas).toUpperCase().trim();
+                    if (kelas.startsWith('KELAS ')) kelas = kelas.replace(/^KELAS\s+/, '').trim();
+                    const bab = (readCol(row, colMap.bab) || defBab).toUpperCase().trim();
+                    const subbab = (readCol(row, colMap.subbab) || defSubbab).toUpperCase().trim();
+
+                    if (!mapel) errors.push('Mapel kosong (isi di Excel atau Metadata Default)');
+                    if (!kelas) errors.push('Kelas kosong (isi di Excel atau Metadata Default)');
+                    if (!bab) errors.push('BAB kosong (isi di Excel atau Metadata Default)');
+                    if (!subbab) errors.push('SubBAB kosong (isi di Excel atau Metadata Default)');
+
+                    // 5. GroupID & UrutanGrup
+                    const groupId = readCol(row, colMap.groupId);
+                    let urutanGrup = 0;
+                    if (groupId) {
+                        const urRaw = readCol(row, colMap.urutanGrup);
+                        if (urRaw && /^\d+$/.test(urRaw) && parseInt(urRaw, 10) > 0) {
+                            urutanGrup = parseInt(urRaw, 10);
+                            groupCounters[groupId] = Math.max(groupCounters[groupId] || 0, urutanGrup);
+                        } else {
+                            groupCounters[groupId] = (groupCounters[groupId] || 0) + 1;
+                            urutanGrup = groupCounters[groupId];
+                            if (urRaw) warnings.push(`UrutanGrup "${urRaw}" bukan angka positif, diatur otomatis ke ${urutanGrup}`);
+                        }
+                    }
+
+                    // 6. Naskah & Gambar Naskah
+                    const naskahRaw = readCol(row, colMap.naskah);
+                    const naskahHtml = formatRichText(naskahRaw);
+                    const naskahBawahHtml = formatRichText(readCol(row, colMap.naskahBawah));
+                    const gbrNaskahRef = readCol(row, colMap.gambarNaskah);
+
+                    let naskahImgEntry = null;
+                    if (gbrNaskahRef) {
+                        const res = resolveImageRef(gbrNaskahRef, imgIndex);
+                        if (!res.ok) errors.push(res.error);
+                        else {
+                            naskahImgEntry = res.entry;
+                            if (res.entry) usedImgIds.add(res.entry.id);
+                            if (res.note) warnings.push(res.note);
+                        }
+                    }
+
+                    if (!naskahHtml && !naskahImgEntry) {
+                        errors.push('Naskah soal kosong');
+                    }
+
+                    // 7. Opsi (dinamis: mendukung Opsi_A s.d. Opsi_ZZ untuk PGK tanpa batas)
+                    const opsiList = [];
+                    const opsiImgEntries = [];
+                    let maxFilledOptIdx = -1;
+                    const optRawByIdx = new Map();
+
+                    allOptIndices.forEach(oIdx => {
+                        const textRaw = colMap.opsi[oIdx] !== undefined ? readCol(row, colMap.opsi[oIdx]) : '';
+                        const imgRef = colMap.gambarOpsi[oIdx] !== undefined ? readCol(row, colMap.gambarOpsi[oIdx]) : '';
+                        optRawByIdx.set(oIdx, { textRaw, imgRef });
+                        if (textRaw !== '' || imgRef !== '') {
+                            if (oIdx > maxFilledOptIdx) maxFilledOptIdx = oIdx;
+                        }
+                    });
+
+                    if (internalType === 'pg' || internalType === 'pgk' || internalType === 'bs') {
+                        for (let i = 0; i <= maxFilledOptIdx; i++) {
+                            const data = optRawByIdx.get(i) || { textRaw: '', imgRef: '' };
+                            if (data.textRaw === '' && data.imgRef === '') {
+                                errors.push(`Opsi_${indexToLetters(i)} kosong padahal opsi setelahnya terisi`);
+                                opsiList.push({ text: '', imageBase64: '' });
+                                opsiImgEntries.push(null);
+                                continue;
+                            }
+                            let optImgEntry = null;
+                            if (data.imgRef) {
+                                const res = resolveImageRef(data.imgRef, imgIndex);
+                                if (!res.ok) errors.push(`Opsi_${indexToLetters(i)}: ${res.error}`);
+                                else {
+                                    optImgEntry = res.entry;
+                                    if (res.entry) usedImgIds.add(res.entry.id);
+                                    if (res.note) warnings.push(`Opsi_${indexToLetters(i)}: ${res.note}`);
+                                }
+                            }
+                            opsiList.push({ text: data.textRaw, imageBase64: '' });
+                            opsiImgEntries.push(optImgEntry);
+                        }
+
+                        // Batas opsi sesuai aturan Editor Soal
+                        if (internalType === 'pg') {
+                            if (opsiList.length < 4 || opsiList.length > 5) {
+                                errors.push(`PG wajib 4–5 opsi (terbaca ${opsiList.length} opsi)`);
+                            }
+                        } else if (internalType === 'pgk') {
+                            if (opsiList.length < 3) {
+                                errors.push(`PGK wajib minimal 3 opsi (terbaca ${opsiList.length} opsi)`);
+                            }
+                        } else if (internalType === 'bs') {
+                            if (opsiList.length < 3 || opsiList.length > 5) {
+                                errors.push(`BS wajib 3–5 pernyataan (terbaca ${opsiList.length} pernyataan)`);
+                            }
+                        }
+                    } else if ((internalType === 'esai-singkat' || internalType === 'esai-kompleks') && maxFilledOptIdx >= 0) {
+                        warnings.push(`Opsi terisi pada tipe ${typeLabel} (diabaikan)`);
+                    }
+
+                    // 8. Validasi & Konversi Kunci
+                    const kunciRaw = readCol(row, colMap.kunci);
+                    let kunciVal = '';
+                    let multiEsCount = 0;
+
+                    if (internalType === 'pg') {
+                        const tok = kunciRaw.toUpperCase().replace(/[^A-Z]/g, '');
+                        if (!kunciRaw) {
+                            errors.push('Kunci PG wajib diisi (A–E)');
+                        } else if (!/^[A-Z]+$/.test(kunciRaw.toUpperCase()) || tok !== kunciRaw.toUpperCase()) {
+                            errors.push(`Kunci PG "${kunciRaw}" harus 1 huruf opsi saja`);
+                        } else {
+                            const idx = lettersToIndex(tok);
+                            if (idx < 0 || idx >= opsiList.length) {
+                                errors.push(`Kunci PG "${tok}" di luar jumlah opsi (${opsiList.length} opsi)`);
+                            } else {
+                                kunciVal = idx;
+                            }
+                        }
+                    } else if (internalType === 'pgk') {
+                        if (!kunciRaw) {
+                            errors.push('Kunci PGK wajib diisi (misal: A, C, E)');
+                        } else {
+                            const tokens = kunciRaw.split(/[,;&\s]+/).map(t => t.trim().toUpperCase()).filter(Boolean);
+                            const idxs = [];
+                            let badToken = false;
+                            tokens.forEach(tok => {
+                                if (!/^[A-Z]+$/.test(tok)) {
+                                    errors.push(`Kunci PGK "${tok}" bukan huruf opsi valid`);
+                                    badToken = true;
+                                    return;
+                                }
+                                const idx = lettersToIndex(tok);
+                                if (idx < 0 || idx >= opsiList.length) {
+                                    errors.push(`Kunci PGK "${tok}" di luar jumlah opsi (${opsiList.length} opsi)`);
+                                    badToken = true;
+                                } else if (!idxs.includes(idx)) {
+                                    idxs.push(idx);
+                                }
+                            });
+                            idxs.sort((a, b) => a - b);
+                            if (!badToken && idxs.length === 0) errors.push('Kunci PGK tidak menghasilkan jawaban valid');
+                            if (!badToken && idxs.length === 1) warnings.push('PGK hanya memiliki 1 kunci benar');
+                            kunciVal = idxs;
+                        }
+                    } else if (internalType === 'bs') {
+                        if (!kunciRaw) {
+                            errors.push('Kunci BS wajib diisi (misal: B, S, B)');
+                        } else {
+                            const tokens = kunciRaw.split(/[,;&\s]+/).map(t => t.trim().toUpperCase()).filter(Boolean);
+                            const bsArr = [];
+                            tokens.forEach(tok => {
+                                if (['B', 'BENAR', 'T', 'TRUE', '1'].includes(tok)) bsArr.push('true');
+                                else if (['S', 'SALAH', 'F', 'FALSE', '0'].includes(tok)) bsArr.push('false');
+                                else errors.push(`Kunci BS "${tok}" tidak valid (gunakan B/S atau Benar/Salah)`);
+                            });
+                            if (bsArr.length !== opsiList.length) {
+                                errors.push(`Jumlah kunci BS (${bsArr.length}) tidak sama dengan jumlah pernyataan (${opsiList.length})`);
+                            }
+                            kunciVal = bsArr;
+                        }
+                    } else if (internalType === 'esai-singkat') {
+                        if (!kunciRaw) {
+                            errors.push('Kunci ES (Esai Singkat) wajib diisi');
+                        } else {
+                            kunciVal = kunciRaw; // Disimpan string utuh agar cocok dengan logika penilaian multi-jawaban
+                            const parts = kunciRaw.split(',').map(s => s.trim()).filter(Boolean);
+                            if (parts.length > 1) multiEsCount = parts.length;
+                        }
+                    } else if (internalType === 'esai-kompleks') {
+                        kunciVal = '';
+                        if (kunciRaw) warnings.push('Kolom Kunci diabaikan untuk tipe EK');
+                    }
+
+                    // 9. Pembahasan & Gambar Pembahasan (boleh >1 dipisah ';')
+                    const pembahasanHtml = formatRichText(readCol(row, colMap.pembahasan));
+                    const gbrPembRaw = readCol(row, colMap.gambarPembahasan);
+                    const pembImgEntries = [];
+                    if (gbrPembRaw) {
+                        const refs = gbrPembRaw.split(/[;\n]+/).map(s => s.trim()).filter(Boolean);
+                        refs.forEach(rf => {
+                            const res = resolveImageRef(rf, imgIndex);
+                            if (!res.ok) errors.push(`Pembahasan: ${res.error}`);
+                            else if (res.entry) {
+                                pembImgEntries.push(res.entry);
+                                usedImgIds.add(res.entry.id);
+                                if (res.note) warnings.push(`Pembahasan: ${res.note}`);
+                            }
+                        });
+                    }
+
+                    const resep3d = readCol(row, colMap.resep3d);
+
+                    const publicData = {
+                        type: internalType,
+                        metadata: { mapel, kelas, kesulitan, bab, subbab, groupId, urutanGrup, resep3d },
+                        skor,
+                        naskah: naskahHtml,
+                        naskahBawah: naskahBawahHtml,
+                        naskahImage: '',
+                        opsi: opsiList,
+                        pembahasan: pembahasanHtml,
+                        pembahasanImage: '',
+                        dibuatOleh: auth?.currentUser ? auth.currentUser.uid : 'anon',
+                        tanggalUpdate: new Date().toISOString()
+                    };
+
+                    const docBytes = encoder.encode(JSON.stringify(publicData)).length;
+                    if (docBytes > 950 * 1024) {
+                        errors.push(`Ukuran teks dokumen terlalu besar (${Math.round(docBytes / 1024)} KB, maks ~950 KB)`);
+                    }
+
+                    const status = errors.length > 0 ? 'error' : (warnings.length > 0 ? 'warning' : 'ready');
+
+                    parsedRows.push({
+                        excelRow,
+                        status,
+                        errors,
+                        warnings,
+                        typeLabel,
+                        kunciRaw,
+                        kunciVal,
+                        multiEsCount,
+                        publicData,
+                        imageRefs: {
+                            naskah: naskahImgEntry,
+                            opsi: opsiImgEntries,
+                            pembahasan: pembImgEntries
+                        }
+                    });
+                }
+
+                unusedImgEntries = imageEntries.filter(e => !usedImgIds.has(e.id));
+                renderAuditTable();
+            }
+
+            function formatKeyBadge(row) {
+                if (row.publicData.type === 'pg' && typeof row.kunciVal === 'number') {
+                    return indexToLetters(row.kunciVal);
+                }
+                if (row.publicData.type === 'pgk' && Array.isArray(row.kunciVal)) {
+                    return row.kunciVal.map(indexToLetters).join(', ');
+                }
+                if (row.publicData.type === 'bs' && Array.isArray(row.kunciVal)) {
+                    return row.kunciVal.map(v => v === 'true' ? 'B' : 'S').join(', ');
+                }
+                if (row.publicData.type === 'esai-singkat') {
+                    return row.multiEsCount > 1 ? `${row.kunciVal} (${row.multiEsCount})` : (row.kunciVal || '-');
+                }
+                return '-';
+            }
+
+            function countRowImages(row) {
+                let c = 0;
+                if (row.imageRefs.naskah) c++;
+                c += row.imageRefs.opsi.filter(Boolean).length;
+                c += row.imageRefs.pembahasan.length;
+                return c;
+            }
+
+            function renderAuditTable() {
+                const wrap = el('excel-audit-wrap');
+                const tbody = el('excel-preview-tbody');
+                const badges = el('excel-audit-badges');
+                const unusedEl = el('excel-unused-images');
+                const btnCommit = el('btn-excel-commit');
+                const onlyIssues = Boolean(el('excel-filter-issues')?.checked);
+
+                if (!wrap || !tbody || !badges) return;
+                wrap.classList.remove('hidden');
+
+                const readyCount = parsedRows.filter(r => r.status === 'ready').length;
+                const warnCount = parsedRows.filter(r => r.status === 'warning').length;
+                const errCount = parsedRows.filter(r => r.status === 'error').length;
+                const importableRows = parsedRows.filter(r => r.status !== 'error');
+
+                const uniqueImgIds = new Set();
+                importableRows.forEach(r => {
+                    if (r.imageRefs.naskah) uniqueImgIds.add(r.imageRefs.naskah.id);
+                    r.imageRefs.opsi.forEach(e => { if (e) uniqueImgIds.add(e.id); });
+                    r.imageRefs.pembahasan.forEach(e => uniqueImgIds.add(e.id));
+                });
+
+                badges.innerHTML = `
+                    <span class="px-2 py-1 rounded bg-gray-100 text-gray-700 dark:bg-cyber-900 dark:text-gray-200">Total: ${parsedRows.length}</span>
+                    <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">Siap: ${readyCount}</span>
+                    <span class="px-2 py-1 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Peringatan: ${warnCount}</span>
+                    <span class="px-2 py-1 rounded bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">Error: ${errCount}</span>
+                    <span class="px-2 py-1 rounded bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300">Upload Unik: ${uniqueImgIds.size} gbr</span>
+                `;
+
+                if (unusedEl) {
+                    if (unusedImgEntries.length > 0) {
+                        unusedEl.classList.remove('hidden');
+                        unusedEl.innerHTML = `<strong>⚠️ ${unusedImgEntries.length} gambar tidak dipakai di baris Excel mana pun:</strong> ${unusedImgEntries.map(e => `<code>${escHtml(e.name)}</code>`).join(', ')}`;
+                    } else {
+                        unusedEl.classList.add('hidden');
+                    }
+                }
+
+                const visible = onlyIssues ? parsedRows.filter(r => r.status !== 'ready') : parsedRows;
+                if (visible.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" class="p-4 text-center text-gray-400 italic">${parsedRows.length === 0 ? 'Tidak ada baris data.' : 'Semua baris berstatus Siap (tidak ada Error/Peringatan).'}</td></tr>`;
+                } else {
+                    tbody.innerHTML = visible.map(row => {
+                        const origIdx = parsedRows.indexOf(row);
+                        const snippet = row.publicData.naskah.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                        const shortSnippet = snippet.length > 65 ? snippet.slice(0, 65) + '…' : (snippet || '(Gambar saja)');
+                        const grpTxt = row.publicData.metadata.groupId
+                            ? `${escHtml(row.publicData.metadata.groupId)} #${row.publicData.metadata.urutanGrup}`
+                            : '-';
+                        const optInfo = (row.publicData.type === 'pg' || row.publicData.type === 'pgk' || row.publicData.type === 'bs')
+                            ? `${row.publicData.opsi.length} / ${countRowImages(row)}g`
+                            : `- / ${countRowImages(row)}g`;
+
+                        let statusHtml = '<span class="text-emerald-700 dark:text-emerald-300 font-bold">✅ Siap</span>';
+                        if (row.status === 'error') {
+                            statusHtml = `<div class="text-rose-600 dark:text-rose-400 font-bold">❌ Error</div><div class="text-[10px] text-rose-600 dark:text-rose-300 leading-tight">${row.errors.map(escHtml).join('; ')}</div>`;
+                            if (row.warnings.length) {
+                                statusHtml += `<div class="text-[10px] text-amber-600 dark:text-amber-300 leading-tight">${row.warnings.map(escHtml).join('; ')}</div>`;
+                            }
+                        } else if (row.status === 'warning') {
+                            statusHtml = `<div class="text-amber-700 dark:text-amber-300 font-bold">⚠️ Peringatan</div><div class="text-[10px] text-amber-700 dark:text-amber-300 leading-tight">${row.warnings.map(escHtml).join('; ')}</div>`;
+                        }
+
+                        const rowBg = row.status === 'error'
+                            ? 'bg-rose-50/60 dark:bg-rose-950/20'
+                            : (row.status === 'warning' ? 'bg-amber-50/50 dark:bg-amber-950/15' : '');
+
+                        return `
+                            <tr class="${rowBg}">
+                                <td class="p-2 font-mono font-bold text-gray-500 dark:text-gray-400">${row.excelRow}</td>
+                                <td class="p-2 font-bold">${escHtml(row.typeLabel)}</td>
+                                <td class="p-2">${escHtml(row.publicData.metadata.kesulitan)}</td>
+                                <td class="p-2 font-mono text-[10px]">${grpTxt}</td>
+                                <td class="p-2 max-w-[210px] truncate" title="${escHtml(snippet)}">${escHtml(shortSnippet)}</td>
+                                <td class="p-2 font-mono whitespace-nowrap">${optInfo}</td>
+                                <td class="p-2 font-mono text-[10px]">${escHtml(formatKeyBadge(row))}</td>
+                                <td class="p-2 min-w-[180px]">${statusHtml}</td>
+                                <td class="p-2 text-center">
+                                    <button type="button" onclick="window.previewExcelRow(${origIdx})" class="px-2 py-1 rounded bg-blue-100 hover:bg-blue-200 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 font-bold text-[10px]">Lihat</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+
+                if (btnCommit) {
+                    btnCommit.disabled = importableRows.length === 0;
+                    btnCommit.textContent = importableRows.length > 0
+                        ? `🚀 Impor ${importableRows.length} Soal Siap`
+                        : '🚀 Impor Soal Siap';
+                }
+            }
+
+            // --- PRATINJAU AMAN + MATHJAX DI #previewItemModal ---
+            window.previewExcelRow = (idx) => {
+                const row = parsedRows[idx];
+                if (!row) return;
+
+                const modal = el('previewItemModal');
+                const content = el('preview-item-content');
+                if (!modal || !content) return;
+
+                modal.style.zIndex = '80'; // Pastikan tampil di atas #importModal (z-[65])
+                const d = row.publicData;
+                const localNaskahImg = row.imageRefs.naskah ? makeTempUrl(row.imageRefs.naskah.blob) : '';
+
+                let html = `<div class="space-y-4">`;
+                html += `<div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                    <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded">${escHtml(row.typeLabel)}</span>
+                    <span class="bg-pink-100 text-pink-800 px-2 py-0.5 rounded">${escHtml(d.metadata.kesulitan)}</span>
+                    <span class="bg-gray-100 text-gray-800 px-2 py-0.5 rounded">${escHtml(d.metadata.mapel || '-')} • Kelas ${escHtml(d.metadata.kelas || '-')}</span>
+                    <span class="bg-teal-100 text-teal-800 px-2 py-0.5 rounded">${escHtml(d.metadata.bab || '-')} / ${escHtml(d.metadata.subbab || '-')}</span>
+                    ${d.metadata.groupId ? `<span class="bg-purple-100 text-purple-800 px-2 py-0.5 rounded">🔗 ${escHtml(d.metadata.groupId)} #${d.metadata.urutanGrup}</span>` : ''}
+                    <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded">Skor: ${escHtml(d.skor)}</span>
+                </div>`;
+
+                if (row.errors.length || row.warnings.length) {
+                    html += `<div class="text-xs rounded-lg p-2.5 border ${row.errors.length ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-800'}">
+                        ${row.errors.map(m => `<div>❌ ${escHtml(m)}</div>`).join('')}
+                        ${row.warnings.map(m => `<div>⚠️ ${escHtml(m)}</div>`).join('')}
+                    </div>`;
+                }
+
+                html += `<div class="text-base leading-relaxed prose dark:prose-invert max-w-none">${sanitizeForPreview(d.naskah)}</div>`;
+                if (localNaskahImg) {
+                    html += `<div class="flex justify-center"><img src="${localNaskahImg}" class="max-h-64 rounded-lg border shadow-sm"></div>`;
+                }
+                if (d.naskahBawah) {
+                    html += `<div class="text-base leading-relaxed prose dark:prose-invert max-w-none">${sanitizeForPreview(d.naskahBawah)}</div>`;
+                }
+
+                if (d.type === 'pg' || d.type === 'pgk') {
+                    html += `<div class="space-y-2">`;
+                    d.opsi.forEach((o, i) => {
+                        const letter = indexToLetters(i);
+                        const isKey = d.type === 'pg'
+                            ? row.kunciVal === i
+                            : (Array.isArray(row.kunciVal) && row.kunciVal.includes(i));
+                        const imgUrl = row.imageRefs.opsi[i] ? makeTempUrl(row.imageRefs.opsi[i].blob) : '';
+                        html += `<div class="flex items-start gap-3 p-2 border rounded-lg ${isKey ? 'bg-green-50 border-green-500 text-green-900 font-semibold' : 'bg-gray-50 border-gray-200 text-gray-700'}">
+                            <div class="px-2 h-7 min-w-[28px] flex items-center justify-center rounded bg-white border text-xs font-bold">${letter}</div>
+                            <div class="flex-1 min-w-0">
+                                <div>${sanitizeForPreview(formatRichText(o.text))} ${isKey ? '✅' : ''}</div>
+                                ${imgUrl ? `<img src="${imgUrl}" class="max-h-24 mt-1 rounded border">` : ''}
+                            </div>
+                        </div>`;
+                    });
+                    html += `</div>`;
+                } else if (d.type === 'bs') {
+                    html += `<div class="border rounded-lg overflow-hidden"><table class="w-full text-sm text-left"><thead class="bg-gray-100"><tr><th class="p-2">Pernyataan</th><th class="p-2 text-center w-24">Kunci</th></tr></thead><tbody>`;
+                    d.opsi.forEach((o, i) => {
+                        const imgUrl = row.imageRefs.opsi[i] ? makeTempUrl(row.imageRefs.opsi[i].blob) : '';
+                        const k = Array.isArray(row.kunciVal) ? row.kunciVal[i] : '';
+                        const kHtml = k === 'true' ? '<span class="text-green-700 font-bold">BENAR</span>' : (k === 'false' ? '<span class="text-rose-600 font-bold">SALAH</span>' : '-');
+                        html += `<tr class="border-t"><td class="p-2">${sanitizeForPreview(formatRichText(o.text))}${imgUrl ? `<br><img src="${imgUrl}" class="max-h-20 mt-1 rounded">` : ''}</td><td class="p-2 text-center">${kHtml}</td></tr>`;
+                    });
+                    html += `</tbody></table></div>`;
+                } else if (d.type === 'esai-singkat') {
+                    html += `<div class="p-3 bg-green-50 border border-green-200 rounded-lg text-green-900 font-bold text-sm">
+                        🔑 KUNCI ES: ${escHtml(row.kunciVal || 'Belum diatur')}
+                        ${row.multiEsCount > 1 ? `<span class="ml-2 text-xs font-normal text-green-700">(${row.multiEsCount} kata kunci terdeteksi dipisah koma)</span>` : ''}
+                    </div>`;
+                } else if (d.type === 'esai-kompleks') {
+                    html += `<div class="p-3 bg-indigo-50 border border-indigo-200 rounded-lg text-indigo-800 text-sm">Penilaian manual oleh guru (tanpa kunci otomatis).</div>`;
+                }
+
+                if (d.pembahasan || row.imageRefs.pembahasan.length > 0) {
+                    const pImgs = row.imageRefs.pembahasan.map(e => `<img src="${makeTempUrl(e.blob)}" class="max-h-40 mt-2 rounded border">`).join('');
+                    html += `<div class="p-3 bg-indigo-50 dark:bg-cyber-900/50 border-l-4 border-indigo-400 rounded-r text-sm">
+                        <div class="font-bold text-indigo-800 dark:text-indigo-300 text-xs uppercase mb-1">Pembahasan</div>
+                        <div>${sanitizeForPreview(d.pembahasan)}</div>
+                        ${pImgs}
+                    </div>`;
+                }
+
+                html += `</div>`;
+                content.innerHTML = html;
+                modal.classList.remove('hidden');
+
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    window.MathJax.typesetPromise([content]).catch(err => console.log('MathJax preview err:', err));
+                }
+            };
+
+            // --- KOMPRESI GAMBAR (LATAR PUTIH UNTUK PNG TRANSPARAN) ---
+            function compressForStorage(blob, maxWidth = 1200, quality = 0.82) {
+                return new Promise((resolve) => {
+                    if (!blob) return resolve(null);
+                    if (blob.type === 'image/gif' && blob.size <= 300 * 1024) {
+                        return resolve(blob);
+                    }
+                    const objUrl = URL.createObjectURL(blob);
+                    const img = new Image();
+                    img.onload = () => {
+                        try {
+                            let w = img.width;
+                            let h = img.height;
+                            if (w > maxWidth) {
+                                h = Math.round(h * (maxWidth / w));
+                                w = maxWidth;
+                            }
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, w, h);
+                            ctx.drawImage(img, 0, 0, w, h);
+                            canvas.toBlob((outBlob) => {
+                                URL.revokeObjectURL(objUrl);
+                                resolve(outBlob || blob);
+                            }, 'image/jpeg', quality);
+                        } catch (_) {
+                            URL.revokeObjectURL(objUrl);
+                            resolve(blob);
+                        }
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(objUrl);
+                        resolve(blob);
+                    };
+                    img.src = objUrl;
+                });
+            }
+
+            // --- PROGRESS UI ---
+            function setProgress(label, done, total) {
+                const wrap = el('excel-progress-wrap');
+                const lbl = el('excel-progress-label');
+                const pctEl = el('excel-progress-percent');
+                const bar = el('excel-progress-bar');
+                if (!wrap) return;
+                wrap.classList.remove('hidden');
+                const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+                if (lbl) lbl.textContent = label;
+                if (pctEl) pctEl.textContent = `${pct}%`;
+                if (bar) bar.style.width = `${pct}%`;
+            }
+
+            // --- EKSEKUSI UPLOAD & TRANSAKSI ATOMIK PER SOAL ---
+            async function commitExcelImport() {
+                if (isImporting) return;
+                if (!db || !storage) {
+                    return showNotification('Koneksi Firebase Database/Storage belum siap!', true);
+                }
+
+                const importable = parsedRows.filter(r => r.status !== 'error');
+                const skippedAudit = parsedRows.length - importable.length;
+                if (importable.length === 0) {
+                    return showNotification('Tidak ada baris yang siap diimpor.', true);
+                }
+
+                const uniqueEntriesMap = new Map();
+                importable.forEach(r => {
+                    if (r.imageRefs.naskah) uniqueEntriesMap.set(r.imageRefs.naskah.id, r.imageRefs.naskah);
+                    r.imageRefs.opsi.forEach(e => { if (e) uniqueEntriesMap.set(e.id, e); });
+                    r.imageRefs.pembahasan.forEach(e => uniqueEntriesMap.set(e.id, e));
+                });
+                const uniqueEntries = Array.from(uniqueEntriesMap.values());
+
+                const confirmMsg = `Impor ${importable.length} soal ke Bank Soal?\n`
+                    + `• Gambar unik yang diunggah: ${uniqueEntries.length} file\n`
+                    + (skippedAudit > 0 ? `• Baris Error yang dilewati: ${skippedAudit} baris\n` : '')
+                    + `\nLanjutkan proses?`;
+                if (!confirm(confirmMsg)) return;
+
+                isImporting = true;
+                const btnCommit = el('btn-excel-commit');
+                const btnParse = el('btn-excel-parse');
+                const btnCancel = el('btn-import-cancel');
+                const btnClose = el('close-import-modal-btn');
+                const btnReset = el('btn-excel-reset-files');
+                const fileInput = el('excel-file-input');
+
+                [btnCommit, btnParse, btnCancel, btnClose, btnReset, fileInput].forEach(b => { if (b) b.disabled = true; });
+                el('excel-report-wrap')?.classList.add('hidden');
+
+                const totalSteps = uniqueEntries.length + importable.length;
+                let completedSteps = 0;
+
+                // Tahap 1: Upload gambar unik (deduplikasi)
+                const uploadedUrlMap = new Map();
+                const failedImgMap = new Map();
+                let uploadedImgCount = 0;
+
+                for (let i = 0; i < uniqueEntries.length; i++) {
+                    const entry = uniqueEntries[i];
+                    setProgress(`Mengunggah gambar ${i + 1}/${uniqueEntries.length}: ${entry.name}`, completedSteps, totalSteps);
+                    try {
+                        const compressed = await compressForStorage(entry.blob, 1200, 0.82);
+                        const url = await uploadImageToStorage(compressed);
+                        if (!url) throw new Error(`Upload gambar "${entry.name}" gagal`);
+                        uploadedUrlMap.set(entry.id, url);
+                        uploadedImgCount++;
+                    } catch (err) {
+                        failedImgMap.set(entry.id, err.message || 'Upload Storage gagal');
+                    }
+                    completedSteps++;
+                }
+
+                // Tahap 2: Simpan soal atomik per baris ke bank_soal + bank_soal_privat
+                const encoder = new TextEncoder();
+                let savedCount = 0;
+                const failedRows = [];
+
+                for (let i = 0; i < importable.length; i++) {
+                    const row = importable[i];
+                    setProgress(`Menyimpan soal ${i + 1}/${importable.length} (Baris ${row.excelRow})...`, completedSteps, totalSteps);
+
+                    try {
+                        // Cek jika ada gambar baris ini yang gagal upload
+                        const rowImgErrors = [];
+                        if (row.imageRefs.naskah && failedImgMap.has(row.imageRefs.naskah.id)) {
+                            rowImgErrors.push(failedImgMap.get(row.imageRefs.naskah.id));
+                        }
+                        row.imageRefs.opsi.forEach(e => {
+                            if (e && failedImgMap.has(e.id)) rowImgErrors.push(failedImgMap.get(e.id));
+                        });
+                        row.imageRefs.pembahasan.forEach(e => {
+                            if (failedImgMap.has(e.id)) rowImgErrors.push(failedImgMap.get(e.id));
+                        });
+                        if (rowImgErrors.length > 0) {
+                            throw new Error(Array.from(new Set(rowImgErrors)).join('; '));
+                        }
+
+                        const finalPublic = {
+                            type: row.publicData.type,
+                            metadata: { ...row.publicData.metadata },
+                            skor: row.publicData.skor,
+                            naskah: row.publicData.naskah,
+                            naskahBawah: row.publicData.naskahBawah,
+                            naskahImage: row.imageRefs.naskah ? (uploadedUrlMap.get(row.imageRefs.naskah.id) || '') : '',
+                            opsi: row.publicData.opsi.map((o, idx) => ({
+                                text: o.text,
+                                imageBase64: row.imageRefs.opsi[idx] ? (uploadedUrlMap.get(row.imageRefs.opsi[idx].id) || '') : ''
+                            })),
+                            pembahasan: row.publicData.pembahasan,
+                            pembahasanImage: '',
+                            dibuatOleh: auth?.currentUser ? auth.currentUser.uid : 'anon',
+                            tanggalUpdate: new Date().toISOString()
+                        };
+
+                        // Sisipkan gambar pembahasan sebagai <img> inline agar selaras dengan editor
+                        if (row.imageRefs.pembahasan.length > 0) {
+                            const imgsHtml = row.imageRefs.pembahasan
+                                .map(e => uploadedUrlMap.get(e.id))
+                                .filter(Boolean)
+                                .map(u => `<br><img src="${u}" style="max-width:100%; border-radius:8px; margin-top:10px; border:1px solid #e2e8f0;">`)
+                                .join('');
+                            finalPublic.pembahasan = (finalPublic.pembahasan || '') + imgsHtml;
+                        }
+
+                        const byteSize = encoder.encode(JSON.stringify(finalPublic)).length;
+                        if (byteSize > 950 * 1024) {
+                            throw new Error(`Ukuran dokumen melebihi batas aman Firestore (${Math.round(byteSize / 1024)} KB)`);
+                        }
+
+                        await runTransaction(db, async (transaction) => {
+                            const soalRef = doc(collection(db, 'bank_soal'));
+                            const privatRef = doc(db, 'bank_soal_privat', soalRef.id);
+                            transaction.set(soalRef, finalPublic);
+                            transaction.set(privatRef, {
+                                kunci: row.kunciVal,
+                                tipe: finalPublic.type,
+                                updated: new Date().toISOString()
+                            });
+                        });
+
+                        savedCount++;
+                    } catch (err) {
+                        console.error(`Gagal simpan baris ${row.excelRow}:`, err);
+                        failedRows.push({ excelRow: row.excelRow, reason: err.message || 'Gagal simpan' });
+                    }
+                    completedSteps++;
+                }
+
+                setProgress('Selesai!', totalSteps, totalSteps);
+
+                // Tahap 3: Laporan Akhir
+                const reportEl = el('excel-report-wrap');
+                if (reportEl) {
+                    const hasFail = failedRows.length > 0;
+                    reportEl.className = `rounded-xl border p-3 text-xs space-y-2 ${hasFail ? 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-900/20 dark:border-amber-700 dark:text-amber-100' : 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-emerald-900/20 dark:border-emerald-700 dark:text-emerald-100'}`;
+                    let reportHtml = `
+                        <div class="font-bold text-sm">📋 Laporan Hasil Impor Excel</div>
+                        <div class="flex flex-wrap gap-3">
+                            <span>✅ Berhasil disimpan: <strong>${savedCount}</strong> soal</span>
+                            <span>🖼️ Gambar unik diunggah: <strong>${uploadedImgCount}/${uniqueEntries.length}</strong></span>
+                            <span>⏭️ Dilewati (Error audit): <strong>${skippedAudit}</strong></span>
+                            <span>❌ Gagal saat upload/simpan: <strong>${failedRows.length}</strong></span>
+                        </div>`;
+                    if (failedRows.length > 0) {
+                        reportHtml += `<ul class="list-disc ml-5 space-y-0.5 text-[11px] text-rose-700 dark:text-rose-300">
+                            ${failedRows.map(f => `<li><strong>Baris ${f.excelRow}:</strong> ${escHtml(f.reason)}</li>`).join('')}
+                        </ul>`;
+                    }
+                    reportEl.innerHTML = reportHtml;
+                    reportEl.classList.remove('hidden');
+                }
+
+                // Segarkan peta kurikulum & datalist tanpa reload halaman agar laporan tetap terlihat
+                if (savedCount > 0) {
+                    showNotification(`${savedCount} soal berhasil diimpor dari Excel!`);
+                    if (typeof window.bangunPetaKurikulum === 'function') {
+                        try {
+                            await window.bangunPetaKurikulum();
+                        } catch (refreshErr) {
+                            console.error('Gagal menyegarkan peta kurikulum:', refreshErr);
+                        }
+                    }
+                } else {
+                    showNotification('Tidak ada soal yang berhasil disimpan. Periksa laporan di modal.', true);
+                }
+
+                isImporting = false;
+                [btnParse, btnCancel, btnClose, btnReset, fileInput].forEach(b => { if (b) b.disabled = false; });
+                if (btnCommit) {
+                    // Kunci tombol impor agar tidak terklik 2x dan menduplikasi soal
+                    btnCommit.disabled = true;
+                    btnCommit.textContent = '✅ Selesai Diimpor';
+                }
+            }
+
+            // --- PESAN INLINE DI DALAM MODAL (TIDAK TERTUTUP BACKDROP z-[65]) ---
+            let parseBtnTimer = null;
+            function showExcelInlineAlert(msg, type = 'info') {
+                const reportEl = el('excel-report-wrap');
+                if (reportEl) {
+                    const styles = {
+                        error: 'bg-rose-50 border-rose-300 text-rose-800 dark:bg-rose-900/20 dark:border-rose-700 dark:text-rose-200',
+                        warning: 'bg-amber-50 border-amber-300 text-amber-900 dark:bg-amber-900/20 dark:border-amber-700 dark:text-amber-200',
+                        success: 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-emerald-900/20 dark:border-emerald-700 dark:text-emerald-200',
+                        info: 'bg-indigo-50 border-indigo-200 text-indigo-800 dark:bg-cyber-900 dark:border-emerald-800 dark:text-emerald-200'
+                    };
+                    reportEl.className = `rounded-xl border p-3 text-xs font-semibold ${styles[type] || styles.info}`;
+                    reportEl.innerHTML = escHtml(msg);
+                    reportEl.classList.remove('hidden');
+                }
+                if (typeof showNotification === 'function') {
+                    showNotification(msg, type === 'error');
+                }
+            }
+
+            // --- PEMBUNGKUS AMAN CEK & PRATINJAU ---
+            function triggerCekDanPratinjau() {
+                if (isImporting) {
+                    return showExcelInlineAlert('Sedang dalam proses unggah ke Firebase, mohon tunggu hingga selesai.', 'warning');
+                }
+                if (typeof XLSX === 'undefined') {
+                    return showExcelInlineAlert('❌ Library Excel (SheetJS) gagal dimuat. Periksa koneksi internet lalu tekan Ctrl+F5.', 'error');
+                }
+                if (!excelFileEntry) {
+                    return showExcelInlineAlert('⚠️ File Excel (.xlsx atau .zip) belum dipilih. Klik "Pilih .xlsx + Gambar / 1 File .zip" terlebih dahulu.', 'warning');
+                }
+
+                try {
+                    cekDanPratinjauExcel();
+
+                    const jam = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    if (parsedRows.length > 0) {
+                        const ready = parsedRows.filter(r => r.status === 'ready').length;
+                        const warn = parsedRows.filter(r => r.status === 'warning').length;
+                        const err = parsedRows.filter(r => r.status === 'error').length;
+                        showExcelInlineAlert(`✅ Audit selesai pukul ${jam} — Total ${parsedRows.length} baris (${ready} Siap, ${warn} Peringatan, ${err} Error).`, err > 0 ? 'warning' : 'success');
+                        el('excel-audit-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    } else {
+                        showExcelInlineAlert(`⚠️ Pemeriksaan selesai pukul ${jam}, tetapi belum ada baris soal yang terbaca. Pastikan kolom "Tipe" & "Naskah" ada di baris pertama.`, 'warning');
+                    }
+
+                    const btn = el('btn-excel-parse');
+                    if (btn) {
+                        clearTimeout(parseBtnTimer);
+                        btn.textContent = `✅ Diperiksa (${jam})`;
+                        parseBtnTimer = setTimeout(() => {
+                            if (!isImporting && btn) btn.textContent = '🔍 Cek & Pratinjau';
+                        }, 2000);
+                    }
+                } catch (err) {
+                    console.error('Error Cek & Pratinjau:', err);
+                    showExcelInlineAlert(`❌ Gagal memproses file Excel: ${err.message || err}`, 'error');
+                }
+            }
+            window.cekDanPratinjauExcel = triggerCekDanPratinjau;
+
+            // --- EVENT LISTENERS (AMAN MESKI DOMContentLoaded SUDAH LEWAT) ---
+            function bindExcelImportListeners() {
+                const bindOnce = (id, eventName, handler) => {
+                    const node = el(id);
+                    if (!node || node.dataset.excelBound === '1') return;
+                    node.dataset.excelBound = '1';
+                    node.addEventListener(eventName, handler);
+                };
+
+                bindOnce('open-import-btn', 'click', () => {
+                    lockImportMapelIfNeeded();
+                    window.switchImportTab(activeTab);
+                });
+                bindOnce('excel-file-input', 'change', (e) => {
+                    handleExcelFileSelection(e.target.files);
+                });
+                bindOnce('btn-excel-reset-files', 'click', resetExcelState);
+                bindOnce('btn-excel-parse', 'click', triggerCekDanPratinjau);
+                bindOnce('btn-excel-commit', 'click', commitExcelImport);
+                bindOnce('excel-filter-issues', 'change', renderAuditTable);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bindExcelImportListeners);
+            } else {
+                bindExcelImportListeners();
+            }
+        })();
 		</script>
 	<!-- MODAL KONFIRMASI AI (FIXED) -->
     <div id="aiDecisionModal" class="modal fixed inset-0 z-[70] hidden bg-gray-900/50 backdrop-blur-sm flex items-center justify-center p-4">

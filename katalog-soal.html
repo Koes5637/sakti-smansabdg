@@ -156,6 +156,10 @@
                     <span>TAMPILKAN SOAL</span>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                 </button>
+				<button type="button" onclick="window.triggerImportArchive()" class="w-full mt-3 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 font-bold py-3 rounded-xl transition-all flex items-center justify-center gap-2 text-sm">
+                    <span>📂</span>
+                    <span>BUKA / IMPOR ARSIP SOAL (.JSON)</span>
+                </button>
             </div>
             <div id="loading-indicator" class="mt-4 text-gray-400 dark:text-gray-500 text-sm animate-pulse hidden">Sedang memuat data bank soal & kunci...</div>
         </div>
@@ -191,6 +195,14 @@
                     <button id="btn-select-all" onclick="window.selectAllGrid()" class="flex items-center gap-2 text-xs font-bold text-slate-600 dark:text-gray-300 hover:text-gold transition-colors bg-gray-100 dark:bg-cyber-700 hover:bg-gray-50 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-cyber-600 shadow-sm" title="Pilih semua soal yang sedang tampil">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         <span class="hidden sm:inline">Pilih Semua</span>
+                    </button>
+					<button id="btn-export-filter-arsip" type="button" onclick="window.exportFilteredToArchive()" class="flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-700 shadow-sm transition-colors" title="Unduh semua soal yang sedang tampil sesuai filter ke file arsip .json">
+                        <span>💾</span>
+                        <span class="hidden sm:inline">Arsip Filter</span>
+                    </button>
+                    <button id="btn-open-arsip-grid" type="button" onclick="window.triggerImportArchive()" class="flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 px-3 py-1.5 rounded-lg border border-amber-200 dark:border-amber-700 shadow-sm transition-colors" title="Buka atau pulihkan file arsip .json">
+                        <span>📂</span>
+                        <span class="hidden sm:inline">Buka Arsip</span>
                     </button>
                     <label class="flex items-center gap-2 cursor-pointer bg-gray-50 dark:bg-cyber-700 px-3 py-1.5 rounded-lg border border-gray-200 dark:border-cyber-600 hover:border-gold transition select-none shadow-sm">
                         <input type="checkbox" id="toggle-key-visibility" class="w-4 h-4 text-gold rounded focus:ring-gold accent-gold">
@@ -323,6 +335,10 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                 UNDUH KE MS. WORD
             </button>
+			<button id="export-arsip-btn" type="button" onclick="window.exportCartToArchive()" class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2" disabled>
+                <span>💾</span>
+                <span>SIMPAN ARSIP (.JSON)</span>
+            </button>
         </div>
     </div>
     
@@ -390,7 +406,68 @@
     </div>
 
     <div id="toast" class="fixed bottom-6 left-6 bg-slate-800 dark:bg-indigo-900 text-white px-6 py-3 rounded-lg shadow-lg transform translate-y-20 transition-transform duration-300 z-[70] flex items-center gap-3 border border-slate-700 dark:border-indigo-700"><span class="text-xl">✅</span><span id="toast-msg" class="font-medium text-sm">Notifikasi</span></div>
+	<input type="file" id="arsip-file-input" accept=".json,application/json" class="hidden">
 
+    <div id="arsip-modal" class="fixed inset-0 z-[80] bg-black/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-cyber-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-gray-200 dark:border-cyber-700 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 dark:bg-cyber-900 text-white flex justify-between items-center flex-none">
+                <div>
+                    <h3 class="font-bold text-lg flex items-center gap-2"><span>📦</span> Arsip Soal SAKTI (.json)</h3>
+                    <p id="arsip-file-subtitle" class="text-[11px] text-gray-300 truncate max-w-md">-</p>
+                </div>
+                <button id="btn-arsip-close" type="button" onclick="window.closeArsipModal()" class="text-gray-400 hover:text-white text-2xl leading-none px-2">&times;</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <div id="arsip-summary-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"></div>
+
+                <div id="arsip-image-info" class="p-3 rounded-xl border text-xs leading-relaxed"></div>
+
+                <div id="arsip-mapel-warning" class="hidden p-3 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 text-xs space-y-2">
+                    <p id="arsip-mapel-warning-text" class="font-semibold"></p>
+                    <label class="flex items-center gap-2 cursor-pointer font-bold">
+                        <input type="checkbox" id="arsip-remap-mapel" class="w-4 h-4 accent-amber-600 rounded" checked>
+                        <span id="arsip-remap-mapel-label">Sesuaikan Mapel ke akun saya</span>
+                    </label>
+                </div>
+
+                <div class="bg-gray-50 dark:bg-cyber-900/50 p-3.5 rounded-xl border border-gray-200 dark:border-cyber-700 space-y-2">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Aturan Jika ID Soal Sudah Ada di Database (Khusus Mode Impor)</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                        <label class="flex items-start gap-2 p-2 rounded-lg border border-gray-200 dark:border-cyber-600 bg-white dark:bg-cyber-800 cursor-pointer hover:border-emerald-500">
+                            <input type="radio" name="arsip-conflict-mode" value="skip" class="mt-0.5 accent-emerald-600" checked>
+                            <span><b class="block text-slate-800 dark:text-white">Lewati (Aman)</b><span class="text-[10px] text-gray-500">Pulihkan yg hilang saja</span></span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-lg border border-gray-200 dark:border-cyber-600 bg-white dark:bg-cyber-800 cursor-pointer hover:border-amber-500">
+                            <input type="radio" name="arsip-conflict-mode" value="overwrite" class="mt-0.5 accent-amber-600">
+                            <span><b class="block text-slate-800 dark:text-white">Timpa Isi Lama</b><span class="text-[10px] text-gray-500">Kembalikan versi arsip</span></span>
+                        </label>
+                        <label class="flex items-start gap-2 p-2 rounded-lg border border-gray-200 dark:border-cyber-600 bg-white dark:bg-cyber-800 cursor-pointer hover:border-indigo-500">
+                            <input type="radio" name="arsip-conflict-mode" value="copy" class="mt-0.5 accent-indigo-600">
+                            <span><b class="block text-slate-800 dark:text-white">Salinan Baru</b><span class="text-[10px] text-gray-500">ID & Grup baru</span></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-2">Pratinjau Isi (Maks. 10 Soal Pertama)</p>
+                    <div id="arsip-preview-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div id="arsip-import-result" class="hidden p-3.5 rounded-xl border text-xs leading-relaxed"></div>
+            </div>
+
+            <div class="p-4 bg-gray-50 dark:bg-cyber-900/60 border-t border-gray-200 dark:border-cyber-700 flex flex-wrap justify-end gap-2.5 flex-none">
+                <button id="btn-arsip-cancel" type="button" onclick="window.closeArsipModal()" class="px-4 py-2.5 border border-gray-300 dark:border-cyber-600 text-gray-600 dark:text-gray-300 font-bold rounded-xl text-xs hover:bg-gray-100 dark:hover:bg-cyber-700 transition">Batal</button>
+                <button id="btn-arsip-preview-mode" type="button" onclick="window.enterArchivePreviewMode()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5">
+                    <span>👁️</span> Tampilkan Saja (Mode Arsip)
+                </button>
+                <button id="btn-arsip-import-db" type="button" onclick="window.executeImportArchiveToDB()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5">
+                    <span>☁️</span> Impor ke Bank Soal Sekolah
+                </button>
+            </div>
+        </div>
+    </div>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -833,29 +910,7 @@
             }
             checkButtonState();
         });
-
-        els.bab.addEventListener('change', () => {
-            const m = els.mapel.value;
-            const k = els.kelas.value;
-            const b = els.bab.value;
-            if(!m) { resetDropdowns(['subbab']); return; }
-            const filtered = allQuestions.filter(q => 
-                q.metadata.mapel === m && 
-                (k === 'all' || q.metadata.kelas === k) &&
-                (b === 'all' || q.metadata.bab === b)
-            );
-            
-            const subs = getUnique(filtered, 'subbab').filter(s => s); 
-            els.subbab.innerHTML = '<option value="all">Semua Sub BAB</option>';
-            if (subs.length > 0) {
-                subs.forEach(s => els.subbab.add(new Option(s, s)));
-                els.subbab.disabled = false;
-            } else {
-                els.subbab.disabled = true;
-            }
-            checkButtonState();
-        });
-
+        
         function resetDropdowns(types) {
             if(types.includes('kelas')) { els.kelas.innerHTML = '<option value="all">Semua Kelas</option>'; els.kelas.disabled = true; }
             if(types.includes('bab')) { els.bab.innerHTML = '<option value="all">Semua BAB</option>'; els.bab.disabled = true; }
@@ -923,9 +978,10 @@
                             : 'px-2 py-1';
                         // Gunakan Filter Cerdas untuk Opsi PG
                         const safeOptText = o.text ? window.formatTextAman(o.text) : '';
+                        const safeOptImg = o.imageBase64 ? `<img src="${o.imageBase64}" class="max-h-28 mt-1.5 rounded border border-gray-200 dark:border-gray-600 object-contain bg-white/70 dark:bg-black/20" loading="lazy">` : '';
                         optHtml += `<div class="flex gap-2 items-start ${style}">
                             <span class="font-bold w-5 shrink-0">${String.fromCharCode(65+i)}.</span>
-                            <span class="flex-1">${safeOptText}</span>
+                            <div class="flex-1 min-w-0">${safeOptText}${safeOptImg}</div>
                             ${isCorrect ? '<span class="text-green-600 dark:text-green-400">✓</span>' : ''}
                         </div>`;
                     });
@@ -942,11 +998,12 @@
                         
                         // Gunakan Filter Cerdas untuk Opsi PGK
                         const safeOptText = o.text ? window.formatTextAman(o.text) : '';
+                        const safeOptImg = o.imageBase64 ? `<img src="${o.imageBase64}" class="max-h-28 mt-1.5 rounded border border-gray-200 dark:border-gray-600 object-contain bg-white/70 dark:bg-black/20" loading="lazy">` : '';
                         optHtml += `<div class="flex gap-3 items-start p-1 rounded hover:bg-gray-50 dark:hover:bg-gray-800">
                             <div class="w-5 h-5 rounded-sm border ${boxClass} flex items-center justify-center shrink-0 mt-0.5">
                                 ${isCorrect ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
                             </div>
-                            <span class="flex-1 ${textClass}">${safeOptText}</span>
+                            <div class="flex-1 min-w-0 ${textClass}">${safeOptText}${safeOptImg}</div>
                         </div>`;
                     });
                     optHtml += '</div>';
@@ -973,8 +1030,9 @@
                         
                         // Gunakan Filter Cerdas untuk Opsi B/S
                         const safeOptText = o.text ? window.formatTextAman(o.text) : '';
+                        const safeOptImg = o.imageBase64 ? `<img src="${o.imageBase64}" class="max-h-20 mt-1 rounded border border-gray-200 dark:border-gray-600 object-contain bg-white/70 dark:bg-black/20" loading="lazy">` : '';
                         optHtml += `<tr class="${rowClass}">
-                            <td class="p-2">${safeOptText}</td>
+                            <td class="p-2">${safeOptText}${safeOptImg}</td>
                             <td class="p-2 text-center align-middle">${markB}</td>
                             <td class="p-2 text-center align-middle">${markS}</td>
                         </tr>`;
@@ -1960,6 +2018,625 @@ Berikan penjelasan mengapa jawaban tersebut benar dan tips cepat untuk menjawab 
             } catch(e) { alert('Error: ' + e.message); }
             finally { btn.innerHTML = 'Kirim ke Admin'; btn.disabled = false; }
         };
+		// ============================================================
+        // FITUR ARSIP SOAL PORTABEL (.JSON) — EKSPOR, PRATINJAU, IMPOR
+        // ============================================================
+        let isArchiveMode = false;
+        let archiveFileName = '';
+        let liveBackup = null;
+        let pendingArchiveData = null;
+        let isImportingArchive = false;
+
+        function escArsipHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function stripArsipHtml(html) {
+            return String(html || '')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/&nbsp;/gi, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function slugArsip(str, fallback = 'UMUM') {
+            const clean = String(str || '').toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 32);
+            return clean || fallback;
+        }
+
+        function normalizeArsipMeta(meta = {}) {
+            const out = { ...meta };
+            out.mapel = out.mapel ? String(out.mapel).toUpperCase().trim() : 'UMUM';
+            let kl = out.kelas ? String(out.kelas).toUpperCase().trim() : 'UMUM';
+            if (kl.startsWith('KELAS ')) kl = kl.replace('KELAS ', '');
+            out.kelas = kl;
+            out.bab = out.bab ? String(out.bab).toUpperCase().trim() : 'LAINNYA';
+            out.subbab = out.subbab ? String(out.subbab).toUpperCase().trim() : '';
+            if (out.groupId !== undefined && out.groupId !== null) out.groupId = String(out.groupId).trim();
+            return out;
+        }
+
+        function sortArsipQuestions(arr) {
+            arr.sort((a, b) => {
+                if (a.metadata.mapel !== b.metadata.mapel) return a.metadata.mapel.localeCompare(b.metadata.mapel);
+                if (a.metadata.kelas !== b.metadata.kelas) return a.metadata.kelas.localeCompare(b.metadata.kelas);
+                if (a.metadata.bab !== b.metadata.bab) return a.metadata.bab.localeCompare(b.metadata.bab);
+                const gA = a.metadata.groupId || '';
+                const gB = b.metadata.groupId || '';
+                if (gA !== gB) return gA.localeCompare(gB);
+                if (gA && gA === gB) {
+                    const uA = a.metadata.urutanGrup || 999;
+                    const uB = b.metadata.urutanGrup || 999;
+                    if (uA !== uB) return uA - uB;
+                }
+                return (a.sortTime || 0) - (b.sortTime || 0);
+            });
+            return arr;
+        }
+
+        function analyzeQuestionImages(soal = {}) {
+            let cloud = 0;
+            let base64 = 0;
+            const inspectSrc = (val) => {
+                if (!val || typeof val !== 'string') return;
+                const s = val.trim();
+                if (s.startsWith('data:image/')) base64++;
+                else if (/^https?:\/\//i.test(s)) cloud++;
+            };
+            const inspectMarkup = (markup) => {
+                if (!markup || typeof markup !== 'string') return;
+                const htmlRegex = /<img[^>]+src=["']([^"']+)["']/gi;
+                let m;
+                while ((m = htmlRegex.exec(markup)) !== null) inspectSrc(m[1]);
+                const mdRegex = /!\[[^\]]*\]\(([^)]+)\)/g;
+                while ((m = mdRegex.exec(markup)) !== null) inspectSrc(m[1]);
+            };
+            inspectSrc(soal.naskahImage);
+            inspectSrc(soal.pembahasanImage);
+            if (Array.isArray(soal.opsi)) soal.opsi.forEach(o => inspectSrc(o?.imageBase64));
+            inspectMarkup(soal.naskah);
+            inspectMarkup(soal.naskahBawah);
+            inspectMarkup(soal.pembahasan);
+            return { cloud, base64 };
+        }
+
+        function syncExportArsipBtn() {
+            const btn = document.getElementById('export-arsip-btn');
+            if (btn) btn.disabled = (cart.size === 0);
+        }
+
+        const cartTotalObserverEl = document.getElementById('cart-total');
+        if (cartTotalObserverEl) {
+            new MutationObserver(syncExportArsipBtn).observe(cartTotalObserverEl, { childList: true, characterData: true, subtree: true });
+        }
+
+        function ensureArchiveBanners() {
+            if (!document.getElementById('arsip-banner-filter')) {
+                const filterCard = els.viewFilter.firstElementChild;
+                if (filterCard) {
+                    filterCard.insertAdjacentHTML('afterbegin', `
+                        <div id="arsip-banner-filter" class="hidden mb-5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100 text-xs flex flex-wrap items-center justify-between gap-2">
+                            <div><b class="block">📂 MODE PRATINJAU ARSIP LOKAL</b><span id="arsip-banner-filter-text"></span></div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="window.openPendingArchiveImport()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg">Impor ke DB</button>
+                                <button type="button" onclick="window.exitArchivePreviewMode()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg">Kembali Live</button>
+                            </div>
+                        </div>
+                    `);
+                }
+            }
+            if (!document.getElementById('arsip-banner-grid')) {
+                const viewport = document.getElementById('grid-viewport');
+                if (viewport) {
+                    viewport.insertAdjacentHTML('afterbegin', `
+                        <div id="arsip-banner-grid" class="hidden max-w-7xl mx-auto mb-4 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100 text-xs flex flex-wrap items-center justify-between gap-2 shadow-sm">
+                            <div><b>📂 MODE PRATINJAU ARSIP LOKAL:</b> <span id="arsip-banner-grid-text"></span> <span class="opacity-80">— Edit, Hapus, AI Simpan, Studio SAKTI & Admin Ujian dikunci sementara.</span></div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="window.openPendingArchiveImport()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg">Impor ke Bank Soal</button>
+                                <button type="button" onclick="window.exitArchivePreviewMode()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-lg">Kembali Live</button>
+                            </div>
+                        </div>
+                    `);
+                }
+            }
+        }
+
+        function setArchiveBannerVisible(show, text = '') {
+            ensureArchiveBanners();
+            const bf = document.getElementById('arsip-banner-filter');
+            const bg = document.getElementById('arsip-banner-grid');
+            const bft = document.getElementById('arsip-banner-filter-text');
+            const bgt = document.getElementById('arsip-banner-grid-text');
+            if (bft) bft.textContent = text;
+            if (bgt) bgt.textContent = text;
+            if (bf) bf.classList.toggle('hidden', !show);
+            if (bg) bg.classList.toggle('hidden', !show);
+        }
+
+        // --- EKSPOR ARSIP (.JSON) ---
+        function exportQuestionsToArchive(rawList) {
+            if (!rawList || rawList.length === 0) return alert('Tidak ada soal untuk diarsipkan.');
+
+            const selectedIds = new Set(rawList.map(q => q.id));
+            const groupIds = new Set(rawList.map(q => q.metadata?.groupId).filter(Boolean));
+            let finalList = [...rawList];
+
+            if (groupIds.size > 0) {
+                const missingSiblings = allQuestions.filter(q =>
+                    q.metadata?.groupId && groupIds.has(q.metadata.groupId) && !selectedIds.has(q.id)
+                );
+                if (missingSiblings.length > 0) {
+                    const ikutkan = confirm(
+                        `Ada ${missingSiblings.length} soal lain yang satu grup/wacana (groupId) dengan soal pilihan Anda namun belum ikut terpilih.\n\nKlik OK untuk menyertakannya agar wacana tidak terpotong.\nKlik Cancel untuk mengunduh daftar saat ini saja.`
+                    );
+                    if (ikutkan) {
+                        const mergedIds = new Set([...selectedIds, ...missingSiblings.map(q => q.id)]);
+                        finalList = allQuestions.filter(q => mergedIds.has(q.id));
+                    }
+                }
+            }
+
+            const uniq = (arr) => [...new Set(arr.filter(Boolean))];
+            const mapels = uniq(finalList.map(q => q.metadata?.mapel));
+            const kelasList = uniq(finalList.map(q => q.metadata?.kelas));
+            const babs = uniq(finalList.map(q => q.metadata?.bab));
+            const subbabs = uniq(finalList.map(q => q.metadata?.subbab));
+
+            const metaMapel = mapels.length === 1 ? mapels[0] : (mapels.length > 1 ? 'CAMPURAN' : 'UMUM');
+            const metaKelas = kelasList.length === 1 ? kelasList[0] : (kelasList.length > 1 ? 'SEMUA' : 'UMUM');
+            const metaBab = babs.length === 1 ? babs[0] : (babs.length > 1 ? 'MULTI-BAB' : 'LAINNYA');
+            const metaSubbab = subbabs.length === 1 ? subbabs[0] : '';
+
+            let totalCloud = 0;
+            let totalBase64 = 0;
+
+            const items = finalList.map(q => {
+                const cleanSoal = JSON.parse(JSON.stringify(q));
+                delete cleanSoal.id;
+                delete cleanSoal.sortTime;
+                delete cleanSoal.displayDate;
+                cleanSoal.metadata = normalizeArsipMeta(cleanSoal.metadata || {});
+
+                const imgStats = analyzeQuestionImages(cleanSoal);
+                totalCloud += imgStats.cloud;
+                totalBase64 += imgStats.base64;
+
+                const rawKey = keysMap[q.id];
+                const safeKey = rawKey !== undefined ? JSON.parse(JSON.stringify(rawKey)) : (cleanSoal.type === 'esai-kompleks' ? '' : null);
+
+                return {
+                    id: q.id,
+                    soal: cleanSoal,
+                    kunci: safeKey
+                };
+            });
+
+            const payload = {
+                format: 'sakti-arsip-soal',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                meta: {
+                    mapel: metaMapel,
+                    kelas: metaKelas,
+                    bab: metaBab,
+                    subbab: metaSubbab,
+                    totalSoal: items.length,
+                    totalGambarCloud: totalCloud,
+                    totalGambarBase64: totalBase64,
+                    exportedBy: currentGuruId || 'Unknown'
+                },
+                items
+            };
+
+            const now = new Date();
+            const tgl = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            const subPart = metaSubbab ? `_${slugArsip(metaSubbab, '')}` : '';
+            const fileName = `Arsip_Soal_${slugArsip(metaMapel)}_${slugArsip(metaKelas, 'ALL')}_${slugArsip(metaBab, 'BAB')}${subPart}_${tgl}.json`;
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast(`${items.length} soal berhasil diunduh ke Downloads.`);
+            if (totalCloud > 0) {
+                alert(
+                    `Arsip berhasil disimpan: ${fileName}\n` +
+                    `Total Soal: ${items.length}\n\n` +
+                    `Info Gambar:\n` +
+                    `• ${totalBase64} gambar Base64 (ikut tersimpan permanen di file)\n` +
+                    `• ${totalCloud} gambar URL Cloud Storage (aman untuk pemulihan di sekolah ini; jika pindah ke sekolah lain, tetap tampil selama server lama tidak menghapus filenya).`
+                );
+            }
+        }
+
+        window.exportCartToArchive = () => {
+            if (cart.size === 0) return alert('Keranjang soal masih kosong!');
+            const ordered = allQuestions.filter(q => cart.has(q.id));
+            exportQuestionsToArchive(ordered);
+        };
+
+        window.exportFilteredToArchive = () => {
+            if (filteredQuestions.length === 0) return alert('Tidak ada soal yang sedang tampil pada filter ini!');
+            exportQuestionsToArchive(filteredQuestions);
+        };
+
+        // --- BUKA / IMPOR ARSIP (.JSON) ---
+        window.triggerImportArchive = () => {
+            const input = document.getElementById('arsip-file-input');
+            if (!input) return;
+            input.value = '';
+            input.click();
+        };
+
+        const arsipInputEl = document.getElementById('arsip-file-input');
+        if (arsipInputEl) {
+            arsipInputEl.addEventListener('change', async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                    const text = await file.text();
+                    const parsed = JSON.parse(text);
+                    if (parsed?.format !== 'sakti-arsip-soal' || !Array.isArray(parsed.items) || parsed.items.length === 0) {
+                        return alert('File tidak valid! Pastikan Anda memilih file arsip .json yang dibuat dari Katalog Soal SAKTI.');
+                    }
+                    archiveFileName = file.name;
+                    pendingArchiveData = parsed;
+                    renderArsipModal(parsed, file.name);
+                    document.getElementById('arsip-modal').classList.remove('hidden');
+                } catch (err) {
+                    alert('Gagal membaca file arsip: ' + err.message);
+                } finally {
+                    e.target.value = '';
+                }
+            });
+        }
+
+        function renderArsipModal(data, fileName) {
+            document.getElementById('arsip-file-subtitle').textContent = fileName || 'Arsip Lokal';
+            const resultBox = document.getElementById('arsip-import-result');
+            resultBox.classList.add('hidden');
+            resultBox.innerHTML = '';
+
+            const items = data.items || [];
+            let totalCloud = 0;
+            let totalBase64 = 0;
+            const typeCount = {};
+            const mapelSet = new Set();
+
+            items.forEach(it => {
+                const s = it.soal || {};
+                const img = analyzeQuestionImages(s);
+                totalCloud += img.cloud;
+                totalBase64 += img.base64;
+                const tp = (s.type || '?').toUpperCase();
+                typeCount[tp] = (typeCount[tp] || 0) + 1;
+                const mp = s.metadata?.mapel ? String(s.metadata.mapel).toUpperCase().trim() : 'UMUM';
+                mapelSet.add(mp);
+            });
+
+            const meta = data.meta || {};
+            const tglExport = data.exportedAt ? new Date(data.exportedAt).toLocaleString('id-ID') : '-';
+            document.getElementById('arsip-summary-grid').innerHTML = `
+                <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-cyber-900 border border-gray-200 dark:border-cyber-700"><span class="text-[10px] text-gray-400 block">Jumlah Soal</span><b class="text-sm text-slate-800 dark:text-white">${items.length}</b></div>
+                <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-cyber-900 border border-gray-200 dark:border-cyber-700"><span class="text-[10px] text-gray-400 block">Mapel</span><b class="text-xs text-slate-800 dark:text-white truncate block">${escArsipHtml(meta.mapel || [...mapelSet].join(', '))}</b></div>
+                <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-cyber-900 border border-gray-200 dark:border-cyber-700"><span class="text-[10px] text-gray-400 block">Kelas / BAB</span><b class="text-xs text-slate-800 dark:text-white truncate block">${escArsipHtml(meta.kelas || '-')} • ${escArsipHtml(meta.bab || '-')}</b></div>
+                <div class="p-2.5 rounded-xl bg-gray-50 dark:bg-cyber-900 border border-gray-200 dark:border-cyber-700"><span class="text-[10px] text-gray-400 block">Diarsipkan</span><b class="text-[11px] text-slate-800 dark:text-white block">${escArsipHtml(tglExport)}</b></div>
+            `;
+
+            const imgBox = document.getElementById('arsip-image-info');
+            const tipeStr = Object.entries(typeCount).map(([k, v]) => `${k}: ${v}`).join(' • ');
+            if (totalCloud > 0) {
+                imgBox.className = 'p-3 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 text-xs leading-relaxed';
+                imgBox.innerHTML = `<b>Komposisi:</b> ${escArsipHtml(tipeStr)}<br><b>⚠️ Gambar:</b> ${totalBase64} Base64 (permanen) &amp; <b>${totalCloud} URL Cloud Storage</b>. Jika file ini berasal dari sekolah lain dan server lama menghapus gambarnya, gambar URL tersebut perlu diunggah ulang.`;
+            } else {
+                imgBox.className = 'p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-200 text-xs leading-relaxed';
+                imgBox.innerHTML = `<b>Komposisi:</b> ${escArsipHtml(tipeStr)}<br><b>✅ Gambar:</b> ${totalBase64 > 0 ? `${totalBase64} gambar Base64 (100% portabel)` : 'Tidak ada gambar eksternal (aman dipindahkan antar-sekolah).'}`;
+            }
+
+            const mapelWarn = document.getElementById('arsip-mapel-warning');
+            const hasMismatch = currentGuruMapel && currentGuruMapel !== 'ADMIN PUSAT' && [...mapelSet].some(m => m !== currentGuruMapel);
+            if (hasMismatch) {
+                mapelWarn.classList.remove('hidden');
+                document.getElementById('arsip-mapel-warning-text').textContent = `Mapel dalam file (${[...mapelSet].join(', ')}) berbeda dari Mapel akun Anda (${currentGuruMapel}).`;
+                document.getElementById('arsip-remap-mapel-label').textContent = `Sesuaikan Mapel semua soal menjadi "${currentGuruMapel}" agar langsung muncul di Katalog saya`;
+                document.getElementById('arsip-remap-mapel').checked = true;
+            } else {
+                mapelWarn.classList.add('hidden');
+                document.getElementById('arsip-remap-mapel').checked = false;
+            }
+
+            const previewList = document.getElementById('arsip-preview-list');
+            previewList.innerHTML = items.slice(0, 10).map((it, idx) => {
+                const s = it.soal || {};
+                const img = analyzeQuestionImages(s);
+                const imgTag = (img.cloud + img.base64) > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300">${img.cloud + img.base64} gbr</span>` : '';
+                const grpTag = s.metadata?.groupId ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-300">🔗 ${escArsipHtml(s.metadata.groupId)}</span>` : '';
+                const rawHtml = s.naskah ? (typeof window.formatTextAman === 'function' ? window.formatTextAman(s.naskah) : s.naskah) : '<i>(Tanpa teks)</i>';
+                return `<div class="p-2.5 rounded-lg border border-gray-200 dark:border-cyber-700 bg-white dark:bg-cyber-900/40 text-xs flex items-start gap-2.5">
+                    <span class="font-bold text-gray-400 shrink-0">#${idx + 1}</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap gap-1 mb-1">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-100 dark:bg-cyber-700 text-slate-700 dark:text-gray-200">${escArsipHtml((s.type || '?').toUpperCase())}</span>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-100 dark:bg-cyber-700 text-gray-500 dark:text-gray-300">${escArsipHtml(s.metadata?.kesulitan || '-')}</span>
+                            ${grpTag}${imgTag}
+                        </div>
+                        <div class="text-slate-700 dark:text-gray-300 max-h-24 overflow-y-auto leading-relaxed">${rawHtml}</div>
+                    </div>
+                </div>`;
+            }).join('') + (items.length > 10 ? `<p class="text-[11px] text-gray-400 text-center py-1">...dan ${items.length - 10} soal lainnya.</p>` : '');
+
+            setTimeout(() => {
+                if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+                    window.MathJax.typesetPromise([previewList]).catch(() => {});
+                }
+            }, 50);
+        }
+
+        window.closeArsipModal = () => {
+            if (isImportingArchive) return;
+            document.getElementById('arsip-modal').classList.add('hidden');
+        };
+
+        window.openPendingArchiveImport = () => {
+            if (!pendingArchiveData) return alert('Data arsip tidak tersedia.');
+            renderArsipModal(pendingArchiveData, archiveFileName);
+            document.getElementById('arsip-modal').classList.remove('hidden');
+        };
+
+        // --- MODE 1: PRATINJAU LOKAL ---
+        window.enterArchivePreviewMode = () => {
+            if (!pendingArchiveData?.items?.length) return;
+            if (!isArchiveMode) {
+                liveBackup = {
+                    allQuestions: allQuestions,
+                    keysMap: keysMap,
+                    cart: Array.from(cart)
+                };
+            }
+            isArchiveMode = true;
+
+            const previewQs = [];
+            const previewKeys = {};
+            pendingArchiveData.items.forEach((it, idx) => {
+                const raw = JSON.parse(JSON.stringify(it.soal || {}));
+                const qId = it.id || `ARSIP-${idx + 1}`;
+                raw.id = qId;
+                raw.metadata = normalizeArsipMeta(raw.metadata || {});
+                const dv = raw.updatedAt || raw.tanggal || raw.tanggalUpdate || raw.createdAt || raw.timestamp || raw.date;
+                if (dv && dv.seconds) {
+                    raw.sortTime = dv.seconds;
+                    raw.displayDate = new Date(dv.seconds * 1000).toLocaleDateString('id-ID');
+                } else if (dv && typeof dv === 'string') {
+                    raw.sortTime = new Date(dv).getTime() / 1000;
+                    raw.displayDate = new Date(dv).toLocaleDateString('id-ID');
+                } else {
+                    raw.sortTime = 0;
+                    raw.displayDate = 'Arsip Lokal';
+                }
+                previewQs.push(raw);
+                if (it.kunci !== undefined && it.kunci !== null) previewKeys[qId] = it.kunci;
+            });
+
+            allQuestions = sortArsipQuestions(previewQs);
+            keysMap = previewKeys;
+            cart.clear();
+            updateCartUI();
+            syncExportArsipBtn();
+
+            // Buka kunci dropdown Mapel sementara agar semua isi arsip bisa dilihat
+            const mapels = [...new Set(allQuestions.map(q => q.metadata.mapel))].sort();
+            els.mapel.innerHTML = '';
+            mapels.forEach(m => els.mapel.add(new Option(m, m)));
+            els.mapel.disabled = false;
+            els.mapel.classList.remove('bg-gray-100', 'cursor-not-allowed');
+            els.tipe.value = 'all';
+            els.level.value = 'all';
+            els.keyword.value = '';
+            if (mapels.length > 0) {
+                els.mapel.value = mapels[0];
+                els.mapel.dispatchEvent(new Event('change'));
+            }
+
+            setArchiveBannerVisible(true, `${archiveFileName} (${allQuestions.length} soal)`);
+            window.closeArsipModal();
+            els.btnShow.click();
+            showToast(`Membuka arsip lokal: ${allQuestions.length} soal.`);
+        };
+
+        window.exitArchivePreviewMode = () => {
+            if (!isArchiveMode || !liveBackup) return;
+            allQuestions = liveBackup.allQuestions;
+            keysMap = liveBackup.keysMap;
+            cart = new Set(liveBackup.cart);
+            liveBackup = null;
+            isArchiveMode = false;
+
+            setArchiveBannerVisible(false);
+            populateMapelDropdown();
+            updateCartUI();
+            syncExportArsipBtn();
+
+            els.viewGrid.classList.add('translate-x-full');
+            setTimeout(() => { els.viewFilter.classList.remove('opacity-0', 'pointer-events-none'); }, 300);
+            showToast('Kembali ke Bank Soal Live sekolah.');
+        };
+
+        // --- MODE 2: IMPOR / PULIHKAN KE DATABASE SEKOLAH ---
+        window.executeImportArchiveToDB = async () => {
+            if (!pendingArchiveData?.items?.length) return;
+            if (isImportingArchive) return;
+
+            const conflictMode = document.querySelector('input[name="arsip-conflict-mode"]:checked')?.value || 'skip';
+            const remapMapel = document.getElementById('arsip-remap-mapel')?.checked && currentGuruMapel && currentGuruMapel !== 'ADMIN PUSAT';
+
+            const labelMode = conflictMode === 'skip' ? 'Lewati Duplikat' : (conflictMode === 'overwrite' ? 'Timpa Isi Lama' : 'Buat Salinan Baru');
+            if (!confirm(`Impor ${pendingArchiveData.items.length} soal ke Bank Soal Sekolah?\nMode: ${labelMode}${remapMapel ? `\nMapel disesuaikan ke: ${currentGuruMapel}` : ''}`)) return;
+
+            isImportingArchive = true;
+            const btnImport = document.getElementById('btn-arsip-import-db');
+            const btnPreview = document.getElementById('btn-arsip-preview-mode');
+            const btnCancel = document.getElementById('btn-arsip-cancel');
+            const resultBox = document.getElementById('arsip-import-result');
+
+            btnImport.disabled = true;
+            btnPreview.disabled = true;
+            btnCancel.disabled = true;
+            resultBox.classList.remove('hidden');
+            resultBox.className = 'p-3.5 rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-200 text-xs';
+
+            const items = pendingArchiveData.items;
+            const groupSuffix = Date.now().toString(36).toUpperCase().slice(-5);
+            const groupMap = {};
+
+            let inserted = 0;
+            let overwritten = 0;
+            let skipped = 0;
+            const errors = [];
+
+            try {
+                for (let i = 0; i < items.length; i++) {
+                    resultBox.innerHTML = `⏳ Memproses soal <b>${i + 1}</b> dari <b>${items.length}</b>...`;
+                    const it = items[i];
+                    try {
+                        const cleanSoal = JSON.parse(JSON.stringify(it.soal || {}));
+                        delete cleanSoal.id;
+                        delete cleanSoal.sortTime;
+                        delete cleanSoal.displayDate;
+                        delete cleanSoal.updatedAt;
+                        delete cleanSoal.createdAt;
+                        delete cleanSoal.timestamp;
+                        delete cleanSoal.date;
+
+                        cleanSoal.metadata = normalizeArsipMeta(cleanSoal.metadata || {});
+                        if (remapMapel) cleanSoal.metadata.mapel = currentGuruMapel;
+                        cleanSoal.dibuatOleh = currentGuruId || auth.currentUser?.uid || cleanSoal.dibuatOleh || 'arsip';
+                        cleanSoal.tanggalUpdate = new Date().toISOString();
+
+                        const origId = it.id ? String(it.id).trim() : '';
+                        let targetRef;
+                        let existed = false;
+
+                        if (conflictMode === 'copy') {
+                            targetRef = doc(collection(db, 'bank_soal'));
+                            if (cleanSoal.metadata.groupId) {
+                                const oldG = cleanSoal.metadata.groupId;
+                                if (!groupMap[oldG]) groupMap[oldG] = `${oldG}_${groupSuffix}`;
+                                cleanSoal.metadata.groupId = groupMap[oldG];
+                            }
+                        } else {
+                            if (origId) {
+                                targetRef = doc(db, 'bank_soal', origId);
+                                const existingSnap = await getDoc(targetRef);
+                                existed = existingSnap.exists();
+                            } else {
+                                targetRef = doc(collection(db, 'bank_soal'));
+                            }
+                            if (conflictMode === 'skip' && existed) {
+                                skipped++;
+                                continue;
+                            }
+                        }
+
+                        const byteSize = new Blob([JSON.stringify(cleanSoal)]).size;
+                        if (byteSize > 950000) {
+                            errors.push(`Soal #${i + 1}: ukuran terlalu besar (${Math.round(byteSize / 1024)} KB, batas Firestore ~1 MB).`);
+                            continue;
+                        }
+
+                        const privatRef = doc(db, 'bank_soal_privat', targetRef.id);
+                        const safeKunci = it.kunci !== undefined ? it.kunci : (cleanSoal.type === 'esai-kompleks' ? '' : null);
+
+                        await runTransaction(db, async (tx) => {
+                            tx.set(targetRef, cleanSoal);
+                            tx.set(privatRef, {
+                                kunci: safeKunci,
+                                tipe: cleanSoal.type || 'pg',
+                                updated: new Date().toISOString()
+                            });
+                        });
+
+                        if (existed) overwritten++;
+                        else inserted++;
+                    } catch (itemErr) {
+                        errors.push(`Soal #${i + 1}: ${itemErr.message}`);
+                    }
+                }
+
+                // Segarkan ulang data Live dari Firestore
+                isArchiveMode = false;
+                liveBackup = null;
+                setArchiveBannerVisible(false);
+                await fetchAllQuestionsFromDB();
+                populateMapelDropdown();
+                updateCartUI();
+                syncExportArsipBtn();
+                if (!els.viewGrid.classList.contains('translate-x-full') && els.mapel.value) {
+                    updateFilteredQuestions();
+                }
+
+                const errHtml = errors.length > 0
+                    ? `<div class="mt-2 pt-2 border-t border-red-200 dark:border-red-800 text-red-700 dark:text-red-300"><b>Gagal (${errors.length}):</b><br>${errors.slice(0, 5).map(escArsipHtml).join('<br>')}${errors.length > 5 ? `<br>...dan ${errors.length - 5} lainnya.` : ''}</div>`
+                    : '';
+
+                resultBox.className = errors.length > 0
+                    ? 'p-3.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 text-amber-900 dark:text-amber-100 text-xs leading-relaxed'
+                    : 'p-3.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-900 dark:text-emerald-100 text-xs leading-relaxed';
+
+                resultBox.innerHTML = `
+                    <b>✅ Impor Selesai!</b><br>
+                    • Ditambahkan baru: <b>${inserted}</b> soal<br>
+                    • Ditimpa versi arsip: <b>${overwritten}</b> soal<br>
+                    • Dilewati (sudah ada): <b>${skipped}</b> soal
+                    ${errHtml}
+                `;
+                showToast(`Impor selesai: ${inserted} baru, ${overwritten} ditimpa, ${skipped} dilewati.`);
+            } catch (e) {
+                resultBox.className = 'p-3.5 rounded-xl border border-red-300 bg-red-50 text-red-800 text-xs';
+                resultBox.textContent = 'Impor gagal: ' + e.message;
+            } finally {
+                isImportingArchive = false;
+                btnImport.disabled = false;
+                btnPreview.disabled = false;
+                btnCancel.disabled = false;
+            }
+        };
+
+        // --- PENGAMAN TOMBOL LIVE SAAT BERADA DI MODE PRATINJAU ARSIP ---
+        const archiveGuardMsg = 'Anda sedang berada di Mode Pratinjau Arsip Lokal.\nKlik "Impor ke Bank Soal Sekolah" terlebih dahulu atau "Kembali Live" untuk menggunakan fitur ini.';
+        ['kirimKeModulSakti', 'openEditQuestion', 'deleteQuestion', 'refreshGridData', 'saveExplanation', 'deleteSavedExplanation'].forEach(fnName => {
+            const origFn = window[fnName];
+            if (typeof origFn === 'function') {
+                window[fnName] = function(...args) {
+                    if (isArchiveMode) {
+                        alert(archiveGuardMsg);
+                        return;
+                    }
+                    return origFn.apply(this, args);
+                };
+            }
+        });
+        const checkoutBtnEl = document.getElementById('checkout-btn');
+        if (checkoutBtnEl && typeof checkoutBtnEl.onclick === 'function') {
+            const origCheckoutClick = checkoutBtnEl.onclick;
+            checkoutBtnEl.onclick = function(e) {
+                if (isArchiveMode) {
+                    alert(archiveGuardMsg);
+                    return;
+                }
+                return origCheckoutClick.call(this, e);
+            };
+        }
     </script>
 	<div class="fixed top-0 left-1/2 transform -translate-x-1/2 z-[9999]">
         <button onclick="toggleRibbon()" class="bg-gray-200 dark:bg-gray-800 border border-gray-300 dark:border-gray-600 px-6 py-1 rounded-b-xl shadow-md hover:bg-gray-300 dark:hover:bg-gray-700 transition-all flex items-center justify-center opacity-40 hover:opacity-100" title="Sembunyikan/Tampilkan Menu (Collapse Ribbon)">

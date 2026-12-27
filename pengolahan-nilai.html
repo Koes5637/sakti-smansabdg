@@ -6,8 +6,6 @@
     <title>Pengolahan Nilai - Comfort & Glow</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
     <script>MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };</script>
     <script type="text/javascript" id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script>
@@ -55,9 +53,201 @@
             0% { background-color: rgba(16, 185, 129, 0.5); }
             100% { background-color: transparent; }
         }
+		
+		/* Pas-kan halaman tepat sampai di atas taskbar pada layar laptop/desktop */
+		@media (min-width: 768px) {
+			html, body {
+				height: 100vh;
+				height: 100dvh;
+				overflow: hidden;
+			}
+		}
 
+		/* Scroll dua arah otomatis memenuhi sisa tinggi layar */
+		.table-scroll-container {
+			flex: 1 1 auto;
+			min-height: 180px;
+			overflow: auto;
+			scrollbar-width: auto;
+			scrollbar-color: #94a3b8 #f1f5f9;
+		}
+		.dark .table-scroll-container {
+			scrollbar-color: #475569 #0f172a;
+		}
+		.table-scroll-container::-webkit-scrollbar {
+			width: 10px;
+			height: 10px;
+		}
+		.table-scroll-container::-webkit-scrollbar-track {
+			background: #f1f5f9;
+		}
+		.dark .table-scroll-container::-webkit-scrollbar-track {
+			background: #0f172a;
+		}
+		.table-scroll-container::-webkit-scrollbar-thumb {
+			background: #94a3b8;
+			border-radius: 6px;
+		}
+		.dark .table-scroll-container::-webkit-scrollbar-thumb {
+			background: #475569;
+		}
+
+		#grades-table {
+			border-collapse: separate;
+			border-spacing: 0;
+		}
+		#grades-table thead {
+			position: sticky;
+			top: 0;
+			z-index: 25;
+			background-color: #f3f4f6;
+		}
+		.dark #grades-table thead {
+			background-color: #1f2937;
+		}
+		#grades-table thead th,
+		#grades-table tbody td {
+			border-bottom: 1px solid #e5e7eb;
+		}
+		.dark #grades-table thead th,
+		.dark #grades-table tbody td {
+			border-bottom: 1px solid #374151;
+		}
+
+		/* Header tabel lebih ringkas tapi tetap terbaca utuh */
+		#table-header-row th {
+			padding: 0.45rem 0.3rem;
+			font-size: 0.68rem;
+			line-height: 1.15;
+		}
+		#table-header-row th button {
+			top: 3px;
+			right: 3px;
+		}
+
+		/* Baris siswa dipadatkan agar lebih banyak nama muat di layar */
+		#grades-table tbody td:not([colspan]) {
+			padding: 0.3rem 0.3rem;
+			line-height: 1.15;
+		}
+		#grades-table tbody td input[type="number"] {
+			padding-top: 0.2rem;
+			padding-bottom: 0.2rem;
+			font-size: 0.8rem;
+		}
+
+		/* Kolom 1: # diperkecil ke 38px */
+		#grades-table thead th:nth-child(1),
+		#grades-table tbody td:nth-child(1):not([colspan]) {
+			position: sticky;
+			left: 0;
+			width: 38px;
+			min-width: 38px;
+			max-width: 38px;
+			padding-left: 0.2rem;
+			padding-right: 0.2rem;
+		}
+
+		/* Kolom 2: Nama Siswa dirampingkan; nama panjang turun 2 baris rapi */
+		#grades-table thead th:nth-child(2),
+		#grades-table tbody td:nth-child(2):not([colspan]) {
+			position: sticky;
+			left: 38px;
+			width: 185px;
+			min-width: 155px;
+			max-width: 195px;
+			padding-left: 0.55rem;
+			padding-right: 0.55rem;
+			white-space: normal;
+			overflow-wrap: break-word;
+			font-size: 0.8rem;
+		}
+		#grades-table tbody td:nth-child(2):not([colspan]) span {
+			display: inline-block;
+			margin-top: 1px;
+			line-height: 1.1;
+		}
+
+		/* Kolom 3: Kelas dirampingkan */
+		#grades-table thead th:nth-child(3),
+		#grades-table tbody td:nth-child(3):not([colspan]) {
+			min-width: 52px;
+			padding-left: 0.3rem;
+			padding-right: 0.3rem;
+		}
+		#grades-table tbody td:nth-child(3):not([colspan]) span {
+			padding: 0.15rem 0.4rem;
+			font-size: 0.7rem;
+		}
+
+		/* Latar solid kolom sticky (terang & gelap) */
+		#grades-table thead th:nth-child(1),
+		#grades-table thead th:nth-child(2) {
+			z-index: 30;
+			background-color: #f3f4f6;
+		}
+		.dark #grades-table thead th:nth-child(1),
+		.dark #grades-table thead th:nth-child(2) {
+			background-color: #1f2937;
+		}
+		#grades-table tbody td:nth-child(1):not([colspan]),
+		#grades-table tbody td:nth-child(2):not([colspan]) {
+			z-index: 15;
+			background-color: #ffffff;
+		}
+		.dark #grades-table tbody td:nth-child(1):not([colspan]),
+		.dark #grades-table tbody td:nth-child(2):not([colspan]) {
+			background-color: #1e293b;
+		}
+		#grades-table tbody tr:hover td:nth-child(1):not([colspan]),
+		#grades-table tbody tr:hover td:nth-child(2):not([colspan]) {
+			background-color: #f9fafb;
+		}
+		.dark #grades-table tbody tr:hover td:nth-child(1):not([colspan]),
+		.dark #grades-table tbody tr:hover td:nth-child(2):not([colspan]) {
+			background-color: #283548;
+		}
+
+		/* Pisahkan angka nilai & tombol mata agar desimal tidak tertutup */
+		#grades-table tbody td.relative {
+			white-space: nowrap;
+			padding-left: 0.2rem;
+			padding-right: 0.2rem;
+		}
+		#grades-table tbody td.relative > input[type="number"] {
+			display: inline-block;
+			vertical-align: middle;
+			width: 2.75rem;
+			padding: 0.2rem 0.1rem;
+			font-size: 0.78rem;
+		}
+		#grades-table tbody td.relative > button {
+			position: static;
+			transform: none;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			vertical-align: middle;
+			margin-left: 2px;
+			padding: 0.18rem 0.25rem;
+			line-height: 1;
+		}
+
+		/* Rampingkan tombol cetak rapor & angka rata-rata */
+		#grades-table tbody td:last-child:not([colspan]) button {
+			padding: 0.3rem;
+		}
+		#grades-table tbody td:nth-last-child(3):not([colspan]) {
+			font-size: 0.9rem;
+		}
+		#grades-table tbody td:nth-last-child(2):not([colspan]) input {
+			width: 3.25rem;
+			padding: 0.2rem 0.25rem;
+		}
+		
         @media print {
             body * { visibility: hidden; }
+			html, body { height: auto !important; overflow: visible !important; }
             #report-card-print, #report-card-print * { visibility: visible; }
             #report-card-print {
                 display: block !important;
@@ -187,7 +377,7 @@
 
     <nav class="sticky top-0 z-40 bg-white/90 dark:bg-surface/90 backdrop-blur shadow-sm border-b border-gray-200 dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
+            <div class="flex justify-between h-14 items-center">
                 <div class="flex items-center gap-3">
                     <div class="p-2 bg-primary rounded-lg shadow-lg text-white">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
@@ -225,18 +415,18 @@
         </div>
     </nav>
 
-    <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <main class="flex-1 min-h-0 flex flex-col max-w-[1400px] w-full mx-auto px-3 sm:px-5 lg:px-6 py-2.5 gap-2.5">
 
-        <div class="card p-4 rounded-2xl shadow-sm flex flex-wrap gap-4 items-center justify-between bg-white dark:bg-surface">
-            <div class="flex gap-3 flex-1 min-w-[300px]">
-                <div class="relative flex-1 max-w-sm">
-                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none opacity-50"><svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg></div>
-                    <input type="text" id="search-input" class="w-full pl-10 p-2.5 bg-transparent border dark:border-gray-600 rounded-xl text-sm outline-none focus:ring-2 ring-primary dark:text-white" placeholder="Cari Siswa...">
-                </div>
-                <select id="filter-kelas" class="p-2.5 bg-transparent border dark:border-gray-600 rounded-xl text-sm outline-none focus:ring-2 ring-primary cursor-pointer w-40 dark:text-white dark:bg-surface">
-                    <option value="" disabled selected>-- Pilih Kelas --</option>
-                </select>
-                <select id="sort-by" class="p-2.5 bg-transparent border dark:border-gray-600 rounded-xl text-sm outline-none focus:ring-2 ring-primary cursor-pointer w-40 dark:text-white dark:bg-surface">
+        <div class="card shrink-0 px-3 py-2 rounded-2xl shadow-sm flex flex-wrap gap-2 items-center justify-between bg-white dark:bg-surface">
+			<div class="flex gap-2 flex-1 min-w-[380px]">
+				<div class="relative flex-1 min-w-[155px] max-w-[230px]">
+					<div class="absolute inset-y-0 left-0 flex items-center pl-2.5 pointer-events-none opacity-50"><svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg></div>
+					<input type="text" id="search-input" class="w-full pl-8 pr-2 py-1.5 bg-transparent border dark:border-gray-600 rounded-xl text-sm outline-none focus:ring-2 ring-primary dark:text-white" placeholder="Cari Siswa...">
+				</div>
+				<select id="filter-kelas" class="px-2 py-1.5 bg-transparent border dark:border-gray-600 rounded-xl text-sm outline-none focus:ring-2 ring-primary cursor-pointer w-[116px] dark:text-white dark:bg-surface">
+					<option value="" disabled selected>-- Kelas --</option>
+				</select>
+				<select id="sort-by" class="px-2 py-1.5 bg-transparent border dark:border-gray-600 rounded-xl text-sm outline-none focus:ring-2 ring-primary cursor-pointer w-[128px] dark:text-white dark:bg-surface">
                     <option value="name_asc">Nama (A-Z)</option>
                     <option value="name_desc">Nama (Z-A)</option>
                     <option value="avg_desc">Nilai Tertinggi</option>
@@ -245,10 +435,14 @@
             </div>
             
             <div class="flex items-center gap-3">
-                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-xs text-yellow-700 dark:text-yellow-400">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    Pilih kotak input nilai lalu tekan <b class="mx-1">Ctrl + V</b> untuk Paste data dari Excel.
-                </div>
+                <div class="hidden md:flex items-center gap-1.5 px-2.5 py-1 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg text-[11px] whitespace-nowrap text-yellow-700 dark:text-yellow-400">
+					<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+					Pilih nilai → <b class="mx-0.5">Ctrl + V</b> Paste Excel
+				</div>
+				<button id="btn-calibrate" onclick="window.recalibrateWithFeedback()" class="text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-900/20 px-3 py-2 border border-amber-300 dark:border-amber-700 rounded-lg flex items-center gap-1.5 transition-colors text-xs font-bold" title="Hitung ulang nilai PG, PGK, BS, dan Esai Singkat sesuai rumus terbaru">
+					<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+					<span class="hidden sm:inline">Kalibrasi Ulang</span>
+				</button>
                 <button id="btn-refresh" class="text-gray-500 hover:text-primary p-2 border dark:border-gray-600 rounded-lg flex items-center gap-2 transition-colors">
                     <span class="text-xs font-bold hidden sm:inline">Refresh Data</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
@@ -256,8 +450,8 @@
             </div>
         </div>
 
-        <div class="card rounded-2xl shadow-sm overflow-hidden bg-white dark:bg-surface relative">
-            <div class="overflow-x-auto custom-scrollbar">
+        <div class="card rounded-2xl shadow-sm overflow-hidden bg-white dark:bg-surface relative flex flex-col flex-1 min-h-0">
+            <div class="table-scroll-container custom-scrollbar">
                 <table class="w-full text-sm text-left" id="grades-table">
                     <thead class="bg-gray-100 dark:bg-gray-800 text-xs font-bold uppercase border-b dark:border-gray-700 text-gray-600 dark:text-gray-300">
                         <tr id="table-header-row">
@@ -268,7 +462,7 @@
                     </tbody>
                 </table>
             </div>
-            <div class="p-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 text-xs opacity-70 flex justify-between text-gray-600 dark:text-gray-400">
+            <div class="shrink-0 px-4 py-1.5 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 text-xs opacity-70 flex justify-between text-gray-600 dark:text-gray-400">
                 <span>Total Siswa: <span id="total-students">0</span></span>
                 <span>Nilai Akhir tersimpan otomatis. Tekan "Setor" untuk membagikan ke Wali Kelas.</span>
             </div>
@@ -364,34 +558,450 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, setDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, doc, getDoc, updateDoc, setDoc, deleteDoc, query, where, documentId, serverTimestamp, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         let db, auth;
         let currentGuruId = null;
         let currentGuruMapel = null;
 
-        let students = []; 
-        let exams = []; 
-        let scores = {}; 
-        
-        let customColumns = []; 
-        let customScores = {};  
-        let editedFinalGrades = {}; 
+        let students = [];
+        let exams = [];
+        let scores = {};
+
+        let customColumns = [];
+        let customScores = {};
+        let editedFinalGrades = {};
+        let existingRapor = {};
+        let currentCorrectionData = null;
+
+        // Cache & pelacak perubahan (dirty set) agar hemat read/write Firestore
+        let fetchedClasses = new Set();
+        let questionCache = {};
         let saveTimeout = null;
-
-        let existingRapor = {}; 
-        let currentCorrectionData = null; 
-
-        // MEMORI CACHE UNTUK KECEPATAN (FIX 1)
-        let fetchedClasses = new Set(); 
+        let searchDebounceTimer = null;
+        const DELETE_SENTINEL = Symbol('DELETE_FIELD');
+        let dirtyFinalSet = new Set();
+        let dirtyFinalDelete = new Set();
+        let dirtyCustomOps = {};
 
         // Zoom & Rotate Variables
         let currentScale = 1; let currentRotation = 0; let isDragging = false;
         let startX, startY, translateX = 0, translateY = 0;
 
+        // --- HELPER UMUM & KEAMANAN HTML ---
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str);
+        }
+
+        function escapeRegExp(str) {
+            return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        function chunkArray(arr, size) {
+            const chunks = [];
+            for (let i = 0; i < arr.length; i += size) {
+                chunks.push(arr.slice(i, i + size));
+            }
+            return chunks;
+        }
+
+        function formatScore(val) {
+            if (val === undefined || val === null || val === '') return '';
+            const num = parseFloat(val);
+            if (isNaN(num)) return '';
+            return Number.isInteger(num) ? String(num) : num.toFixed(1);
+        }
+
+        function formatInputScore(val) {
+            const num = parseFloat(val);
+            if (isNaN(num)) return '0';
+            return Number(num.toFixed(2)).toString();
+        }
+
+        function isEmptyAnswer(val) {
+            return val === undefined || val === null || (typeof val === 'string' && val.trim() === '');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-paste');
+            if (!toast) return;
+            document.getElementById('toast-msg').innerText = msg;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translate(-50%, -20px)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translate(-50%, 0)';
+            }, 3000);
+        }
+
+        // --- HELPER PENILAIAN TERPUSAT (SATU SUMBER KEBENARAN) ---
+        function normalizeQuestionType(rawType) {
+            const t = String(rawType || 'pg').trim().toLowerCase();
+            if (['es', 'esai_singkat', 'esai-singkat', 'isian', 'isian-singkat', 'isian_singkat'].includes(t)) return 'esai-singkat';
+            if (['ek', 'esai_kompleks', 'esai-kompleks', 'esai', 'uraian'].includes(t)) return 'esai-kompleks';
+            if (['pgk', 'pilihan-ganda-kompleks', 'pilihan_ganda_kompleks'].includes(t)) return 'pgk';
+            if (['bs', 'benar-salah', 'benar_salah'].includes(t)) return 'bs';
+            if (['pg', 'pilihan-ganda', 'pilihan_ganda'].includes(t)) return 'pg';
+            return t;
+        }
+
+		const ESSAY_FLAG_CACHE_KEY = 'sakti_exam_essay_flags_v1';
+
+		function isComplexEssayType(rawType) {
+			const norm = typeof normalizeQuestionType === 'function'
+				? normalizeQuestionType(rawType)
+				: String(rawType || '').trim().toLowerCase();
+			return norm === 'esai-kompleks';
+		}
+
+		function readEssayFlagCache() {
+			try { return JSON.parse(localStorage.getItem(ESSAY_FLAG_CACHE_KEY) || '{}') || {}; }
+			catch { return {}; }
+		}
+
+		function writeEssayFlagCache(exam, hasEssay, essayIds) {
+			if (!exam?.id) return;
+			try {
+				const cache = readEssayFlagCache();
+				const key = `${exam.sourceCollection || 'ujian_terjadwal'}:${exam.id}`;
+				cache[key] = { has: Boolean(hasEssay), ids: Array.isArray(essayIds) ? essayIds : [] };
+				localStorage.setItem(ESSAY_FLAG_CACHE_KEY, JSON.stringify(cache));
+			} catch {}
+		}
+
+		function getInitialEssayFlag(sourceCol, docId, docData, inlineQuestions = null) {
+			// 1. Soal inline (modul_sakti) jika menyimpan field type/tipe
+			if (Array.isArray(inlineQuestions) && inlineQuestions.length > 0) {
+				const hasTypeInfo = inlineQuestions.some(q => q && (q.type || q.tipe));
+				if (hasTypeInfo) {
+					const matched = inlineQuestions.filter(q => q && isComplexEssayType(q.type || q.tipe));
+					return {
+						has: matched.length > 0,
+						ids: matched.map(q => q.id).filter(Boolean),
+						source: 'inline'
+					};
+				}
+			}
+			// 2. Penanda tersimpan di dokumen Firestore
+			if (typeof docData?.hasManualCorrection === 'boolean') {
+				const ids = Array.isArray(docData.essayQuestionIds) ? docData.essayQuestionIds : [];
+				return { has: docData.hasManualCorrection, ids, source: 'firestore' };
+			}
+			// 3. Cadangan cache browser (mis. ujian TERPUSAT yang tidak boleh diubah guru biasa)
+			const cached = readEssayFlagCache()[`${sourceCol}:${docId}`];
+			if (cached && typeof cached.has === 'boolean') {
+				return { has: cached.has, ids: Array.isArray(cached.ids) ? cached.ids : [], source: 'local' };
+			}
+			// 4. Belum diketahui — jangan kedipkan pensil palsu sebelum soalnya terbaca
+			return { has: false, ids: [], source: 'unknown' };
+		}
+
+		async function syncExamEssayFlag(exam, loadedQuestions) {
+			if (!exam) return false;
+			const expectedCount = Array.isArray(exam.daftarIdSoal) ? exam.daftarIdSoal.length : 0;
+			const validQuestions = (loadedQuestions || []).filter(Boolean);
+			if (expectedCount > 0 && validQuestions.length === 0) return false; // Hindari menimpa saat jaringan gagal
+
+			const matched = validQuestions.filter(q => isComplexEssayType(q.type || q.tipe));
+			const essayIds = matched.map(q => q.id).filter(Boolean);
+			const hasEssay = matched.length > 0;
+
+			const prevHas = exam.hasManualCorrection;
+			const prevIds = Array.isArray(exam.essayQuestionIds) ? exam.essayQuestionIds : [];
+			const idsSame = prevIds.length === essayIds.length && prevIds.every((id, i) => id === essayIds[i]);
+			const changedInMemory = prevHas !== hasEssay || !idsSame;
+
+			const prevPersistedIds = Array.isArray(exam.persistedEssayIds) ? exam.persistedEssayIds : null;
+			const idsPersistedSame = prevPersistedIds !== null
+				&& prevPersistedIds.length === essayIds.length
+				&& prevPersistedIds.every((id, i) => id === essayIds[i]);
+			const needsFirestoreSave = exam.hasManualCorrectionPersisted !== hasEssay || !idsPersistedSame;
+
+			exam.hasManualCorrection = hasEssay;
+			exam.essayQuestionIds = essayIds;
+			writeEssayFlagCache(exam, hasEssay, essayIds);
+
+			if (needsFirestoreSave && exam.id) {
+				const colName = exam.sourceCollection || 'ujian_terjadwal';
+				const isOwnerOrAdmin = currentGuruMapel === 'ADMIN PUSAT' || exam.dibuatOleh === currentGuruId;
+				if (isOwnerOrAdmin) {
+					try {
+						await updateDoc(doc(db, colName, exam.id), {
+							hasManualCorrection: hasEssay,
+							essayQuestionIds: essayIds
+						});
+						exam.hasManualCorrectionPersisted = hasEssay;
+						exam.persistedEssayIds = [...essayIds];
+					} catch (err) {
+						console.warn('Lewati simpan penanda esai:', err?.message || err);
+					}
+				}
+			}
+			return changedInMemory;
+		}
+
+		function isEssayGraded(record, exam) {
+			if (!record || record.isRemedial) return true;
+			const ms = record.manualScores;
+			if (!ms || typeof ms !== 'object') return false;
+			if (Array.isArray(exam.essayQuestionIds) && exam.essayQuestionIds.length > 0) {
+				return exam.essayQuestionIds.every(qid => ms[qid] !== undefined && ms[qid] !== null && ms[qid] !== '');
+			}
+			return Object.keys(ms).length > 0;
+		}
+
+        function getQuestionWeight(exam, q) {
+            if (!q || q.missing) return 0;
+            const customW = exam && exam.kustomisasiBobot ? parseFloat(exam.kustomisasiBobot[q.id]) : NaN;
+            if (!isNaN(customW) && customW > 0) return customW;
+            const baseW = parseFloat(q.skor);
+            if (!isNaN(baseW) && baseW > 0) return baseW;
+            return 1;
+        }
+
+        function normalizeDecimalNumber(str) {
+            const s = String(str ?? '').trim();
+            if (/^-?\d+(?:[.,]\d+)?$/.test(s)) return s.replace(',', '.');
+            return null;
+        }
+
+        function normalizeTextForMatch(str) {
+            return String(str ?? '')
+                .trim()
+                .toLowerCase()
+                .replace(/\s+/g, ' ')
+                .replace(/[.,;:!?]+$/g, '')
+                .trim();
+        }
+
+        function matchesKeywordBoundary(text, keyword) {
+            if (!keyword) return false;
+            const pattern = new RegExp(`(^|[^a-z0-9])${escapeRegExp(keyword)}([^a-z0-9]|$)`, 'i');
+            return pattern.test(text);
+        }
+
+        // Mengembalikan skor mentah (presisi float penuh; tidak dibulatkan per soal)
+        function calculateAutoScore(q, bobot, studentAns) {
+            if (!q || q.missing || bobot <= 0) return 0;
+            const qType = normalizeQuestionType(q.type);
+
+            if (qType === 'pg') {
+                if (isEmptyAnswer(studentAns) || isEmptyAnswer(q.kunciAsli)) return 0;
+                return String(studentAns).trim().toLowerCase() === String(q.kunciAsli).trim().toLowerCase() ? bobot : 0;
+            }
+
+            if (qType === 'esai-singkat') {
+                if (isEmptyAnswer(studentAns) || isEmptyAnswer(q.kunciAsli)) return 0;
+                const rawStudentFull = String(studentAns).trim().toLowerCase();
+                const rawKunciFull = String(q.kunciAsli).trim().toLowerCase();
+
+                // Mode sinonim / OR dengan pemisah '|'
+                if (rawKunciFull.includes('|')) {
+                    const normStudent = normalizeTextForMatch(rawStudentFull);
+                    const compactStudent = normStudent.replace(/\s+/g, '');
+                    const studentNum = normalizeDecimalNumber(compactStudent);
+                    const alts = rawKunciFull.split('|').map(a => normalizeTextForMatch(a)).filter(Boolean);
+                    const matched = alts.some(alt => {
+                        const compactAlt = alt.replace(/\s+/g, '');
+                        const altNum = normalizeDecimalNumber(compactAlt);
+                        if (studentNum !== null && altNum !== null) {
+                            return parseFloat(studentNum) === parseFloat(altNum);
+                        }
+                        return compactStudent === compactAlt;
+                    });
+                    return matched ? bobot : 0;
+                }
+
+                // Mode kata kunci wajib / AND dengan koma (kecuali angka desimal tunggal seperti "3,14")
+                if (rawKunciFull.includes(',') && normalizeDecimalNumber(rawKunciFull.replace(/\s+/g, '')) === null) {
+                    const arrKunci = rawKunciFull.split(',').map(k => normalizeTextForMatch(k)).filter(Boolean);
+                    if (arrKunci.length === 0) return 0;
+                    let matchCount = 0;
+                    arrKunci.forEach(k => {
+                        if (matchesKeywordBoundary(rawStudentFull, k)) matchCount++;
+                    });
+                    return (matchCount / arrKunci.length) * bobot;
+                }
+
+                // Mode cocok persis (normalisasi spasi, tanda baca akhir, dan koma/titik desimal)
+                const compactStudent = normalizeTextForMatch(rawStudentFull).replace(/\s+/g, '');
+                const compactKunci = normalizeTextForMatch(rawKunciFull).replace(/\s+/g, '');
+                if (compactKunci === '') return 0;
+                const sNum = normalizeDecimalNumber(compactStudent);
+                const kNum = normalizeDecimalNumber(compactKunci);
+                if (sNum !== null && kNum !== null) {
+                    return parseFloat(sNum) === parseFloat(kNum) ? bobot : 0;
+                }
+                return compactStudent === compactKunci ? bobot : 0;
+            }
+
+            if (qType === 'pgk') {
+                const safeStudentArray = Array.isArray(studentAns)
+                    ? Array.from(new Set(studentAns.map(x => String(x).trim()).filter(x => x !== '')))
+                    : [];
+                const safeKunciArray = Array.isArray(q.kunciAsli)
+                    ? Array.from(new Set(q.kunciAsli.map(x => String(x).trim()).filter(x => x !== '')))
+                    : [];
+                const n = Array.isArray(q.opsi) ? q.opsi.length : 0;
+                const JB = safeKunciArray.length;
+                if (JB === 0) return 0;
+
+                // Anulir hanya jika semua opsi dicentang padahal tidak semua opsi memang benar
+                if (n > 0 && JB < n && safeStudentArray.length >= n) return 0;
+
+                const SB = bobot / JB;
+                const SS = -SB / 2;
+                let B = 0, S = 0;
+                safeStudentArray.forEach(ans => {
+                    if (safeKunciArray.includes(ans)) B++;
+                    else S++;
+                });
+                const SA = (B * SB) + (S * SS);
+                return SA < 0 ? 0 : SA;
+            }
+
+            if (qType === 'bs') {
+                const kArr = Array.isArray(q.kunciAsli) ? q.kunciAsli : [];
+                if (kArr.length === 0) return 0;
+                let matchCount = 0;
+                kArr.forEach((k, kIdx) => {
+                    const rawS = (studentAns && studentAns[kIdx] !== undefined && studentAns[kIdx] !== null && String(studentAns[kIdx]).trim() !== '')
+                        ? String(studentAns[kIdx]).trim().toLowerCase()
+                        : null;
+                    const rawK = String(k).trim().toLowerCase();
+                    if (rawS !== null && rawS === rawK) matchCount++;
+                });
+                return (matchCount / kArr.length) * bobot;
+            }
+
+            // esai-kompleks tetap manual
+            return 0;
+        }
+
+        function getVisibleExamsForClass(kelas) {
+            return exams.filter(e => {
+                if (!kelas) return true;
+                if (e.targetSemuaKelas) return true;
+                return Array.isArray(e.targetKelas) && e.targetKelas.includes(kelas);
+            });
+        }
+
+        function getVisibleCustomColumnsForClass(kelas) {
+            return customColumns.filter(col => !col.targetKelas || col.targetKelas === 'ALL' || (kelas && col.targetKelas === kelas));
+        }
+
+        function calculateStudentSummary(s, targetKelas) {
+            const visibleExams = getVisibleExamsForClass(targetKelas);
+            const visibleCustomColumns = getVisibleCustomColumnsForClass(targetKelas);
+
+            let totalWeightedScore = 0;
+            let totalWeight = 0;
+
+            visibleExams.forEach(e => {
+                const sc = scores[s.id]?.[e.kodeUjian];
+                if (sc && sc.skor !== undefined && sc.skor !== null && sc.skor !== '') {
+                    const num = parseFloat(sc.skor);
+                    if (!isNaN(num)) {
+                        const weight = parseFloat(e.bobotNilai) || 1;
+                        totalWeightedScore += num * weight;
+                        totalWeight += weight;
+                    }
+                }
+            });
+
+            visibleCustomColumns.forEach(col => {
+                const rawCustom = customScores[s.id]?.[col.id];
+                if (rawCustom !== undefined && rawCustom !== null && rawCustom !== '') {
+                    const num = parseFloat(rawCustom);
+                    if (!isNaN(num)) {
+                        const weight = parseFloat(col.weight) || 1;
+                        totalWeightedScore += num * weight;
+                        totalWeight += weight;
+                    }
+                }
+            });
+
+            const avg = totalWeight > 0 ? (totalWeightedScore / totalWeight) : 0;
+            const finalGrade = editedFinalGrades[s.id] !== undefined ? editedFinalGrades[s.id] : Math.round(avg);
+            return { visibleExams, visibleCustomColumns, totalWeightedScore, totalWeight, avg, finalGrade };
+        }
+
+        async function fetchQuestionsForExam(exam) {
+            const idList = Array.isArray(exam.daftarIdSoal) ? exam.daftarIdSoal.filter(Boolean) : [];
+            const inlineMap = exam.inlineQuestions || {};
+
+            // Cek soal inline terlebih dahulu (khusus tugas LMS modul_sakti)
+            Object.entries(inlineMap).forEach(([qid, qObj]) => {
+                const isFullInline = qObj && (qObj.naskah !== undefined || qObj.type !== undefined || qObj.tipe !== undefined);
+                if (isFullInline && !questionCache[qid]) {
+                    questionCache[qid] = {
+                        ...qObj,
+                        id: qid,
+                        type: normalizeQuestionType(qObj.type || qObj.tipe),
+                        kunciAsli: qObj.kunciAsli !== undefined ? qObj.kunciAsli : qObj.kunci
+                    };
+                }
+            });
+
+            const missingIds = Array.from(new Set(idList.filter(id => !questionCache[id])));
+            if (missingIds.length > 0) {
+                for (const batch of chunkArray(missingIds, 20)) {
+                    await Promise.all(batch.map(async (id) => {
+                        try {
+                            const [qSnap, kSnap] = await Promise.all([
+                                getDoc(doc(db, 'bank_soal', id)),
+                                getDoc(doc(db, 'bank_soal_privat', id))
+                            ]);
+                            if (qSnap.exists()) {
+                                const qData = qSnap.data();
+                                questionCache[id] = {
+                                    id,
+                                    ...qData,
+                                    type: normalizeQuestionType(qData.type),
+                                    kunciAsli: kSnap.exists() ? kSnap.data().kunci : null
+                                };
+                            } else {
+                                questionCache[id] = {
+                                    id,
+                                    missing: true,
+                                    type: 'pg',
+                                    skor: 0,
+                                    naskah: '[Soal ini telah dihapus dari Bank Soal]',
+                                    kunciAsli: 'N/A'
+                                };
+                            }
+                        } catch (err) {
+                            console.warn('Gagal memuat soal:', id, err);
+                            questionCache[id] = {
+                                id,
+                                missing: true,
+                                type: 'pg',
+                                skor: 0,
+                                naskah: '[Gagal memuat soal dari database]',
+                                kunciAsli: 'N/A'
+                            };
+                        }
+                    }));
+                }
+            }
+
+            const questions = idList.map(id => questionCache[id]).filter(Boolean);
+            return questions;
+        }
+
+        // --- EKSPOS FUNGSI KE WINDOW ---
         window.deleteExamPermanently = deleteExamPermanently;
         window.openCorrection = openCorrection;
-		window.filterCorrection = filterCorrection;
+        window.filterCorrection = filterCorrection;
         window.printReportCard = printReportCard;
         window.saveCorrection = saveCorrection;
         window.closeCorrectionModal = closeCorrectionModal;
@@ -405,7 +1015,6 @@
         window.rotateImage = rotateImage; window.handleWheel = handleWheel;
         window.startDrag = startDrag; window.drag = drag; window.endDrag = endDrag;
         window.submitFinalGrades = submitFinalGrades;
-        
         window.openCustomColModal = openCustomColModal;
         window.closeCustomColModal = closeCustomColModal;
         window.addCustomCol = addCustomCol;
@@ -415,12 +1024,10 @@
         window.deleteCustomColumn = deleteCustomColumn;
         window.handleExcelPaste = handleExcelPaste;
 
-		function filterCorrection() {
+        function filterCorrection() {
             const filterVal = document.getElementById('filter-jawaban').value;
             const items = document.querySelectorAll('.correction-item');
-            
             items.forEach(item => {
-                // Tampilkan jika pilih "Semua Soal" ATAU status data cocok dengan pilihan filter
                 if (filterVal === 'all' || item.dataset.status === filterVal) {
                     item.style.display = '';
                 } else {
@@ -429,29 +1036,91 @@
             });
         }
 
-        function triggerAutoSave() {
-            if (saveTimeout) clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(async () => {
-                const promises = [];
-                const allNisToSave = new Set([...Object.keys(editedFinalGrades), ...Object.keys(customScores)]);
-                
-                for (const nis of allNisToSave) {
-                    const finalVal = editedFinalGrades[nis];
-                    const customVals = customScores[nis] || {};
-                    
+        // --- AUTOSAVE BERBASIS DIRTY SET + DELETE FIELD ---
+        function markFinalDirty(nis, valOrDelete) {
+            if (valOrDelete === DELETE_SENTINEL) {
+                delete editedFinalGrades[nis];
+                dirtyFinalSet.delete(nis);
+                dirtyFinalDelete.add(nis);
+            } else {
+                editedFinalGrades[nis] = valOrDelete;
+                dirtyFinalDelete.delete(nis);
+                dirtyFinalSet.add(nis);
+            }
+        }
+
+        function markCustomDirty(nis, colId, valOrDelete) {
+            if (!dirtyCustomOps[nis]) dirtyCustomOps[nis] = {};
+            if (valOrDelete === DELETE_SENTINEL) {
+                if (customScores[nis]) delete customScores[nis][colId];
+                dirtyCustomOps[nis][colId] = DELETE_SENTINEL;
+            } else {
+                if (!customScores[nis]) customScores[nis] = {};
+                customScores[nis][colId] = valOrDelete;
+                dirtyCustomOps[nis][colId] = valOrDelete;
+            }
+        }
+
+        async function flushAutoSave() {
+            if (!currentGuruMapel || currentGuruMapel === 'ADMIN PUSAT') return;
+
+            const snapFinalSet = new Set(dirtyFinalSet);
+            const snapFinalDelete = new Set(dirtyFinalDelete);
+            const snapCustomOps = {};
+            Object.entries(dirtyCustomOps).forEach(([nis, ops]) => {
+                snapCustomOps[nis] = { ...ops };
+            });
+
+            const allNisToSave = new Set([...snapFinalSet, ...snapFinalDelete, ...Object.keys(snapCustomOps)]);
+            if (allNisToSave.size === 0) return;
+
+            dirtyFinalSet.clear();
+            dirtyFinalDelete.clear();
+            dirtyCustomOps = {};
+
+            const tasks = Array.from(allNisToSave).map(nis => ({ nis }));
+            for (const batch of chunkArray(tasks, 20)) {
+                await Promise.all(batch.map(async ({ nis }) => {
                     const docRef = doc(db, 'laporan_siswa', nis);
                     const dataToSave = { last_updated: serverTimestamp() };
-                    
-                    if (finalVal !== undefined) dataToSave.nilai_akhir = { [currentGuruMapel]: finalVal };
-                    dataToSave.nilai_kustom = { [currentGuruMapel]: customVals };
-                    
-                    promises.push(setDoc(docRef, dataToSave, { merge: true }));
-                }
-                
-                if (promises.length > 0) {
-                    try { await Promise.all(promises); } catch(e) { console.error("AutoSave error:", e); }
-                }
-            }, 1500); 
+
+                    if (snapFinalDelete.has(nis)) {
+                        dataToSave.nilai_akhir = { [currentGuruMapel]: deleteField() };
+                    } else if (snapFinalSet.has(nis) && editedFinalGrades[nis] !== undefined) {
+                        dataToSave.nilai_akhir = { [currentGuruMapel]: editedFinalGrades[nis] };
+                    }
+
+                    if (snapCustomOps[nis]) {
+                        const colPayload = {};
+                        Object.entries(snapCustomOps[nis]).forEach(([colId, val]) => {
+                            colPayload[colId] = val === DELETE_SENTINEL ? deleteField() : val;
+                        });
+                        dataToSave.nilai_kustom = { [currentGuruMapel]: colPayload };
+                    }
+
+                    try {
+                        await setDoc(docRef, dataToSave, { merge: true });
+                    } catch (e) {
+                        console.error('AutoSave error untuk NIS', nis, e);
+                        if (snapFinalDelete.has(nis) && !dirtyFinalSet.has(nis)) dirtyFinalDelete.add(nis);
+                        if (snapFinalSet.has(nis) && !dirtyFinalDelete.has(nis)) dirtyFinalSet.add(nis);
+                        if (snapCustomOps[nis]) {
+                            if (!dirtyCustomOps[nis]) dirtyCustomOps[nis] = {};
+                            Object.entries(snapCustomOps[nis]).forEach(([colId, val]) => {
+                                if (!(colId in dirtyCustomOps[nis])) dirtyCustomOps[nis][colId] = val;
+                            });
+                        }
+                    }
+                }));
+            }
+        }
+
+        function triggerAutoSave() {
+            if (saveTimeout) clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(() => {
+                saveTimeout = null;
+                flushAutoSave();
+            }, 1500);
         }
 
         function handleExcelPaste(e, inputElem, colId) {
@@ -467,120 +1136,103 @@
             for (let i = 0; i < values.length; i++) {
                 if (startIndex + i < allInputs.length) {
                     const targetInput = allInputs[startIndex + i];
-                    let num = parseFloat(values[i].replace(',', '.')); 
-                    
+                    const num = parseFloat(values[i].trim().replace(',', '.'));
                     if (!isNaN(num)) {
                         targetInput.value = num;
                         const nis = targetInput.dataset.nis;
-                        
                         targetInput.classList.remove('paste-highlight');
-                        void targetInput.offsetWidth; 
+                        void targetInput.offsetWidth;
                         targetInput.classList.add('paste-highlight');
 
-                        if (colId === 'nilai_akhir') {
-                            editedFinalGrades[nis] = num;
-                        } else {
-                            if (!customScores[nis]) customScores[nis] = {};
-                            customScores[nis][colId] = num;
-                        }
+                        if (colId === 'nilai_akhir') markFinalDirty(nis, num);
+                        else markCustomDirty(nis, colId, num);
                         valsPasted++;
                     }
                 }
             }
-            
+
             triggerAutoSave();
-            renderTable(); 
-            
-            const toast = document.getElementById('toast-paste');
-            document.getElementById('toast-msg').innerText = `Berhasil menyalin ${valsPasted} baris nilai!`;
-            toast.style.opacity = '1';
-            toast.style.transform = 'translate(-50%, -20px)';
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translate(-50%, 0)';
-            }, 3000);
+            renderTable({ skipHeader: true });
+            showToast(`Berhasil menyalin ${valsPasted} baris nilai!`);
         }
 
-		// FITUR UNLOCK NILAI UJIAN (REMEDIAL/SUSULAN)
+        // FITUR UNLOCK NILAI UJIAN (REMEDIAL/SUSULAN)
         window.handleExamScoreEdit = (e, nis, examCode, namaSiswa, kelasSiswa) => {
-            let raw = e.target.value;
-            let val = parseFloat(raw.replace(',', '.'));
-            
-            const docRef = doc(db, 'hasil_ujian', `${examCode}_${nis}`);
+            const raw = e.target.value.trim();
+            const val = parseFloat(raw.replace(',', '.'));
+            const studentObj = students.find(s => s.id === nis);
+            const finalNama = namaSiswa || studentObj?.nama || '';
+            const finalKelas = kelasSiswa || studentObj?.kelas || '';
+            const existingDocId = scores[nis]?.[examCode]?.docId || `${examCode}_${nis}`;
+            const docRef = doc(db, 'hasil_ujian', existingDocId);
 
-            if (raw === "" || isNaN(val)) {
-                // Jika dikosongkan, hapus nilainya dari memori dan database
-                if (scores[nis] && scores[nis][examCode]) {
-                    delete scores[nis][examCode];
-                }
-                deleteDoc(docRef).catch(err => console.log(err));
+            if (raw === '' || isNaN(val)) {
+                if (scores[nis] && scores[nis][examCode]) delete scores[nis][examCode];
+                deleteDoc(docRef).catch(err => console.error('Gagal hapus hasil ujian:', err));
             } else {
-                // Simpan ke memori lokal
                 if (!scores[nis]) scores[nis] = {};
                 if (!scores[nis][examCode]) {
-                    scores[nis][examCode] = { docId: `${examCode}_${nis}`, nis: nis, nama: namaSiswa, kelas: kelasSiswa, ujianId: examCode };
+                    scores[nis][examCode] = { docId: existingDocId, nis, nama: finalNama, kelas: finalKelas, ujianId: examCode };
                 }
                 scores[nis][examCode].skor = val;
-                
-                // Tulis ke database Firebase
+                scores[nis][examCode].isRemedial = true;
+
                 setDoc(docRef, {
-                    nis: nis, nama: namaSiswa, kelas: kelasSiswa, ujianId: examCode,
-                    skor: val, status: 'selesai', isRemedial: true, 
+                    nis, nama: finalNama, kelas: finalKelas, ujianId: examCode,
+                    skor: val, status: 'selesai', isRemedial: true,
                     dikoreksiPada: new Date().toISOString()
-                }, { merge: true }).catch(err => console.log(err));
+                }, { merge: true }).catch(err => console.error('Gagal simpan nilai ujian:', err));
             }
-            
-            renderTable(); // Update Rata-rata secara instan
+
+            renderTable({ skipHeader: true });
         };
-        // FITUR UNLOCK NILAI AKHIR (FIX 5)
+
+        // FITUR UNLOCK NILAI AKHIR & KOLOM KUSTOM
         window.handleManualInput = (e, nis, colId) => {
-            let raw = e.target.value;
-            
-            if (raw === "") {
-                if (colId === 'nilai_akhir') delete editedFinalGrades[nis];
-                else if (customScores[nis]) delete customScores[nis][colId];
+            const raw = e.target.value.trim();
+            if (raw === '') {
+                if (colId === 'nilai_akhir') markFinalDirty(nis, DELETE_SENTINEL);
+                else markCustomDirty(nis, colId, DELETE_SENTINEL);
             } else {
                 let val = parseFloat(raw.replace(',', '.'));
                 if (isNaN(val)) val = 0;
-                
-                if (colId === 'nilai_akhir') editedFinalGrades[nis] = val;
-                else {
-                    if (!customScores[nis]) customScores[nis] = {};
-                    customScores[nis][colId] = val;
-                }
+                if (colId === 'nilai_akhir') markFinalDirty(nis, val);
+                else markCustomDirty(nis, colId, val);
             }
             triggerAutoSave();
-            renderTable(); 
+            renderTable({ skipHeader: true });
         };
 
         async function submitFinalGrades() {
-            if(!currentGuruMapel || currentGuruMapel === 'ADMIN PUSAT') {
+            if (!currentGuruMapel || currentGuruMapel === 'ADMIN PUSAT') {
                 return alert("Fitur Setor Nilai hanya berlaku untuk Guru Mata Pelajaran.");
             }
-            
+
             const filterK = document.getElementById('filter-kelas').value;
-            const targetMsg = filterK ? `Hanya Kelas ${filterK}` : "Semua Kelas yang terlihat";
-            
-            if(!confirm(`Yakin ingin menyetor nilai ke Kotak Masuk Wali Kelas?\n\nTarget Setor: ${targetMsg}\n\nCatatan: Data asli Anda tetap aman, dan Wali Kelas dapat melihat salinan yang Anda kirimkan.`)) return;
+            const targetMsg = filterK ? `Hanya Kelas ${filterK}` : "Semua Kelas yang Anda ampu";
+            if (!confirm(`Yakin ingin menyetor nilai ke Kotak Masuk Wali Kelas?\n\nTarget Setor: ${targetMsg}\n\nCatatan: Data asli Anda tetap aman, dan Wali Kelas dapat melihat salinan yang Anda kirimkan.`)) return;
 
             const btn = document.getElementById('btn-submit-rapor');
             const originalText = btn.innerHTML;
-            btn.innerHTML = 'Mengirim...'; 
+            btn.innerHTML = 'Mengirim...';
             btn.disabled = true;
 
             try {
-                if (saveTimeout) { clearTimeout(saveTimeout); triggerAutoSave(); }
+                // Pastikan semua perubahan tertunda selesai tersimpan ke laporan_siswa dulu
+                if (saveTimeout) {
+                    clearTimeout(saveTimeout);
+                    saveTimeout = null;
+                }
+                await flushAutoSave();
 
                 const dataPerKelas = {};
-                
                 students.forEach(s => {
                     if (filterK && s.kelas !== filterK) return;
-                    if(!dataPerKelas[s.kelas]) dataPerKelas[s.kelas] = {};
-                    
-                    let baseVal = editedFinalGrades[s.id];
-                    if (baseVal === undefined) baseVal = Math.round(s.avg || 0);
-                    
-                    dataPerKelas[s.kelas][s.id] = baseVal;
+                    if (!dataPerKelas[s.kelas]) dataPerKelas[s.kelas] = {};
+
+                    // Hitung langsung agar tetap akurat walau kelas belum dibuka di dropdown
+                    const summary = calculateStudentSummary(s, s.kelas);
+                    dataPerKelas[s.kelas][s.id] = summary.finalGrade;
                 });
 
                 const timestamp = new Date().toISOString();
@@ -588,7 +1240,6 @@
                 for (const [kelasName, nilaiObj] of Object.entries(dataPerKelas)) {
                     const docId = `${currentGuruMapel}_${kelasName}`.replace(/\s+/g, '_');
                     const docRef = doc(db, 'leger_terkirim', docId);
-                    
                     promises.push(setDoc(docRef, {
                         kelas: kelasName,
                         mapel: currentGuruMapel,
@@ -600,11 +1251,10 @@
 
                 await Promise.all(promises);
                 alert(`Luar Biasa! Salinan nilai ${currentGuruMapel} berhasil mendarat di meja Wali Kelas.`);
-                
             } catch (e) {
                 alert("Gagal menyetor nilai: " + e.message);
             } finally {
-                btn.innerHTML = originalText; 
+                btn.innerHTML = originalText;
                 btn.disabled = false;
             }
         }
@@ -632,23 +1282,31 @@
         function renderCustomColList() {
             const list = document.getElementById('custom-col-list');
             list.innerHTML = '';
-            
-            if(customColumns.length === 0) {
+
+            if (customColumns.length === 0) {
                 list.innerHTML = '<p class="text-center text-sm text-gray-400 py-4 italic">Belum ada kolom kustom.</p>';
                 return;
             }
 
             customColumns.forEach((col, idx) => {
+                const classLabel = (!col.targetKelas || col.targetKelas === 'ALL') ? 'Semua Kelas' : `Kelas ${col.targetKelas}`;
+                const badgeClass = (!col.targetKelas || col.targetKelas === 'ALL')
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-700'
+                    : 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-700';
+
                 list.innerHTML += `
                 <div class="flex items-center justify-between p-3 bg-white dark:bg-surface border border-gray-200 dark:border-gray-700 rounded-lg">
                     <div class="flex-1">
-                        <p class="font-bold text-sm text-gray-800 dark:text-white">${col.name}</p>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <p class="font-bold text-sm text-gray-800 dark:text-white">${escapeHtml(col.name)}</p>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">${escapeHtml(classLabel)}</span>
+                        </div>
                         <div class="flex items-center gap-2 mt-1">
                             <label class="text-xs text-gray-500">Bobot:</label>
-                            <input type="number" onchange="updateCustomColWeight(${idx}, this.value)" value="${col.weight}" min="0.1" step="0.1" class="w-16 p-1 rounded border text-center outline-none focus:ring-2 ring-indigo-500 bg-gray-50 dark:bg-black dark:text-white dark:border-gray-600 text-xs">
+                            <input type="number" onchange="updateCustomColWeight(${idx}, this.value)" value="${escapeAttr(col.weight)}" min="0.1" step="0.1" class="w-16 p-1 rounded border text-center outline-none focus:ring-2 ring-indigo-500 bg-gray-50 dark:bg-black dark:text-white dark:border-gray-600 text-xs">
                         </div>
                     </div>
-                    <button onclick="removeCustomCol(${idx})" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+                    <button onclick="removeCustomCol(${idx})" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="Hapus dari daftar (klik Simpan Kolom)">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                     </button>
                 </div>`;
@@ -660,12 +1318,13 @@
             const weightInput = document.getElementById('new-col-weight');
             const classInput = document.getElementById('new-col-class');
             const name = nameInput.value.trim();
-            const weight = parseFloat(weightInput.value) || 1;
+            const parsedWeight = parseFloat(weightInput.value);
+            const weight = (!isNaN(parsedWeight) && parsedWeight > 0) ? parsedWeight : 1;
             const targetKelas = classInput ? classInput.value : 'ALL';
 
-            if(!name) return alert("Nama kolom harus diisi!");
-            
-            const id = 'col_' + Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+            if (!name) return alert("Nama kolom harus diisi!");
+
+            const id = 'col_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
             customColumns.push({ id, name, weight, targetKelas });
             nameInput.value = '';
             weightInput.value = '1';
@@ -674,112 +1333,115 @@
         }
 
         function removeCustomCol(idx) {
-            if(confirm(`Hapus kolom "${customColumns[idx].name}"?\nData nilai siswa di kolom ini tidak akan ikut terhitung lagi.`)) {
+            if (!customColumns[idx]) return;
+            if (confirm(`Hapus kolom "${customColumns[idx].name}"?\nData nilai siswa di kolom ini tidak akan ikut terhitung lagi setelah klik "Simpan Kolom".`)) {
                 customColumns.splice(idx, 1);
                 renderCustomColList();
             }
         }
 
         function updateCustomColWeight(idx, val) {
-            let weight = parseFloat(val);
+            if (!customColumns[idx]) return;
+            let weight = parseFloat(String(val).replace(',', '.'));
             if (isNaN(weight) || weight <= 0) weight = 1;
             customColumns[idx].weight = weight;
         }
 
         async function deleteCustomColumn(colId, colName) {
-            if(!confirm(`HAPUS PERMANEN Kolom "${colName}"?\nSemua nilai siswa di kolom ini akan dihapus dari database secara permanen.`)) return;
+            const targetCol = customColumns.find(c => c.id === colId);
+            const displayName = colName || targetCol?.name || colId;
+            if (!confirm(`HAPUS PERMANEN Kolom "${displayName}"?\nSemua nilai siswa di kolom ini akan dihapus dari database secara permanen.`)) return;
 
             const idx = customColumns.findIndex(c => c.id === colId);
-            if(idx > -1) customColumns.splice(idx, 1);
+            if (idx > -1) customColumns.splice(idx, 1);
 
+            const affectedNis = new Set();
             for (const nis in customScores) {
-                if (customScores[nis][colId] !== undefined) {
+                if (customScores[nis] && colId in customScores[nis]) {
                     delete customScores[nis][colId];
+                    affectedNis.add(nis);
+                }
+            }
+            for (const nis in existingRapor) {
+                const mapelData = existingRapor[nis]?.nilai_kustom?.[currentGuruMapel];
+                if (mapelData && colId in mapelData) {
+                    delete mapelData[colId];
+                    affectedNis.add(nis);
+                }
+            }
+            for (const nis in dirtyCustomOps) {
+                if (dirtyCustomOps[nis] && colId in dirtyCustomOps[nis]) {
+                    delete dirtyCustomOps[nis][colId];
+                    if (Object.keys(dirtyCustomOps[nis]).length === 0) delete dirtyCustomOps[nis];
                 }
             }
 
             try {
                 const guruRef = doc(db, 'users_guru', currentGuruId);
-                const gSnap = await getDoc(guruRef);
-                if(gSnap.exists() && gSnap.data().customCols) {
-                    let currentCustomCols = gSnap.data().customCols;
-                    currentCustomCols[currentGuruMapel] = customColumns;
-                    await updateDoc(guruRef, { customCols: currentCustomCols });
+                await setDoc(guruRef, { customCols: { [currentGuruMapel]: customColumns } }, { merge: true });
+
+                const nisList = Array.from(affectedNis);
+                for (const batch of chunkArray(nisList, 20)) {
+                    await Promise.all(batch.map(nis => {
+                        const docRef = doc(db, 'laporan_siswa', nis);
+                        return setDoc(docRef, {
+                            nilai_kustom: { [currentGuruMapel]: { [colId]: deleteField() } },
+                            last_updated: serverTimestamp()
+                        }, { merge: true });
+                    }));
                 }
 
-                const promises = [];
-                for (const nis in customScores) {
-                    const docRef = doc(db, 'laporan_siswa', nis);
-                    promises.push(setDoc(docRef, {
-                        nilai_kustom: { [currentGuruMapel]: customScores[nis] },
-                        last_updated: serverTimestamp()
-                    }, { merge: true }));
-                }
-                if (promises.length > 0) await Promise.all(promises);
-
-                alert(`Kolom ${colName} berhasil dihapus.`);
-                renderTable(); 
+                alert(`Kolom "${displayName}" berhasil dihapus.`);
+                renderTable();
             } catch (e) {
                 alert("Gagal menghapus kolom: " + e.message);
             }
         }
 
         async function saveCustomCols() {
-            if(!currentGuruId || !currentGuruMapel) return;
-            
+            if (!currentGuruId || !currentGuruMapel) return;
+
             const btn = document.getElementById('btn-save-custom-cols');
             const originalText = btn.innerText;
             btn.innerText = 'Menyimpan...'; btn.disabled = true;
 
             try {
                 const guruRef = doc(db, 'users_guru', currentGuruId);
-                const gSnap = await getDoc(guruRef);
-                
-                let currentCustomCols = {};
-                if(gSnap.exists() && gSnap.data().customCols) {
-                    currentCustomCols = gSnap.data().customCols;
-                }
-                
-                currentCustomCols[currentGuruMapel] = customColumns;
-                await updateDoc(guruRef, { customCols: currentCustomCols });
-                
+                await setDoc(guruRef, { customCols: { [currentGuruMapel]: customColumns } }, { merge: true });
+
                 closeCustomColModal();
-                renderTable(); 
-            } catch(e) {
+                renderTable();
+            } catch (e) {
                 alert("Gagal menyimpan kolom: " + e.message);
             } finally {
                 btn.innerText = originalText; btn.disabled = false;
             }
         }
 
-        // FILTER BOBOT SESUAI KELAS (FIX 4)
+        // FILTER BOBOT SESUAI KELAS
         function openWeightModal() {
             const listContainer = document.getElementById('weight-list-container');
             listContainer.innerHTML = '';
             const filterK = document.getElementById('filter-kelas').value;
-            
-            const visibleExams = exams.filter(e => {
-                if (!filterK) return true;
-                if (e.targetSemuaKelas) return true;
-                return e.targetKelas && e.targetKelas.includes(filterK);
-            });
-            
-            if(visibleExams.length === 0) {
-                listContainer.innerHTML = '<div class="text-center text-gray-500 py-4">Belum ada ujian CBT untuk kelas ini.</div>';
+            const visibleExams = getVisibleExamsForClass(filterK);
+
+            if (visibleExams.length === 0) {
+                listContainer.innerHTML = '<div class="text-center text-gray-500 py-4">Belum ada ujian CBT/tugas untuk kelas ini.</div>';
             } else {
                 visibleExams.forEach(e => {
-                    const bobot = e.bobotNilai || 1; 
+                    const bobot = parseFloat(e.bobotNilai) || 1;
+                    const srcLabel = e.sourceCollection === 'modul_sakti' ? 'Tugas LMS' : 'Ujian CBT';
                     const div = document.createElement('div');
                     div.className = "flex items-center justify-between p-3 border rounded-lg bg-gray-50 dark:bg-black/20 border-gray-200 dark:border-gray-700";
                     div.innerHTML = `
                         <div>
-                            <p class="font-bold text-sm text-gray-800 dark:text-white">${e.namaUjian}</p>
-                            <p class="text-xs text-gray-500">${e.kodeUjian}</p>
+                            <p class="font-bold text-sm text-gray-800 dark:text-white">${escapeHtml(e.namaUjian)}</p>
+                            <p class="text-xs text-gray-500">${escapeHtml(e.kodeUjian)} • ${srcLabel}</p>
                         </div>
                         <div class="flex items-center gap-2">
                             <label class="text-xs text-gray-500">Bobot:</label>
-                            <input type="number" class="exam-weight-input w-20 p-2 rounded border text-center font-bold outline-none focus:ring-2 ring-primary bg-white dark:bg-surface dark:text-white dark:border-gray-600" 
-                                data-id="${e.id}" value="${bobot}" min="0.1" step="0.1">
+                            <input type="number" class="exam-weight-input w-20 p-2 rounded border text-center font-bold outline-none focus:ring-2 ring-primary bg-white dark:bg-surface dark:text-white dark:border-gray-600"
+                                data-id="${escapeAttr(e.id)}" value="${escapeAttr(bobot)}" min="0.1" step="0.1">
                         </div>
                     `;
                     listContainer.appendChild(div);
@@ -799,26 +1461,25 @@
             const btn = document.getElementById('btn-save-weights');
             const originalText = btn.innerText;
             btn.innerText = 'Menyimpan...'; btn.disabled = true;
-            
+
             try {
                 const promises = [];
                 inputs.forEach(inp => {
                     const docId = inp.dataset.id;
-                    const rawVal = inp.value.replace(',', '.');
-                    const val = parseFloat(rawVal) || 1;
-                    
-                    // Update the local array instantly
+                    const parsed = parseFloat(inp.value.replace(',', '.'));
+                    const val = (!isNaN(parsed) && parsed > 0) ? parsed : 1;
+
                     const ex = exams.find(e => e.id === docId);
                     if (ex) ex.bobotNilai = val;
-
-                    promises.push(updateDoc(doc(db, 'ujian_terjadwal', docId), { bobotNilai: val }));
+                    const targetCol = ex?.sourceCollection || 'ujian_terjadwal';
+                    promises.push(updateDoc(doc(db, targetCol, docId), { bobotNilai: val }));
                 });
-                
+
                 await Promise.all(promises);
                 alert("Bobot berhasil disimpan!");
                 closeWeightModal();
-                renderTable(); // Update tabel secara instan
-            } catch(e) {
+                renderTable();
+            } catch (e) {
                 alert("Gagal: " + e.message);
             } finally {
                 btn.innerText = originalText; btn.disabled = false;
@@ -839,7 +1500,7 @@
         function zoomIn() { updateZoom(0.2); }
         function zoomOut() { updateZoom(-0.2); }
         function rotateImage() { currentRotation = (currentRotation + 90) % 360; applyTransform(); }
-        function resetZoom() { currentScale = 1; translateX = 0; translateY = 0; currentRotation = 0; applyTransform(); }
+        function resetZoom() { currentScale = 1; translateX = 0; translateY = 0; currentRotation = 0; document.getElementById('zoom-level').innerText = '100%'; applyTransform(); }
         function handleWheel(e) { e.preventDefault(); updateZoom(e.deltaY > 0 ? -0.1 : 0.1); }
         function updateZoom(delta) {
             currentScale = Math.min(Math.max(0.5, currentScale + delta), 5);
@@ -861,19 +1522,80 @@
         }
         function endDrag() { isDragging = false; document.getElementById('image-container').style.cursor = 'grab'; }
 
+        // --- EVENT DELEGATION (AMAN UNTUK NAMA DENGAN TANDA KUTIP SEPERTI Ma'ruf / Rifa'i) ---
+        function bindDelegatedEvents() {
+            const table = document.getElementById('grades-table');
+            if (table) {
+                table.addEventListener('click', (e) => {
+                    const btn = e.target.closest('button[data-action]');
+                    if (!btn) return;
+                    const action = btn.dataset.action;
+                    if (action === 'delete-exam') {
+                        const ex = exams.find(x => x.id === btn.dataset.docId);
+                        if (ex) deleteExamPermanently(ex.id, ex.namaUjian, ex.kodeUjian);
+                    } else if (action === 'delete-custom-col') {
+                        const col = customColumns.find(x => x.id === btn.dataset.colId);
+                        if (col) deleteCustomColumn(col.id, col.name);
+                    } else if (action === 'open-correction') {
+                        openCorrection(btn.dataset.nis, btn.dataset.examCode);
+                    } else if (action === 'print-report') {
+                        printReportCard(btn.dataset.nis);
+                    }
+                });
+
+                table.addEventListener('change', (e) => {
+                    const inp = e.target.closest('input[data-action]');
+                    if (!inp) return;
+                    if (inp.dataset.action === 'edit-exam-score') {
+                        const studentObj = students.find(x => x.id === inp.dataset.nis);
+                        window.handleExamScoreEdit(e, inp.dataset.nis, inp.dataset.examCode, studentObj?.nama || '', studentObj?.kelas || '');
+                    } else if (inp.dataset.action === 'manual-input') {
+                        window.handleManualInput(e, inp.dataset.nis, inp.dataset.colId);
+                    }
+                });
+
+                table.addEventListener('paste', (e) => {
+                    const inp = e.target.closest('input[data-paste-col]');
+                    if (!inp) return;
+                    handleExcelPaste(e, inp, inp.dataset.pasteCol);
+                });
+            }
+
+            const corrContent = document.getElementById('correction-content');
+            if (corrContent) {
+                corrContent.addEventListener('click', (e) => {
+                    const imgBox = e.target.closest('[data-zoom-src]');
+                    if (imgBox) openImageViewer(imgBox.dataset.zoomSrc);
+                });
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
-            // --- JALAN PINTAS NINJA: AMBIL CONFIG DINAMIS DARI MEMORI BROWSER ---
-			const savedConfigStr = localStorage.getItem('sakti_school_config');
-			if (!savedConfigStr) {
-				alert("Akses ditolak! Silakan login terlebih dahulu melalui Portal Utama SAKTI.");
-				window.location.href = 'index.html'; 
-				throw new Error("Sesi tidak valid"); // Menghentikan eksekusi script
-			}
-			
-			const dynamicFirebaseConfig = JSON.parse(savedConfigStr);
-			const app = initializeApp(dynamicFirebaseConfig);
+            const savedConfigStr = localStorage.getItem('sakti_school_config');
+            if (!savedConfigStr) {
+                alert("Akses ditolak! Silakan login terlebih dahulu melalui Portal Utama SAKTI.");
+                window.location.href = 'index.html';
+                throw new Error("Sesi tidak valid");
+            }
+
+            const dynamicFirebaseConfig = JSON.parse(savedConfigStr);
+            const app = initializeApp(dynamicFirebaseConfig);
             db = getFirestore(app);
             auth = getAuth(app);
+
+            bindDelegatedEvents();
+
+            window.addEventListener('beforeunload', (e) => {
+                if (saveTimeout || dirtyFinalSet.size > 0 || dirtyFinalDelete.size > 0 || Object.keys(dirtyCustomOps).length > 0) {
+                    if (saveTimeout) {
+                        clearTimeout(saveTimeout);
+                        saveTimeout = null;
+                        flushAutoSave();
+                    }
+                    e.preventDefault();
+                    e.returnValue = '';
+                }
+            });
 
             onAuthStateChanged(auth, (user) => {
                 const overlay = document.getElementById('login-overlay');
@@ -881,32 +1603,28 @@
                 const loadingDiv = document.getElementById('login-loading');
                 const formDiv = document.getElementById('admin-login-form');
                 const userBadge = document.getElementById('user-badge');
-                
+
                 const tokenMapel = localStorage.getItem('cbt_user_mapel');
                 currentGuruId = localStorage.getItem('cbt_user_id');
                 currentGuruMapel = tokenMapel ? tokenMapel.toUpperCase() : null;
 
-                const isLoggedIn = user !== null;
-                
-                if (isLoggedIn) {
+                if (user !== null) {
                     overlay.classList.add('hidden');
                     logoutBtn.classList.remove('hidden');
-                    
-                    if(tokenMapel) {
+
+                    if (tokenMapel) {
                         document.getElementById('current-user-mapel').textContent = tokenMapel;
                         document.getElementById('header-user-id').textContent = currentGuruId || 'Unknown';
                         userBadge.classList.remove('hidden');
-                        
                         if (currentGuruMapel !== 'ADMIN PUSAT') {
                             document.getElementById('btn-submit-rapor').classList.remove('hidden');
                         }
                     }
                     loadAllData();
-
                 } else if (tokenMapel) {
                     overlay.classList.remove('hidden');
-                    formDiv.classList.add('hidden'); 
-                    loadingDiv.classList.remove('hidden'); 
+                    formDiv.classList.add('hidden');
+                    loadingDiv.classList.remove('hidden');
 
                     signInAnonymously(auth).catch(e => {
                         console.error("Auto-login gagal:", e);
@@ -923,47 +1641,66 @@
             });
 
             document.getElementById('logout-btn').addEventListener('click', () => {
-                if(confirm("Tutup aplikasi Pengolahan Nilai?")) {
+                if (confirm("Tutup aplikasi Pengolahan Nilai?")) {
                     window.close();
                     setTimeout(() => { window.location.href = 'Portal Akademik.html'; }, 500);
                 }
             });
 
-            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
             document.getElementById('theme-toggle').addEventListener('click', () => {
                 document.documentElement.classList.toggle('dark');
                 localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
             });
 
-            // TOMBOL REFRESH MENGHAPUS MEMORI CACHE
             document.getElementById('btn-refresh').addEventListener('click', () => {
-                scores = {}; customScores = {}; editedFinalGrades = {}; existingRapor = {};
                 loadAllData();
             });
-            
-            document.getElementById('search-input').addEventListener('input', renderTable);
-            // KUNCI KECEPATAN: Dropdown kelas sekarang langsung memicu render, tidak perlu unduh data lagi!
-            document.getElementById('filter-kelas').addEventListener('change', renderTable); 
-            document.getElementById('sort-by').addEventListener('change', renderTable);
+
+            // Debounce pencarian & jangan render ulang header saat mengetik
+            document.getElementById('search-input').addEventListener('input', () => {
+                if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+                searchDebounceTimer = setTimeout(() => {
+                    renderTable({ skipHeader: true });
+                }, 150);
+            });
+
+            document.getElementById('filter-kelas').addEventListener('change', () => renderTable());
+            document.getElementById('sort-by').addEventListener('change', () => renderTable({ skipHeader: true }));
             document.getElementById('btn-export-excel').addEventListener('click', exportToExcel);
         });
 
-        // FUNGSI MEMUAT SEMUA DATA DI AWAL (GAYA APLIKASI 1 YANG SUPER CEPAT)
+        // --- PEMUATAN DATA CEPAT & TERFILTER ---
         async function loadAllData() {
             const tbody = document.getElementById('grades-body');
-            tbody.innerHTML = '<tr><td colspan="100%" class="text-center py-10 opacity-50 italic font-bold">Memuat data secara terpusat (Bypass Mode)...</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="100%" class="text-center py-10 opacity-50 italic font-bold">Memuat data secara terpusat...</td></tr>';
+
+            // Reset memori agar tidak ada sisa data lama saat refresh/ganti akun
+            if (saveTimeout) { clearTimeout(saveTimeout); saveTimeout = null; }
+            dirtyFinalSet.clear();
+            dirtyFinalDelete.clear();
+            dirtyCustomOps = {};
+            questionCache = {};
+            fetchedClasses.clear();
+            students = [];
+            exams = [];
+            scores = {};
+            existingRapor = {};
+            customScores = {};
+            editedFinalGrades = {};
+            customColumns = [];
 
             try {
-                // 1. CARI TAHU KELAS DAN KOLOM KUSTOM DARI PROFIL GURU
-                let allowedClassesForMapel = new Set();
-                customColumns = [];
-
+                // 1. Profil guru, daftar kelas ajar, & kolom kustom
+                const allowedClassesForMapel = new Set();
                 if (currentGuruMapel !== 'ADMIN PUSAT' && currentGuruId) {
                     try {
                         const gSnap = await getDoc(doc(db, 'users_guru', currentGuruId));
                         if (gSnap.exists()) {
                             const gData = gSnap.data();
-                            if (gData.mengajar && Array.isArray(gData.mengajar)) {
+                            if (Array.isArray(gData.mengajar)) {
                                 gData.mengajar.forEach(item => {
                                     if (item.mapel === currentGuruMapel && item.kelas) {
                                         if (Array.isArray(item.kelas)) item.kelas.forEach(k => allowedClassesForMapel.add(k));
@@ -971,174 +1708,193 @@
                                     }
                                 });
                             }
-                            if (gData.customCols && gData.customCols[currentGuruMapel]) {
+                            if (gData.customCols && Array.isArray(gData.customCols[currentGuruMapel])) {
                                 customColumns = gData.customCols[currentGuruMapel];
                             }
                         }
-                    } catch(e) { console.warn(e); }
+                    } catch (e) { console.warn('Profil guru gagal dimuat:', e); }
                 }
 
-                // 2. AMBIL DATA UJIAN YANG BERHUBUNGAN SAJA
+                // 2. Ambil ujian CBT & tugas Modul Sakti secara paralel
                 let qExams = collection(db, 'ujian_terjadwal');
                 if (currentGuruMapel !== 'ADMIN PUSAT') {
                     qExams = query(qExams, where('mapel', '==', currentGuruMapel));
                 }
-                const eSnap = await getDocs(qExams);
-                
-                exams = [];
-                const examIds = new Set(); 
+
+                let qModul = currentGuruMapel !== 'ADMIN PUSAT'
+                    ? query(collection(db, 'modul_sakti'), where('mapel', '==', currentGuruMapel), where('tipe_konten', '==', 'tugas'), where('kategori', '==', 'KBM_Harian'))
+                    : query(collection(db, 'modul_sakti'), where('tipe_konten', '==', 'tugas'), where('kategori', '==', 'KBM_Harian'));
+
+                const [eSnap, mSnap] = await Promise.all([getDocs(qExams), getDocs(qModul)]);
+
+                const examIds = new Set();
 
                 eSnap.forEach(d => {
                     const data = d.data();
-                    
-                    // SARINGAN KETAT: Tolak ujian ulangan harian buatan guru lain
-                    if (currentGuruMapel !== 'ADMIN PUSAT') {
-                        // Hanya terima ujian jika yang membuat adalah Bapak SENDIRI, atau ujian tersebut bersifat TERPUSAT (dari sekolah)
-                        if (data.dibuatOleh !== currentGuruId && data.jenis_ujian !== 'TERPUSAT') return;
-                    }
+                    if (currentGuruMapel !== 'ADMIN PUSAT' && data.dibuatOleh !== currentGuruId && data.jenis_ujian !== 'TERPUSAT') return;
+                    if (data.status === 'aktif') {
+                        const bobot = parseFloat(data.bobotNilai) || 1;
+                        const essayInfo = getInitialEssayFlag('ujian_terjadwal', d.id, data);
 
-                    if(data.status === 'aktif') {
-                        const bobot = data.bobotNilai || 1;
-                        // Kita asumsikan hasManualCorrection = true agar tidak perlu query Bank Soal di awal
-                        exams.push({ id: d.id, hasManualCorrection: true, bobotNilai: bobot, ...data });
-                        examIds.add(data.kodeUjian);
+                        exams.push({
+                            ...data,
+                            id: d.id,
+                            sourceCollection: 'ujian_terjadwal',
+                            hasManualCorrection: essayInfo.has,
+                            essayQuestionIds: essayInfo.ids,
+                            hasManualCorrectionPersisted: typeof data.hasManualCorrection === 'boolean' ? data.hasManualCorrection : null,
+                            persistedEssayIds: Array.isArray(data.essayQuestionIds) ? data.essayQuestionIds : null,
+                            bobotNilai: bobot
+                        });
+                        if (data.kodeUjian) examIds.add(data.kodeUjian);
                     }
                 });
-                exams.sort((a,b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0));
-				
-				// --- INTEGRASI SILUMAN: MENARIK TUGAS DARI MODUL SAKTI ---
-                let qModul = collection(db, 'modul_sakti');
-                if (currentGuruMapel !== 'ADMIN PUSAT') {
-                    // Hanya tarik tugas (latihan) yang kategorinya murni KBM Harian Reguler
-                    qModul = query(qModul, where('mapel', '==', currentGuruMapel), where('tipe_konten', '==', 'tugas'), where('kategori', '==', 'KBM_Harian'));
-                } else {
-                    qModul = query(qModul, where('tipe_konten', '==', 'tugas'), where('kategori', '==', 'KBM_Harian'));
-                }
-                
-                const mSnap = await getDocs(qModul);
-                
+
                 mSnap.forEach(d => {
                     const data = d.data();
-                    // Keamanan: Hanya tarik tugas buatan Bapak sendiri
                     if (currentGuruMapel !== 'ADMIN PUSAT' && data.guru_id !== currentGuruId) return;
-                    
                     if (data.tugasAktif) {
+                        const inlineQuestions = {};
+                        const idSoalList = [];
+
+                        if (Array.isArray(data.soal_latihan)) {
+                            data.soal_latihan.forEach((s, idx) => {
+                                const qid = s.id || `${d.id}_q_${idx}`;
+                                idSoalList.push(qid);
+                                inlineQuestions[qid] = { ...s, id: qid };
+                            });
+                        }
+
+                        const essayInfo = getInitialEssayFlag('modul_sakti', d.id, data, Object.values(inlineQuestions));
+
                         exams.push({
                             id: d.id,
-                            hasManualCorrection: true, 
-                            bobotNilai: 1, // Default bobot 1 (bisa Bapak ubah di menu Atur Bobot)
-                            kodeUjian: data.id_modul, // Kunci siluman agar sinkron dengan Ruang Belajar
-                            namaUjian: "📝 " + data.judul, // Ikon pensil sebagai penanda tugas LMS
-                            targetSemuaKelas: data.is_publik,
-                            targetKelas: data.target_kelas,
+                            sourceCollection: 'modul_sakti',
+                            hasManualCorrection: essayInfo.has,
+                            essayQuestionIds: essayInfo.ids,
+                            hasManualCorrectionPersisted: typeof data.hasManualCorrection === 'boolean' ? data.hasManualCorrection : null,
+                            persistedEssayIds: Array.isArray(data.essayQuestionIds) ? data.essayQuestionIds : null,
+                            bobotNilai: parseFloat(data.bobotNilai) || 1,
+                            kodeUjian: data.id_modul,
+                            namaUjian: "📝 " + (data.judul || "Tugas LMS"),
+                            mapel: data.mapel || currentGuruMapel,
+                            targetSemuaKelas: Boolean(data.is_publik),
+                            targetKelas: Array.isArray(data.target_kelas) ? data.target_kelas : [],
                             dibuatOleh: data.guru_id,
                             jenis_ujian: 'MANDIRI',
-                            daftarIdSoal: data.soal_latihan ? data.soal_latihan.map(s => s.id) : [],
+                            settingTampilNilai: Boolean(data.settingTampilNilai),
+                            daftarIdSoal: idSoalList,
+                            inlineQuestions,
                             tanggal: data.dibuat_pada
                         });
-                        examIds.add(data.id_modul);
+                        if (data.id_modul) examIds.add(data.id_modul);
                     }
                 });
-                // Urutkan ulang agar tugas dan ujian CBT berbaur sesuai tanggal
-                exams.sort((a,b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0));
-                // ---------------------------------------------------------
-				
+
+                exams.sort((a, b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0));
+
+                // 3. Tentukan target kelas (hindari jebakan ALL_FETCH bagi guru biasa yang punya tugas is_publik)
                 const validClassesFromExams = new Set();
                 exams.forEach(ex => {
-                    // GERBANG KEAMANAN 2: Jangan biarkan kelas dari ujian orang lain/sekolah menyusup ke Dropdown Bapak
                     if (currentGuruMapel !== 'ADMIN PUSAT' && ex.dibuatOleh !== currentGuruId) return;
-
-                    if (ex.targetSemuaKelas) validClassesFromExams.add('ALL'); 
-                    else if (ex.targetKelas && Array.isArray(ex.targetKelas)) {
+                    if (Array.isArray(ex.targetKelas)) {
                         ex.targetKelas.forEach(cls => {
-                            if (currentGuruMapel !== 'ADMIN PUSAT' && ['X', 'XI', 'XII', 'SEMUA', 'ALL'].includes(cls.toUpperCase())) return;
+                            if (!cls) return;
+                            if (currentGuruMapel !== 'ADMIN PUSAT' && ['X', 'XI', 'XII', 'SEMUA', 'ALL'].includes(String(cls).toUpperCase())) return;
                             validClassesFromExams.add(cls);
                         });
                     }
                 });
 
-                // 3. TENTUKAN TARGET KELAS (MESIN TURBO)
-                let targetClasses = [];
-                if (currentGuruMapel === 'ADMIN PUSAT' || validClassesFromExams.has('ALL') || validClassesFromExams.has('SEMUA')) {
-                    targetClasses = ['ALL_FETCH']; // Mode Admin: Tarik seluruh data
-                } else {
-                    const combinedClasses = new Set([...allowedClassesForMapel, ...validClassesFromExams]);
-                    targetClasses = Array.from(combinedClasses);
-                }
+                const combinedTeacherClasses = new Set([...allowedClassesForMapel, ...validClassesFromExams]);
+                const useAllFetch = (currentGuruMapel === 'ADMIN PUSAT') || (combinedTeacherClasses.size === 0 && exams.some(ex => ex.targetSemuaKelas));
 
-                students = [];
                 const classSet = new Set();
-                scores = {};
-                existingRapor = {};
-                customScores = {}; 
+                const seenStudentIds = new Set();
 
-                if (targetClasses.length > 0) {
-                    if (targetClasses[0] === 'ALL_FETCH') {
-                        // MODE ADMIN: Tarik seluruh sekolah sekaligus
-                        const [sSnap, rSnap, raporSnap] = await Promise.all([
-                            getDocs(collection(db, 'siswa')),
-                            getDocs(collection(db, 'hasil_ujian')),
-                            getDocs(collection(db, 'laporan_siswa'))
-                        ]);
+                if (useAllFetch) {
+                    const [sSnap, rSnap, raporSnap] = await Promise.all([
+                        getDocs(collection(db, 'siswa')),
+                        examIds.size > 0 ? getDocs(collection(db, 'hasil_ujian')) : Promise.resolve({ forEach: () => {} }),
+                        getDocs(collection(db, 'laporan_siswa'))
+                    ]);
 
-                        sSnap.forEach(d => { 
-                            const data = d.data();
-                            if(data.kelas) { students.push({ id: d.id, ...data }); classSet.add(data.kelas); }
-                        });
-                        rSnap.forEach(d => {
-                            const data = d.data();
-                            if(examIds.has(data.ujianId)) {
-                                if(!scores[data.nis]) scores[data.nis] = {};
-                                scores[data.nis][data.ujianId] = { docId: d.id, ...data };
-                            }
-                        });
-                        raporSnap.forEach(d => {
-                            const rData = d.data();
-                            existingRapor[d.id] = rData;
-                            if(rData.nilai_kustom && rData.nilai_kustom[currentGuruMapel]) customScores[d.id] = rData.nilai_kustom[currentGuruMapel];
-                            if(rData.nilai_akhir && rData.nilai_akhir[currentGuruMapel] !== undefined) editedFinalGrades[d.id] = rData.nilai_akhir[currentGuruMapel];
-                        });
-                    } else {
-                        // MODE GURU (TURBO): Tarik serentak hanya untuk kelas yang diajar
-                        const sPromises = targetClasses.map(cls => getDocs(query(collection(db, 'siswa'), where('kelas', '==', cls))));
-                        const rPromises = targetClasses.map(cls => getDocs(query(collection(db, 'hasil_ujian'), where('kelas', '==', cls))));
-                        
-                        const [sSnapsArray, rSnapsArray, raporSnap] = await Promise.all([
-                            Promise.all(sPromises),
-                            Promise.all(rPromises),
-                            getDocs(collection(db, 'laporan_siswa')) // Laporan direkap full karena sangat ringan
-                        ]);
-
-                        sSnapsArray.forEach(snap => snap.forEach(d => {
-                            const data = d.data();
+                    sSnap.forEach(d => {
+                        const data = d.data();
+                        if (data.kelas && !seenStudentIds.has(d.id)) {
+                            seenStudentIds.add(d.id);
                             students.push({ id: d.id, ...data });
                             classSet.add(data.kelas);
-                        }));
+                            fetchedClasses.add(data.kelas);
+                        }
+                    });
+                    rSnap.forEach(d => {
+                        const data = d.data();
+                        if (examIds.has(data.ujianId)) {
+                            if (!scores[data.nis]) scores[data.nis] = {};
+                            scores[data.nis][data.ujianId] = { docId: d.id, ...data };
+                        }
+                    });
+                    raporSnap.forEach(d => {
+                        const rData = d.data();
+                        existingRapor[d.id] = rData;
+                        if (rData.nilai_kustom && rData.nilai_kustom[currentGuruMapel]) customScores[d.id] = { ...rData.nilai_kustom[currentGuruMapel] };
+                        if (rData.nilai_akhir && rData.nilai_akhir[currentGuruMapel] !== undefined) editedFinalGrades[d.id] = rData.nilai_akhir[currentGuruMapel];
+                    });
+                } else if (combinedTeacherClasses.size > 0) {
+                    const targetClasses = Array.from(combinedTeacherClasses);
+                    const targetClassSet = new Set(targetClasses);
+                    const examIdList = Array.from(examIds);
 
-                        rSnapsArray.forEach(snap => snap.forEach(d => {
+                    // Tarik siswa per kelas ajar + hasil_ujian hanya untuk ujianId mapel ini (bukan mapel lain)
+                    const sPromises = targetClasses.map(cls => getDocs(query(collection(db, 'siswa'), where('kelas', '==', cls))));
+                    const rPromises = chunkArray(examIdList, 30).map(batch =>
+                        getDocs(query(collection(db, 'hasil_ujian'), where('ujianId', 'in', batch)))
+                    );
+
+                    const [sSnapsArray, rSnapsArray] = await Promise.all([
+                        Promise.all(sPromises),
+                        examIdList.length > 0 ? Promise.all(rPromises) : Promise.resolve([])
+                    ]);
+
+                    sSnapsArray.forEach(snap => snap.forEach(d => {
+                        if (!seenStudentIds.has(d.id)) {
                             const data = d.data();
-                            if(examIds.has(data.ujianId)) {
-                                if(!scores[data.nis]) scores[data.nis] = {};
-                                scores[data.nis][data.ujianId] = { docId: d.id, ...data };
+                            seenStudentIds.add(d.id);
+                            students.push({ id: d.id, ...data });
+                            if (data.kelas) {
+                                classSet.add(data.kelas);
+                                fetchedClasses.add(data.kelas);
                             }
-                        }));
+                        }
+                    }));
 
-                        raporSnap.forEach(d => {
-                            if(students.some(s => s.id === d.id)) { // Filter ringan di lokal
-                                const rData = d.data();
-                                existingRapor[d.id] = rData;
-                                if(rData.nilai_kustom && rData.nilai_kustom[currentGuruMapel]) customScores[d.id] = rData.nilai_kustom[currentGuruMapel];
-                                if(rData.nilai_akhir && rData.nilai_akhir[currentGuruMapel] !== undefined) editedFinalGrades[d.id] = rData.nilai_akhir[currentGuruMapel];
-                            }
-                        });
+                    rSnapsArray.forEach(snap => snap.forEach(d => {
+                        const data = d.data();
+                        if (targetClassSet.has(data.kelas)) {
+                            if (!scores[data.nis]) scores[data.nis] = {};
+                            scores[data.nis][data.ujianId] = { docId: d.id, ...data };
+                        }
+                    }));
+
+                    // Tarik laporan_siswa hanya untuk NIS siswa kelas ajar (pakai documentId() 'in')
+                    const studentIdList = Array.from(seenStudentIds);
+                    if (studentIdList.length > 0) {
+                        const raporSnaps = await Promise.all(
+                            chunkArray(studentIdList, 30).map(batch =>
+                                getDocs(query(collection(db, 'laporan_siswa'), where(documentId(), 'in', batch)))
+                            )
+                        );
+                        raporSnaps.forEach(snap => snap.forEach(d => {
+                            const rData = d.data();
+                            existingRapor[d.id] = rData;
+                            if (rData.nilai_kustom && rData.nilai_kustom[currentGuruMapel]) customScores[d.id] = { ...rData.nilai_kustom[currentGuruMapel] };
+                            if (rData.nilai_akhir && rData.nilai_akhir[currentGuruMapel] !== undefined) editedFinalGrades[d.id] = rData.nilai_akhir[currentGuruMapel];
+                        }));
                     }
                 }
 
-                // --- INJEKSI KALIBRASI OTOMATIS SEBELUM TAMPIL ---
-                tbody.innerHTML = '<tr><td colspan="100%" class="text-center py-10 opacity-50 italic font-bold">Mengalibrasi ulang nilai dengan algoritma PGK/BS...</td></tr>';
-                await window.autoRecalculateSemuaNilai();
-				
-				const filterKelas = document.getElementById('filter-kelas');
+                const filterKelas = document.getElementById('filter-kelas');
                 filterKelas.innerHTML = '<option value="" disabled selected>-- Pilih Kelas --</option>';
                 Array.from(classSet).sort().forEach(c => filterKelas.add(new Option(c, c)));
                 filterKelas.value = "";
@@ -1146,144 +1902,163 @@
                 renderTableHeader();
                 tbody.innerHTML = '<tr><td colspan="100%" class="text-center py-10 text-gray-500 dark:text-gray-400 italic font-bold">Data berhasil dimuat. Pilih kelas pada dropdown di atas untuk menampilkan nilai.</td></tr>';
                 document.getElementById('total-students').textContent = '0';
-
-            } catch(e) {
+            } catch (e) {
                 console.error(e);
-                tbody.innerHTML = `<tr><td colspan="100%" class="text-center py-10 text-red-500">Error: ${e.message}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="100%" class="text-center py-10 text-red-500">Error: ${escapeHtml(e.message)}</td></tr>`;
             }
         }
 
-        window.autoRecalculateSemuaNilai = async () => {
+        // --- KALIBRASI MANUAL (TIDAK LAGI MEMBLOKIR LOAD AWAL) ---
+        window.recalibrateWithFeedback = async () => {
+            const btn = document.getElementById('btn-calibrate');
+            const originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="text-xs font-bold">⏳ Mengkalibrasi...</span>';
+            }
+
             try {
-                // 1. Kumpulkan ID Soal
-                const idSoalSet = new Set();
-                exams.forEach(ex => { if(ex.daftarIdSoal) ex.daftarIdSoal.forEach(id => idSoalSet.add(id)); });
-                const idSoalArray = Array.from(idSoalSet);
-                if(idSoalArray.length === 0) return;
+                const filterK = document.getElementById('filter-kelas').value;
+                const summary = await window.autoRecalculateSemuaNilai({ targetKelas: filterK || null });
 
-                // 2. Unduh Bank Soal & Kunci ke Cache Memori
-                const qCache = {};
-                const fetchPromises = idSoalArray.map(async (id) => {
-                    try {
-                        const [qSnap, kSnap] = await Promise.all([
-                            getDoc(doc(db, 'bank_soal', id)), getDoc(doc(db, 'bank_soal_privat', id))
-                        ]);
-                        if(qSnap.exists()) qCache[id] = { ...qSnap.data(), kunciAsli: kSnap.exists() ? kSnap.data().kunci : null };
-                    } catch(e) {}
-                });
-                await Promise.all(fetchPromises);
+                if (summary.changed.length === 0) {
+                    let msg = `Semua nilai sudah sesuai rumus terbaru.\n• Ujian diperiksa: ${summary.examsChecked}\n• Lembar jawaban dihitung: ${summary.recordsChecked}`;
+                    if (summary.skippedEssay > 0) msg += `\n• Dilewati (punya esai kompleks belum dikoreksi): ${summary.skippedEssay}`;
+                    alert(msg);
+                    renderTable();
+                    return;
+                }
 
-                // 3. Eksekusi Rumus PGK & BS di Memori (Bypass Database)
-                students.forEach(s => {
-                    if(!scores[s.id]) return;
-                    exams.forEach(ex => {
-                        const record = scores[s.id][ex.kodeUjian];
-                        if(!record) return;
+                let confirmMsg = `Kalibrasi selesai!\n• ${summary.changed.length} nilai berubah dari ${summary.recordsChecked} lembar jawaban.`;
+                if (summary.skippedEssay > 0) {
+                    confirmMsg += `\n• ${summary.skippedEssay} lembar jawaban dilewati karena ada esai kompleks belum dikoreksi manual.`;
+                }
+                confirmMsg += `\n\nKlik OK untuk menyimpan permanen ke database agar tidak perlu dikalibrasi lagi, atau Batal untuk hanya menampilkan di layar saat ini.`;
 
-                        // Lewati jika guru sudah mengoreksi di tombol mata ATAU jika nilai diketik manual di tabel (susulan/lisan)
-                        if((record.manualScores && Object.keys(record.manualScores).length > 0) || record.isRemedial) return;
+                if (confirm(confirmMsg)) {
+                    for (const batch of chunkArray(summary.changed, 20)) {
+                        await Promise.all(batch.map(item =>
+                            updateDoc(doc(db, 'hasil_ujian', item.docId), {
+                                skor: item.newScore,
+                                dikalibrasiPada: new Date().toISOString()
+                            })
+                        ));
+                    }
+                    showToast(`${summary.changed.length} nilai berhasil dikalibrasi & disimpan!`);
+                } else {
+                    showToast(`${summary.changed.length} nilai ditampilkan sementara.`);
+                }
 
-                        const answerMap = {};
-                        if(record.jawabanDetail) record.jawabanDetail.forEach(item => { if(item.id) answerMap[item.id] = item.answer; });
-                        else if(record.jawabanSiswa) ex.daftarIdSoal.forEach((id, i) => answerMap[id] = record.jawabanSiswa[i]);
-
-                        let totalDidapat = 0; let totalMaksimal = 0;
-
-                        ex.daftarIdSoal.forEach(qid => {
-                            const q = qCache[qid];
-                            if(!q) return;
-                            q.type = q.type || 'pg'; 
-                            
-                            const bobot = (ex.kustomisasiBobot && ex.kustomisasiBobot[qid]) ? parseInt(ex.kustomisasiBobot[qid]) : (parseInt(q.skor) || 1);
-                            totalMaksimal += bobot;
-                            
-                            const studentAns = (answerMap[qid] || {}).val;
-							let autoScore = 0;
-
-							if (q.type === 'pg' && studentAns == q.kunciAsli) {
-								autoScore = bobot;
-							} else if (q.type === 'esai-singkat') {
-								let rawStudent = String(studentAns || '').trim().toLowerCase();
-								let rawKunci = String(q.kunciAsli || '').trim().toLowerCase();
-								if (rawKunci.includes(',')) {
-									let arrKunci = rawKunci.split(',').map(k => k.trim()).filter(k => k !== '');
-									let matchCount = 0;
-									arrKunci.forEach(k => {
-										if (rawStudent.includes(k)) matchCount++;
-									});
-									if (arrKunci.length > 0) {
-										autoScore = parseFloat(((matchCount / arrKunci.length) * bobot).toFixed(1));
-									}
-								} else {
-									let safeStudentAns = rawStudent.replace(/\s+/g, '');
-									let safeKunciAsli = rawKunci.replace(/\s+/g, '');
-									if (safeStudentAns === safeKunciAsli && safeKunciAsli !== '') autoScore = bobot;
-								}
-							} 
-                            else if (q.type === 'pgk') {
-                                let safeStudentArray = Array.isArray(studentAns) ? studentAns.map(String) : [];
-                                let safeKunciArray = Array.isArray(q.kunciAsli) ? q.kunciAsli.map(String) : [];
-                                let n = Array.isArray(q.opsi) ? q.opsi.length : 0; 
-                                let JB = safeKunciArray.length; 
-                                
-                                if (JB > 0 && n > 0) {
-                                    let SB = bobot / JB; let SS = SB / -2; let B = 0; let S = 0; 
-                                    safeStudentArray.forEach(ans => { if(safeKunciArray.includes(ans)) B++; else S++; });
-                                    if (safeStudentArray.length === n) autoScore = 0;
-                                    else { let SA = (B * SB) + (S * SS); autoScore = SA < 0 ? 0 : parseFloat(SA.toFixed(1)); }
-                                }
-                            } 
-                            else if (q.type === 'bs') {
-                                let kArr = Array.isArray(q.kunciAsli) ? q.kunciAsli : [];
-                                let matchCount = 0;
-                                if (kArr.length > 0) {
-                                    kArr.forEach((k, kIdx) => {
-                                        let safeStudentBS = studentAns && studentAns[kIdx] !== undefined ? String(studentAns[kIdx]).toLowerCase() : "null";
-                                        if (safeStudentBS === String(k).toLowerCase()) matchCount++;
-                                    });
-                                    autoScore = parseFloat(((matchCount / kArr.length) * bobot).toFixed(1));
-                                }
-                            }
-                            totalDidapat += autoScore;
-                        });
-
-                        if(totalMaksimal > 0) record.skor = parseFloat(((totalDidapat / totalMaksimal) * 100).toFixed(1));
-                    });
-                });
-            } catch(e) { console.error("Kalibrasi gagal:", e); }
+                renderTable();
+            } catch (e) {
+                alert("Gagal melakukan kalibrasi: " + e.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }
         };
-		
-		function renderTableHeader() {
+
+        window.autoRecalculateSemuaNilai = async (options = {}) => {
+            const targetKelas = options.targetKelas || null;
+            const changed = [];
+            let recordsChecked = 0;
+            let skippedEssay = 0;
+
+            const examsToCheck = getVisibleExamsForClass(targetKelas).filter(ex => Array.isArray(ex.daftarIdSoal) && ex.daftarIdSoal.length > 0);
+            if (examsToCheck.length === 0) return { changed, examsChecked: 0, recordsChecked, skippedEssay };
+
+            const examQuestionsMap = {};
+            for (const ex of examsToCheck) {
+                const loadedQs = await fetchQuestionsForExam(ex);
+                examQuestionsMap[ex.id] = loadedQs;
+                await syncExamEssayFlag(ex, loadedQs.filter(q => q && !q.missing));
+            }
+
+            students.forEach(s => {
+                if (targetKelas && s.kelas !== targetKelas) return;
+                if (!scores[s.id]) return;
+
+                examsToCheck.forEach(ex => {
+                    const record = scores[s.id][ex.kodeUjian];
+                    if (!record) return;
+
+                    // Lewati jika guru sudah koreksi manual atau input nilai susulan/remedial
+                    if ((record.manualScores && Object.keys(record.manualScores).length > 0) || record.isRemedial) return;
+                    if (!record.jawabanDetail && !record.jawabanSiswa) return;
+
+                    const questions = examQuestionsMap[ex.id] || [];
+                    if (questions.length === 0) return;
+
+                    // Hindari menjatuhkan nilai ujian yang memiliki esai kompleks yang belum dikoreksi
+                    if (questions.some(q => !q.missing && normalizeQuestionType(q.type) === 'esai-kompleks')) {
+                        skippedEssay++;
+                        return;
+                    }
+
+                    const answerMap = {};
+                    if (Array.isArray(record.jawabanDetail)) {
+                        record.jawabanDetail.forEach(item => { if (item && item.id) answerMap[item.id] = item.answer; });
+                    } else if (Array.isArray(record.jawabanSiswa)) {
+                        ex.daftarIdSoal.forEach((id, i) => { answerMap[id] = record.jawabanSiswa[i]; });
+                    }
+
+                    let totalDidapat = 0;
+                    let totalMaksimal = 0;
+                    questions.forEach(q => {
+                        if (q.missing) return;
+                        const bobot = getQuestionWeight(ex, q);
+                        totalMaksimal += bobot;
+                        const rawAnsObj = answerMap[q.id];
+                        const studentAns = (rawAnsObj && typeof rawAnsObj === 'object' && 'val' in rawAnsObj) ? rawAnsObj.val : rawAnsObj;
+                        totalDidapat += calculateAutoScore(q, bobot, studentAns);
+                    });
+
+                    if (totalMaksimal > 0) {
+                        recordsChecked++;
+                        const oldScore = parseFloat(record.skor);
+                        const newScore = parseFloat(((totalDidapat / totalMaksimal) * 100).toFixed(1));
+                        record.skor = newScore;
+                        if (isNaN(oldScore) || Math.abs(oldScore - newScore) >= 0.05) {
+                            changed.push({ docId: record.docId, newScore, oldScore });
+                        }
+                    }
+                });
+            });
+
+            return { changed, examsChecked: examsToCheck.length, recordsChecked, skippedEssay };
+        };
+
+        function renderTableHeader() {
             const filterK = document.getElementById('filter-kelas').value;
             const headerRow = document.getElementById('table-header-row');
-            
-            headerRow.innerHTML = `
+
+            let html = `
                 <th class="px-6 py-4 sticky left-0 bg-gray-100 dark:bg-gray-800 z-20 w-10 text-center shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">#</th>
                 <th class="px-6 py-4 sticky left-10 bg-gray-100 dark:bg-gray-800 z-20 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">Nama Siswa</th>
                 <th class="px-6 py-4 text-center whitespace-nowrap">Kelas</th>
             `;
 
-            const visibleExams = exams.filter(e => {
-                if (!filterK) return true; 
-                if (e.targetSemuaKelas) return true;
-                return e.targetKelas && e.targetKelas.includes(filterK);
-            });
+            const visibleExams = getVisibleExamsForClass(filterK);
+            const visibleCustomColumnsHeader = getVisibleCustomColumnsForClass(filterK);
 
-            if (visibleExams.length === 0 && customColumns.length === 0) {
-                headerRow.innerHTML += `<th class="px-6 py-4 text-center text-gray-400 italic font-normal">Belum ada data nilai</th>`;
+            if (visibleExams.length === 0 && visibleCustomColumnsHeader.length === 0) {
+                html += `<th class="px-6 py-4 text-center text-gray-400 italic font-normal">Belum ada data nilai</th>`;
             } else {
                 visibleExams.forEach(e => {
-                    const eyeIcon = e.settingTampilNilai ? '👁️' : '🙈'; 
+                    const eyeIcon = e.settingTampilNilai ? '👁️' : '🙈';
                     const eyeTitle = e.settingTampilNilai ? 'Nilai Tampil ke Siswa' : 'Nilai Disembunyikan';
-                    const weightBadge = e.bobotNilai > 1 ? `<div class="bg-primary/20 text-primary px-1 rounded text-[9px] inline-block mt-1">x${e.bobotNilai}</div>` : '';
-                    
-                    headerRow.innerHTML += `
-                        <th class="px-2 py-4 text-center relative group hover:bg-black/5 dark:hover:bg-white/5 transition-colors align-bottom min-w-[80px] max-w-[100px]">
+                    const weightNum = parseFloat(e.bobotNilai) || 1;
+                    const weightBadge = weightNum !== 1 ? `<div class="bg-primary/20 text-primary px-1 rounded text-[9px] inline-block mt-1">x${weightNum}</div>` : '';
+
+                    html += `
+                        <th class="px-2 py-4 text-center relative group hover:bg-black/5 dark:hover:bg-white/5 transition-colors align-bottom min-w-[80px] max-w-[110px]">
                             <div class="flex flex-col items-center justify-end h-full">
-                                <span class="text-[9px] opacity-50 font-normal mb-1 block w-full truncate" title="${e.kodeUjian}">${e.kodeUjian} <span title="${eyeTitle}" class="cursor-help">${eyeIcon}</span></span>
-                                <span class="text-xs font-bold leading-tight break-words w-full text-primary">${e.namaUjian}</span>
+                                <span class="text-[9px] opacity-50 font-normal mb-1 block w-full truncate" title="${escapeAttr(e.kodeUjian)}">${escapeHtml(e.kodeUjian)} <span title="${escapeAttr(eyeTitle)}" class="cursor-help">${eyeIcon}</span></span>
+                                <span class="text-xs font-bold leading-tight break-words w-full text-primary">${escapeHtml(e.namaUjian)}</span>
                                 ${weightBadge}
-                                <button onclick="window.deleteExamPermanently('${e.id}', '${e.namaUjian}', '${e.kodeUjian}')" class="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-all shadow-md z-20 cursor-pointer" title="Hapus Permanen">
+                                <button data-action="delete-exam" data-doc-id="${escapeAttr(e.id)}" class="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-all shadow-md z-20 cursor-pointer" title="Hapus Permanen">
                                     <svg class="w-3 h-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                 </button>
                             </div>
@@ -1291,23 +2066,21 @@
                 });
             }
 
-            const visibleCustomColumnsHeader = customColumns.filter(col => !col.targetKelas || col.targetKelas === 'ALL' || (filterK && col.targetKelas === filterK));
             visibleCustomColumnsHeader.forEach(col => {
-                headerRow.innerHTML += `
+                html += `
                 <th class="px-2 py-4 text-center relative group align-bottom min-w-[80px] bg-indigo-50/50 dark:bg-indigo-900/10 border-l border-indigo-100 dark:border-indigo-800">
                     <div class="flex flex-col items-center justify-end h-full">
-                        <span class="text-[9px] text-indigo-500 font-bold mb-1"><i class="fa-solid fa-clipboard-list"></i> Kustom</span>
-                        <span class="text-xs font-bold leading-tight break-words w-full text-indigo-700 dark:text-indigo-300" title="Bisa Paste (Ctrl+V) menurun ke bawah">${col.name}</span>
-                        ${col.weight !== 1 ? `<div class="bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 px-1 rounded text-[9px] inline-block mt-1">x${col.weight}</div>` : ''}
-                        
-                        <button onclick="window.deleteCustomColumn('${col.id}', '${col.name}')" class="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-all shadow-md z-20 cursor-pointer" title="Hapus Kolom Permanen">
+                        <span class="text-[9px] text-indigo-500 font-bold mb-1">Kustom</span>
+                        <span class="text-xs font-bold leading-tight break-words w-full text-indigo-700 dark:text-indigo-300" title="Bisa Paste (Ctrl+V) menurun ke bawah">${escapeHtml(col.name)}</span>
+                        ${parseFloat(col.weight) !== 1 ? `<div class="bg-indigo-100 dark:bg-indigo-900 text-indigo-600 dark:text-indigo-400 px-1 rounded text-[9px] inline-block mt-1">x${parseFloat(col.weight)}</div>` : ''}
+                        <button data-action="delete-custom-col" data-col-id="${escapeAttr(col.id)}" class="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-all shadow-md z-20 cursor-pointer" title="Hapus Kolom Permanen">
                             <svg class="w-3 h-3 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                         </button>
                     </div>
                 </th>`;
             });
 
-            headerRow.innerHTML += `
+            html += `
                 <th class="px-4 py-4 text-center bg-gray-200 dark:bg-gray-700 font-extrabold border-l dark:border-gray-600 w-24 leading-tight shadow-inner">
                     Rata-rata<br><span class="text-[9px] font-normal italic">(Sistem)</span>
                 </th>
@@ -1316,10 +2089,11 @@
                 </th>
                 <th class="px-6 py-4 text-center w-24">Rapor</th>
             `;
+            headerRow.innerHTML = html;
         }
 
-        function renderTable() {
-            renderTableHeader();
+        function renderTable(options = {}) {
+            if (!options.skipHeader) renderTableHeader();
 
             const tbody = document.getElementById('grades-body');
             const filterK = document.getElementById('filter-kelas').value;
@@ -1327,54 +2101,29 @@
             if (!filterK) {
                 tbody.innerHTML = '<tr><td colspan="100%" class="text-center py-10 text-gray-500 dark:text-gray-400 italic font-bold">Pilih kelas pada dropdown di atas untuk menampilkan daftar nilai.</td></tr>';
                 document.getElementById('total-students').textContent = '0';
-                return; 
+                return;
             }
 
             const search = document.getElementById('search-input').value.toLowerCase();
             const sortMode = document.getElementById('sort-by').value;
 
-            let filteredStudents = students.filter(s => {
-                const matchName = s.nama.toLowerCase().includes(search) || s.id.toLowerCase().includes(search);
-                const matchClass = s.kelas === filterK;
-                return matchName && matchClass;
+            const filteredStudents = students.filter(s => {
+                const matchName = String(s.nama || '').toLowerCase().includes(search) || String(s.id || '').toLowerCase().includes(search);
+                return matchName && s.kelas === filterK;
             });
 
-            const visibleExams = exams.filter(e => {
-                if (e.targetSemuaKelas) return true;
-                return e.targetKelas && e.targetKelas.includes(filterK);
-            });
-
-            const visibleCustomColumns = customColumns.filter(col => !col.targetKelas || col.targetKelas === 'ALL' || col.targetKelas === filterK);
+            const visibleExams = getVisibleExamsForClass(filterK);
+            const visibleCustomColumns = getVisibleCustomColumnsForClass(filterK);
 
             filteredStudents.forEach(s => {
-                let totalWeightedScore = 0;
-                let totalWeight = 0;
-                
-                visibleExams.forEach(e => {
-                    const sc = scores[s.id]?.[e.kodeUjian];
-                    if(sc && sc.skor !== undefined) {
-                        const weight = parseFloat(e.bobotNilai) || 1;
-                        totalWeightedScore += parseFloat(sc.skor) * weight;
-                        totalWeight += weight;
-                    }
-                });
-
-                visibleCustomColumns.forEach(col => {
-                    const cScore = customScores[s.id] && customScores[s.id][col.id] !== undefined ? customScores[s.id][col.id] : null;
-                    if(cScore !== null && cScore !== "") {
-                        const weight = parseFloat(col.weight) || 1;
-                        totalWeightedScore += parseFloat(cScore) * weight;
-                        totalWeight += weight;
-                    }
-                });
-
-                s.avg = totalWeight > 0 ? (totalWeightedScore / totalWeight) : 0;
-                s.finalGrade = editedFinalGrades[s.id] !== undefined ? editedFinalGrades[s.id] : Math.round(s.avg);
+                const sum = calculateStudentSummary(s, filterK);
+                s.avg = sum.avg;
+                s.finalGrade = sum.finalGrade;
             });
 
             filteredStudents.sort((a, b) => {
-                if (sortMode === 'name_asc') return a.nama.localeCompare(b.nama);
-                if (sortMode === 'name_desc') return b.nama.localeCompare(a.nama);
+                if (sortMode === 'name_asc') return String(a.nama || '').localeCompare(String(b.nama || ''));
+                if (sortMode === 'name_desc') return String(b.nama || '').localeCompare(String(a.nama || ''));
                 if (sortMode === 'avg_desc') return b.avg - a.avg;
                 if (sortMode === 'avg_asc') return a.avg - b.avg;
                 return 0;
@@ -1388,56 +2137,59 @@
                 return;
             }
 
+            const frag = document.createDocumentFragment();
             filteredStudents.forEach((s, i) => {
                 const tr = document.createElement('tr');
                 tr.className = "bg-card border-b dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors group";
-                
+
                 let rowHtml = `
                     <td class="px-6 py-4 sticky left-0 bg-card group-hover:bg-gray-50 dark:group-hover:bg-gray-800 text-center font-mono opacity-50 z-10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">${i + 1}</td>
-                    <td class="px-6 py-4 sticky left-10 bg-card group-hover:bg-gray-50 dark:group-hover:bg-gray-800 font-bold whitespace-nowrap text-gray-800 dark:text-white z-10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">${s.nama}<br><span class="text-[10px] font-normal opacity-50 text-gray-500">${s.id}</span></td>
-                    <td class="px-6 py-4 text-center"><span class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs font-bold text-gray-600 dark:text-gray-300 whitespace-nowrap">${s.kelas}</span></td>
+                    <td class="px-6 py-4 sticky left-10 bg-card group-hover:bg-gray-50 dark:group-hover:bg-gray-800 font-bold whitespace-nowrap text-gray-800 dark:text-white z-10 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.1)]">${escapeHtml(s.nama)}<br><span class="text-[10px] font-normal opacity-50 text-gray-500">${escapeHtml(s.id)}</span></td>
+                    <td class="px-6 py-4 text-center"><span class="bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded text-xs font-bold text-gray-600 dark:text-gray-300 whitespace-nowrap">${escapeHtml(s.kelas)}</span></td>
                 `;
 
                 if (visibleExams.length === 0 && visibleCustomColumns.length === 0) {
-                     rowHtml += `<td class="px-6 py-4 text-center text-gray-300">-</td>`;
+                    rowHtml += `<td class="px-6 py-4 text-center text-gray-300">-</td>`;
                 } else {
                     visibleExams.forEach(e => {
                         const record = scores[s.id]?.[e.kodeUjian];
-                        let scoreVal = record && record.skor !== undefined ? (record.skor % 1 === 0 ? record.skor : record.skor.toFixed(1)) : '';
-                        
+                        const scoreVal = record && record.skor !== undefined ? formatScore(record.skor) : '';
                         let tombolDetail = '';
                         let textWarna = "text-gray-800 dark:text-gray-200";
-                        
+
                         if (record) {
-                            const isGraded = record.manualScores && Object.keys(record.manualScores).length > 0;
-                            const btnColor = e.hasManualCorrection && !isGraded ? 'bg-amber-100 text-amber-700 animate-pulse' : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200';
-                            const iconBtn = e.hasManualCorrection && !isGraded ? '✎' : '👁️';
-                            const titleBtn = e.hasManualCorrection && !isGraded ? 'Ada Esai Belum Dikoreksi' : 'Lihat Lembar Jawaban Siswa';
-                            
-                            tombolDetail = `<button onclick="window.openCorrection('${s.id}', '${e.kodeUjian}')" class="absolute right-1 top-1/2 transform -translate-y-1/2 text-[10px] ${btnColor} dark:bg-indigo-900 dark:text-indigo-300 px-1.5 py-0.5 rounded transition-all z-10 shadow-sm" title="${titleBtn}">${iconBtn}</button>`;
-                            
-                            if (record.skor < 70) textWarna = "text-red-500 font-bold";
+                            const needsManual = e.hasManualCorrection === true && !isEssayGraded(record, e);
+                            const btnColor = needsManual
+                                ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/25 dark:text-amber-300 border border-amber-300 dark:border-amber-500/50 animate-pulse'
+                                : 'bg-indigo-100 text-indigo-700 hover:bg-indigo-200 dark:bg-indigo-900 dark:text-indigo-300';
+                            const iconBtn = needsManual ? '✎' : '👁️';
+                            const titleBtn = needsManual ? 'Ada Esai Kompleks Belum Dikoreksi' : 'Lihat / Koreksi Lembar Jawaban Siswa';
+
+                            tombolDetail = `<button data-action="open-correction" data-nis="${escapeAttr(s.id)}" data-exam-code="${escapeAttr(e.kodeUjian)}" class="absolute right-1 top-1/2 transform -translate-y-1/2 text-[10px] ${btnColor} px-1.5 py-0.5 rounded transition-all z-10 shadow-sm" title="${escapeAttr(titleBtn)}">${iconBtn}</button>`;
+
+                            const numScore = parseFloat(record.skor);
+                            if (!isNaN(numScore) && numScore < 70) textWarna = "text-red-500 font-bold";
                             else textWarna = "text-gray-800 dark:text-white font-bold";
                         }
 
                         rowHtml += `
                         <td class="px-2 py-2 text-center relative border-l border-gray-100 dark:border-gray-700/50 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors group">
-                            <input type="number" value="${scoreVal}"
-                                onchange="window.handleExamScoreEdit(event, '${s.id}', '${e.kodeUjian}', '${s.nama}', '${s.kelas}')"
-                                class="w-12 p-1.5 text-center bg-transparent border border-transparent group-hover:border-gray-300 dark:group-hover:border-gray-600 rounded focus:bg-white dark:focus:bg-cyber-800 focus:border-primary focus:ring-2 ring-primary outline-none transition-all text-sm ${textWarna}" placeholder="-">
+                            <input type="number" step="0.1" value="${escapeAttr(scoreVal)}"
+                                data-action="edit-exam-score" data-nis="${escapeAttr(s.id)}" data-exam-code="${escapeAttr(e.kodeUjian)}"
+                                class="w-14 p-1.5 pr-6 text-center bg-transparent border border-transparent group-hover:border-gray-300 dark:group-hover:border-gray-600 rounded focus:bg-white dark:focus:bg-cyber-800 focus:border-primary focus:ring-2 ring-primary outline-none transition-all text-sm ${textWarna}" placeholder="-">
                             ${tombolDetail}
                         </td>`;
                     });
                 }
 
                 visibleCustomColumns.forEach(col => {
-                    const cVal = customScores[s.id] && customScores[s.id][col.id] !== undefined ? customScores[s.id][col.id] : '';
+                    const cVal = customScores[s.id]?.[col.id] !== undefined ? customScores[s.id][col.id] : '';
                     rowHtml += `
                     <td class="px-2 py-3 text-center border-l border-indigo-100 dark:border-indigo-900/50 bg-indigo-50/30 dark:bg-indigo-900/5">
-                        <input type="number" data-nis="${s.id}" value="${cVal}" 
-                            onpaste="handleExcelPaste(event, this, '${col.id}')"
-                            onchange="window.handleManualInput(event, '${s.id}', '${col.id}')"
-                            class="paste-receiver paste-${col.id} w-14 p-1.5 text-center font-bold text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700 rounded bg-white dark:bg-cyber-800 focus:ring-2 ring-indigo-500 outline-none text-sm" placeholder="-">
+                        <input type="number" step="0.1" data-nis="${escapeAttr(s.id)}" value="${escapeAttr(cVal)}"
+                            data-paste-col="${escapeAttr(col.id)}"
+                            data-action="manual-input" data-col-id="${escapeAttr(col.id)}"
+                            class="paste-receiver paste-${escapeAttr(col.id)} w-14 p-1.5 text-center font-bold text-indigo-900 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-700 rounded bg-white dark:bg-cyber-800 focus:ring-2 ring-indigo-500 outline-none text-sm" placeholder="-">
                     </td>`;
                 });
 
@@ -1448,21 +2200,22 @@
                 rowHtml += `
                     <td class="px-4 py-4 text-center border-l dark:border-gray-600 font-bold text-lg ${avgClass} bg-gray-50 dark:bg-gray-800/80">${s.avg.toFixed(1)}</td>
                     <td class="px-4 py-4 text-center border-l border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/10">
-                        <input type="number" data-nis="${s.id}" value="${s.finalGrade}"
-                            onpaste="handleExcelPaste(event, this, 'nilai_akhir')"
-                            onchange="window.handleManualInput(event, '${s.id}', 'nilai_akhir')"
+                        <input type="number" step="0.1" data-nis="${escapeAttr(s.id)}" value="${escapeAttr(s.finalGrade)}"
+                            data-paste-col="nilai_akhir"
+                            data-action="manual-input" data-col-id="nilai_akhir"
                             class="paste-receiver paste-nilai_akhir w-16 p-2 text-center font-bold text-blue-900 dark:text-blue-100 border rounded-lg outline-none focus:ring-2 ring-blue-500 ${finalBorder}">
                     </td>
                     <td class="px-6 py-4 text-center">
-                        <button onclick="window.printReportCard('${s.id}')" class="text-blue-500 bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg hover:shadow-md transition-all" title="Cetak Rapor Personal">
+                        <button data-action="print-report" data-nis="${escapeAttr(s.id)}" class="text-blue-500 bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg hover:shadow-md transition-all" title="Cetak Rapor Personal">
                             <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
                         </button>
                     </td>
                 `;
-                
+
                 tr.innerHTML = rowHtml;
-                tbody.appendChild(tr);
+                frag.appendChild(tr);
             });
+            tbody.appendChild(frag);
         }
 
         async function openCorrection(nis, examCode) {
@@ -1470,133 +2223,55 @@
             const exam = exams.find(e => e.kodeUjian === examCode);
             const record = scores[nis]?.[examCode];
 
-            if(!record) return alert("Siswa belum mengerjakan.");
+            if (!student || !exam) return alert("Data siswa atau ujian tidak ditemukan.");
+            if (!record) return alert("Siswa belum mengerjakan.");
 
             document.getElementById('modal-student-name').textContent = student.nama;
             document.getElementById('modal-exam-name').textContent = exam.namaUjian;
-            
+
             const container = document.getElementById('correction-content');
             container.innerHTML = '<div class="text-center py-10">Memuat soal dan kunci...</div>';
             document.getElementById('correction-modal').classList.remove('hidden');
 
             try {
-                const qPromises = exam.daftarIdSoal.map(id => getDoc(doc(db, 'bank_soal', id)));
-                const qSnaps = await Promise.all(qPromises);
+                const questions = await fetchQuestionsForExam(exam);
 
-                const kPromises = exam.daftarIdSoal.map(id => getDoc(doc(db, 'bank_soal_privat', id)));
-                const kSnaps = await Promise.all(kPromises);
-                
-                const questions = qSnaps.map((s, i) => {
-                    const kData = kSnaps[i].exists() ? kSnaps[i].data() : { kunci: 'N/A' };
-                    const publicData = s.data();
-                    return { id: s.id, ...publicData, kunciAsli: kData.kunci };
-                });
-                
                 const answerMap = {};
-                if(record.jawabanDetail) {
-                    record.jawabanDetail.forEach(item => {
-                        if(item.id) answerMap[item.id] = item.answer;
-                    });
-                } else if(record.jawabanSiswa) {
-                    questions.forEach((q, i) => answerMap[q.id] = record.jawabanSiswa[i]);
+                if (Array.isArray(record.jawabanDetail)) {
+                    record.jawabanDetail.forEach(item => { if (item && item.id) answerMap[item.id] = item.answer; });
+                } else if (Array.isArray(record.jawabanSiswa)) {
+                    questions.forEach((q, i) => { answerMap[q.id] = record.jawabanSiswa[i]; });
                 }
 
-                const mergedManualScores = { ...record.manualScores };
-                
+                const mergedManualScores = { ...(record.manualScores || {}) };
+
                 questions.forEach(q => {
+                    if (q.missing) {
+                        mergedManualScores[q.id] = 0;
+                        return;
+                    }
                     if (mergedManualScores[q.id] === undefined) {
-                        const bobot = (exam.kustomisasiBobot && exam.kustomisasiBobot[q.id]) ? parseInt(exam.kustomisasiBobot[q.id]) : (parseInt(q.skor) || 1);
-                        const ansObj = answerMap[q.id] || { val: '-', image: null };
-                        const studentAns = ansObj.val;
-                        
-                        let autoScore = 0;
-                        if (q.type === 'pg' && studentAns == q.kunciAsli) {
-							autoScore = bobot;
-						} 
-						else if (q.type === 'esai-singkat') {
-							let rawStudent = String(studentAns || '').trim().toLowerCase();
-							let rawKunci = String(q.kunciAsli || '').trim().toLowerCase();
-							if (rawKunci.includes(',')) {
-								let arrKunci = rawKunci.split(',').map(k => k.trim()).filter(k => k !== '');
-								let matchCount = 0;
-								arrKunci.forEach(k => {
-									if (rawStudent.includes(k)) matchCount++;
-								});
-								if (arrKunci.length > 0) {
-									autoScore = parseFloat(((matchCount / arrKunci.length) * bobot).toFixed(1));
-								}
-							} else {
-								let safeStudentAns = rawStudent.replace(/\s+/g, '');
-								let safeKunciAsli = rawKunci.replace(/\s+/g, '');
-								if (safeStudentAns === safeKunciAsli && safeKunciAsli !== '') autoScore = bobot;
-							}
-						} 
-                        else if (q.type === 'pgk') {
-                            let safeStudentArray = Array.isArray(studentAns) ? studentAns.map(String) : [];
-                            let safeKunciArray = Array.isArray(q.kunciAsli) ? q.kunciAsli.map(String) : [];
-                            
-                            // Mendapatkan nilai n (Jumlah Opsi) dari database soal
-                            let n = Array.isArray(q.opsi) ? q.opsi.length : 0; 
-                            let SK = bobot; // Skor Maksimal Soal
-                            let JB = safeKunciArray.length; // Jumlah Kunci Benar
-                            
-                            if (JB > 0 && n > 0) {
-                                let SB = SK / JB;     // Skor Opsi Benar
-                                let SS = SB / -2;     // Skor Opsi Salah (Minus setengah dari Opsi Benar)
-                                
-                                let B = 0; // Jawaban Benar
-                                let S = 0; // Jawaban Salah
-                                
-                                // Memeriksa centangan siswa satu per satu
-                                safeStudentArray.forEach(ans => {
-                                    if (safeKunciArray.includes(ans)) {
-                                        B++;
-                                    } else {
-                                        S++;
-                                    }
-                                });
-                                
-                                // Peraturan Anulir: Jika semua opsi dicentang, maka nol
-                                if (safeStudentArray.length === n) {
-                                    autoScore = 0;
-                                } else {
-                                    // Eksekusi Rumus Utama
-                                    let SA = (B * SB) + (S * SS);
-                                    
-                                    // Memastikan skor akhir (SA) tidak negatif, dirapikan 1 angka di belakang koma
-                                    autoScore = SA < 0 ? 0 : parseFloat(SA.toFixed(1));
-                                }
-                            }
-                        } 
-                        else if (q.type === 'bs') {
-                            let kArr = Array.isArray(q.kunciAsli) ? q.kunciAsli : [];
-                            let matchCount = 0;
-                            if (kArr.length > 0) {
-                                kArr.forEach((k, kIdx) => {
-                                    // Toleransi pembacaan 'true'/'false' vs boolean murni
-                                    let safeStudentBS = studentAns && studentAns[kIdx] !== undefined ? String(studentAns[kIdx]).toLowerCase() : "null";
-                                    let safeKunciBS = String(k).toLowerCase();
-                                    if (safeStudentBS === safeKunciBS) matchCount++;
-                                });
-                                autoScore = parseFloat(((matchCount / kArr.length) * bobot).toFixed(1));
-                            }
-                        }
-                        
-                        mergedManualScores[q.id] = autoScore;
+                        const bobot = getQuestionWeight(exam, q);
+                        const rawAnsObj = answerMap[q.id];
+                        const studentAns = (rawAnsObj && typeof rawAnsObj === 'object' && 'val' in rawAnsObj) ? rawAnsObj.val : rawAnsObj;
+                        mergedManualScores[q.id] = calculateAutoScore(q, bobot, studentAns);
                     }
                 });
 
-                currentCorrectionData = { 
-                    docId: record.docId, 
-                    questions: questions, 
-                    answerMap: answerMap,
-                    manualScores: mergedManualScores, 
+                currentCorrectionData = {
+                    docId: record.docId,
+                    questions,
+                    answerMap,
+                    manualScores: mergedManualScores,
                     examData: exam
                 };
 
-                renderCorrectionForm();
+                syncExamEssayFlag(exam, questions.filter(q => q && !q.missing)).then(changed => {
+                    if (changed) renderTable({ skipHeader: true });
+                });
 
-            } catch(e) {
+                renderCorrectionForm();
+            } catch (e) {
                 alert("Gagal memuat: " + e.message);
                 closeCorrectionModal();
             }
@@ -1607,70 +2282,64 @@
             container.innerHTML = '';
             const { questions, answerMap, manualScores, examData } = currentCorrectionData;
 
-            // 1. Mesin Hitung Total Nilai Akhir
             let totalDidapat = 0;
             let totalMaksimal = 0;
-            questions.forEach((q) => {
-                const bobot = (examData.kustomisasiBobot && examData.kustomisasiBobot[q.id]) ? parseInt(examData.kustomisasiBobot[q.id]) : (parseInt(q.skor) || 1);
-                totalMaksimal += bobot;
+            questions.forEach(q => {
+                if (q.missing) return;
+                totalMaksimal += getQuestionWeight(examData, q);
                 totalDidapat += manualScores[q.id] !== undefined ? parseFloat(manualScores[q.id]) : 0;
             });
-            const nilaiAkhir = totalMaksimal > 0 ? ((totalDidapat / totalMaksimal) * 100).toFixed(1) : 0;
+            const nilaiAkhir = totalMaksimal > 0 ? ((totalDidapat / totalMaksimal) * 100).toFixed(1) : '0';
 
-            // 2. Mengubah Judul & Memunculkan Total Nilai di Kanan
             const badgeJudul = document.querySelector('#correction-modal h3 span');
             if (badgeJudul) {
                 badgeJudul.textContent = "DETAIL JAWABAN";
                 badgeJudul.className = "bg-indigo-600 shadow text-white text-xs px-2 py-1 rounded";
             }
-            
+
             const modalHeader = document.querySelector('#correction-modal .border-b');
             if (modalHeader) {
-                // Hapus badge lama jika ada agar tidak dobel
                 const oldScore = document.getElementById('dynamic-score-badge');
-                if (oldScore) oldScore.remove(); 
-                
+                if (oldScore) oldScore.remove();
+
                 const scoreBadge = document.createElement('div');
                 scoreBadge.id = 'dynamic-score-badge';
-                // Memberikan margin auto (ml-auto) agar terdorong mentok ke kanan
                 scoreBadge.className = "ml-auto mr-6 pr-6 border-r-2 border-indigo-200 dark:border-indigo-800 text-right";
                 scoreBadge.innerHTML = `
                     <span class="text-[10px] font-bold text-gray-500 uppercase tracking-wider block leading-none mb-1">Nilai Ulangan</span>
                     <span class="text-3xl font-black text-indigo-600 dark:text-indigo-400 leading-none">${parseFloat(nilaiAkhir)}</span>
                 `;
-                
-                // Menyisipkan skor ke dalam header yang baru
                 const actionContainer = document.getElementById('modal-header-actions');
-                if (actionContainer) {
-                    actionContainer.appendChild(scoreBadge);
-                }
+                if (actionContainer) actionContainer.appendChild(scoreBadge);
             }
 
-            // RESET: Kembalikan filter ke "Semua Soal" saat modal baru dibuka
             const filterDropdown = document.getElementById('filter-jawaban');
             if (filterDropdown) filterDropdown.value = 'all';
 
+            if (questions.length === 0) {
+                container.innerHTML = '<div class="text-center py-10 text-gray-500 italic">Tidak ada daftar soal pada ujian/tugas ini.</div>';
+                return;
+            }
+
             questions.forEach((q, idx) => {
-                // TAMENG PELINDUNG: Jika tipe soal kosong, anggap sebagai 'pg'
-                q.type = q.type || 'pg'; 
-                
-                const bobot = (examData.kustomisasiBobot && examData.kustomisasiBobot[q.id]) ? parseInt(examData.kustomisasiBobot[q.id]) : (parseInt(q.skor) || 1);
+                const qType = normalizeQuestionType(q.type);
+                const bobot = getQuestionWeight(examData, q);
                 const ansObj = answerMap[q.id] || { val: '-', image: null };
-                const studentAns = ansObj.val;
-                const studentImg = ansObj.image;
-                
-                // Ambil nilai yang tersimpan (hasil hitung otomatis aplikasi / manual guru)
-                const currentScore = manualScores[q.id] !== undefined ? manualScores[q.id] : 0;
-                
-                // Status Benar/Salah Visual (Badge Kanan Atas)
+                const studentAns = (ansObj && typeof ansObj === 'object' && 'val' in ansObj) ? ansObj.val : ansObj;
+                const currentScore = manualScores[q.id] !== undefined ? parseFloat(manualScores[q.id]) : 0;
+                const displayScore = formatInputScore(currentScore);
+
                 let statusBadge = '';
-                let qStatus = ''; // PENANDA STATUS UNTUK FILTER
-                if (q.type !== 'esai-kompleks') {
-                    if (currentScore >= bobot) {
-                        statusBadge = `<span class="bg-green-100 text-green-700 text-[10px] px-2 py-1 rounded font-bold border border-green-200">BENAR (${currentScore} pt)</span>`;
+                let qStatus = 'salah';
+                if (q.missing) {
+                    statusBadge = `<span class="bg-gray-200 text-gray-700 text-[10px] px-2 py-1 rounded font-bold border border-gray-300">SOAL HILANG</span>`;
+                    qStatus = 'all';
+                } else if (qType !== 'esai-kompleks') {
+                    if (currentScore >= bobot - 1e-6) {
+                        statusBadge = `<span class="bg-green-100 text-green-700 text-[10px] px-2 py-1 rounded font-bold border border-green-200">BENAR (${displayScore} pt)</span>`;
                         qStatus = 'benar';
                     } else if (currentScore > 0) {
-                        statusBadge = `<span class="bg-yellow-100 text-yellow-700 text-[10px] px-2 py-1 rounded font-bold border border-yellow-200">SEBAGIAN (${currentScore} pt)</span>`;
+                        statusBadge = `<span class="bg-yellow-100 text-yellow-700 text-[10px] px-2 py-1 rounded font-bold border border-yellow-200">SEBAGIAN (${displayScore} pt)</span>`;
                         qStatus = 'sebagian';
                     } else {
                         statusBadge = `<span class="bg-red-100 text-red-700 text-[10px] px-2 py-1 rounded font-bold border border-red-200">SALAH (0 pt)</span>`;
@@ -1682,77 +2351,68 @@
                 }
 
                 const div = document.createElement('div');
-                // Menambahkan class "correction-item" dan data-status agar bisa difilter
                 div.className = "card p-4 rounded-xl border bg-white dark:bg-surface border-gray-200 dark:border-gray-700 mb-4 correction-item";
                 div.dataset.status = qStatus;
-                
-                // Visualisasi Opsi dan Pilihan Siswa (Khusus PG, PGK, BS)
+
                 let opsiHtml = '';
-                if (q.type === 'pg' || q.type === 'pgk') {
+                if (!q.missing && (qType === 'pg' || qType === 'pgk')) {
                     opsiHtml = '<div class="mt-4 space-y-1.5">';
-                    let safeStudentArray = Array.isArray(studentAns) ? studentAns.map(String) : [String(studentAns)];
-                    let safeKunciArray = Array.isArray(q.kunciAsli) ? q.kunciAsli.map(String) : [String(q.kunciAsli)];
-                    
-                    if (q.opsi && Array.isArray(q.opsi)) {
+                    const safeStudentArray = Array.isArray(studentAns) ? studentAns.map(String) : (isEmptyAnswer(studentAns) ? [] : [String(studentAns)]);
+                    const safeKunciArray = Array.isArray(q.kunciAsli) ? q.kunciAsli.map(String) : (isEmptyAnswer(q.kunciAsli) ? [] : [String(q.kunciAsli)]);
+
+                    if (Array.isArray(q.opsi)) {
                         q.opsi.forEach((opt, i) => {
                             const isKunci = safeKunciArray.includes(String(i));
                             const isDijawab = safeStudentArray.includes(String(i));
-                            
                             let optClass = "p-2.5 border rounded-lg text-sm flex gap-3 items-start text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-800/50";
-                            let icon = "⭕"; // Opsi tidak dipilih
-                            
+                            let icon = "⭕";
                             if (isKunci && isDijawab) {
                                 optClass = "p-2.5 border rounded-lg text-sm flex gap-3 items-start bg-green-50 border-green-300 text-green-800 font-bold dark:bg-green-900/30";
-                                icon = "✅"; // Benar dipilih
+                                icon = "✅";
                             } else if (isKunci && !isDijawab) {
                                 optClass = "p-2.5 border border-dashed rounded-lg text-sm flex gap-3 items-start bg-blue-50 border-blue-300 text-blue-800 dark:bg-blue-900/20";
-                                icon = "🔑"; // Kunci yang terlewat oleh siswa
+                                icon = "🔑";
                             } else if (!isKunci && isDijawab) {
                                 optClass = "p-2.5 border rounded-lg text-sm flex gap-3 items-start bg-red-50 border-red-300 text-red-800 font-bold dark:bg-red-900/30";
-                                icon = "❌"; // Salah pilih (Jebakan)
+                                icon = "❌";
                             }
-
-                            const textOpt = typeof opt === 'object' ? opt.text : opt;
+                            const textOpt = typeof opt === 'object' ? (opt.text || '') : opt;
                             opsiHtml += `<div class="${optClass}"><span class="mt-0.5">${icon}</span> <div class="whitespace-pre-wrap">${textOpt}</div></div>`;
                         });
                     }
                     opsiHtml += '</div>';
-                } else if (q.type === 'bs') {
+                } else if (!q.missing && qType === 'bs') {
                     opsiHtml = '<div class="mt-4 overflow-x-auto"><table class="w-full text-sm border-collapse"><thead class="bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"><tr><th class="border dark:border-gray-600 p-2 text-left rounded-tl-lg">Pernyataan</th><th class="border dark:border-gray-600 p-2 w-16 text-center">Kunci</th><th class="border dark:border-gray-600 p-2 w-20 text-center rounded-tr-lg">Jawab</th></tr></thead><tbody>';
-                    
-                    let kArr = Array.isArray(q.kunciAsli) ? q.kunciAsli : [];
-                    if (q.opsi && Array.isArray(q.opsi)) {
+                    const kArr = Array.isArray(q.kunciAsli) ? q.kunciAsli : [];
+                    if (Array.isArray(q.opsi)) {
                         q.opsi.forEach((opt, i) => {
-                            const textOpt = typeof opt === 'object' ? opt.text : opt;
-                            let safeStudentBS = studentAns && studentAns[i] !== undefined ? String(studentAns[i]).toLowerCase() : "-";
-                            let safeKunciBS = String(kArr[i]).toLowerCase();
-                            
-                            let bgClass = (safeStudentBS === safeKunciBS) ? 'bg-green-50 text-green-700 font-bold dark:bg-green-900/20' : 'bg-red-50 text-red-700 font-bold dark:bg-red-900/20';
-                            
-                            opsiHtml += `<tr class="${bgClass}"><td class="border dark:border-gray-600 p-2">${textOpt}</td><td class="border dark:border-gray-600 p-2 text-center text-gray-500 font-normal uppercase">${safeKunciBS === 'true' ? 'B' : 'S'}</td><td class="border dark:border-gray-600 p-2 text-center uppercase">${safeStudentBS === 'true' ? 'B' : (safeStudentBS === 'false' ? 'S' : '-')}</td></tr>`;
+                            const textOpt = typeof opt === 'object' ? (opt.text || '') : opt;
+                            const rawS = (studentAns && studentAns[i] !== undefined && studentAns[i] !== null) ? String(studentAns[i]).trim().toLowerCase() : '';
+                            const rawK = kArr[i] !== undefined ? String(kArr[i]).trim().toLowerCase() : '';
+                            const isMatch = rawS !== '' && rawK !== '' && rawS === rawK;
+                            const bgClass = isMatch ? 'bg-green-50 text-green-700 font-bold dark:bg-green-900/20' : 'bg-red-50 text-red-700 font-bold dark:bg-red-900/20';
+                            const labelK = rawK === 'true' ? 'B' : (rawK === 'false' ? 'S' : '-');
+                            const labelS = rawS === 'true' ? 'B' : (rawS === 'false' ? 'S' : '-');
+                            opsiHtml += `<tr class="${bgClass}"><td class="border dark:border-gray-600 p-2">${textOpt}</td><td class="border dark:border-gray-600 p-2 text-center text-gray-500 font-normal uppercase">${labelK}</td><td class="border dark:border-gray-600 p-2 text-center uppercase">${labelS}</td></tr>`;
                         });
                     }
                     opsiHtml += '</tbody></table></div>';
                 }
-                
-                let ansDisplay = studentAns;
-                if(typeof studentAns === 'object' && studentAns !== null) ansDisplay = "[Lihat Tabel/Opsi di Atas]";
-                if(q.type === 'pg' || q.type === 'pgk' || q.type === 'bs') ansDisplay = ""; // Sembunyikan text JSON mentah untuk pilihan ganda
+
+                let ansDisplay = (typeof studentAns === 'object' && studentAns !== null) ? "[Lihat Tabel/Opsi di Atas]" : escapeHtml(studentAns ?? '-');
+                if (qType === 'pg' || qType === 'pgk' || qType === 'bs') ansDisplay = "";
 
                 let imgHtml = "";
-                
-                // Menarik data gambar langsung dari sumbernya agar tidak terjadi 'not defined'
-                let arrayFotoSiswa = (answerMap[q.id] || {}).images;
-                let fotoTunggalSiswa = (answerMap[q.id] || {}).image;
-                
-                // Jika memiliki format Array images (Format Album Multi-Foto Baru)
-                if(arrayFotoSiswa && Array.isArray(arrayFotoSiswa) && arrayFotoSiswa.length > 0) {
-                    imgHtml = `<div class="mt-3 flex flex-wrap gap-3">`; 
+                const arrayFotoSiswa = (ansObj || {}).images;
+                const fotoTunggalSiswa = (ansObj || {}).image;
+
+                if (Array.isArray(arrayFotoSiswa) && arrayFotoSiswa.length > 0) {
+                    imgHtml = `<div class="mt-3 flex flex-wrap gap-3">`;
                     arrayFotoSiswa.forEach((imgSrc, imgIdx) => {
                         imgHtml += `
                             <div class="relative group mt-2 inline-block">
-                                <div class="bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-700 overflow-hidden cursor-zoom-in" onclick="window.openImageViewer('${imgSrc}')">
-                                    <img src="${imgSrc}" class="h-48 md:h-60 object-contain hover:scale-105 transition-transform duration-300">
+                                <div class="bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-700 overflow-hidden cursor-zoom-in" data-zoom-src="${escapeAttr(imgSrc)}">
+                                    <img src="${escapeAttr(imgSrc)}" class="h-48 md:h-60 object-contain hover:scale-105 transition-transform duration-300">
                                     <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-black/40 pointer-events-none">
                                         <span class="text-white text-xs md:text-sm font-bold bg-black/60 px-3 py-1 rounded-full shadow-lg">🔍 Zoom (Halaman ${imgIdx + 1})</span>
                                     </div>
@@ -1760,13 +2420,11 @@
                             </div>`;
                     });
                     imgHtml += `</div>`;
-                } 
-                // Mode kompatibilitas untuk format foto tunggal lama
-                else if(fotoTunggalSiswa) {
+                } else if (fotoTunggalSiswa) {
                     imgHtml = `
                         <div class="relative group mt-2 inline-block w-full">
-                            <div class="bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-700 overflow-hidden cursor-zoom-in" onclick="window.openImageViewer('${fotoTunggalSiswa}')">
-                                <img src="${fotoTunggalSiswa}" class="max-h-60 mx-auto object-contain hover:scale-105 transition-transform duration-300">
+                            <div class="bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-300 dark:border-gray-700 overflow-hidden cursor-zoom-in" data-zoom-src="${escapeAttr(fotoTunggalSiswa)}">
+                                <img src="${escapeAttr(fotoTunggalSiswa)}" class="max-h-60 mx-auto object-contain hover:scale-105 transition-transform duration-300">
                                 <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition bg-black/40 pointer-events-none">
                                     <span class="text-white text-sm font-bold bg-black/60 px-3 py-1 rounded-full shadow-lg">🔍 Klik untuk Zoom Detail</span>
                                 </div>
@@ -1775,153 +2433,130 @@
                 }
 
                 let keyDisplay = '';
-                if(q.type === 'esai-singkat') {
+                if (!q.missing && qType === 'esai-singkat') {
                     keyDisplay = `<div class="mt-2 p-2 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
                         <span class="text-[10px] font-bold text-green-700 dark:text-green-400 block mb-1 uppercase tracking-wider">Kunci Jawaban Tepat:</span>
-                        <span class="font-mono text-sm text-gray-800 dark:text-gray-200">${q.kunciAsli}</span>
+                        <span class="font-mono text-sm text-gray-800 dark:text-gray-200">${escapeHtml(q.kunciAsli ?? '-')}</span>
                     </div>`;
-                    ansDisplay = `<div class="text-gray-800 dark:text-gray-200">${studentAns}</div>`;
+                    ansDisplay = `<div class="text-gray-800 dark:text-gray-200">${escapeHtml(studentAns ?? '-')}</div>`;
                 }
 
-                // --- GENERATOR PROMPT AI OTOMATIS ---
                 let promptText = "";
-                if (q.type === 'esai-singkat' || q.type === 'esai-kompleks') {
-                    // Membersihkan tag HTML dari teks soal agar rapi saat disalin
-                    let naskahBeres = q.naskah.replace(/<[^>]*>?/gm, '').trim(); 
-                    
-                    // Kecerdasan Opsional: Jika kunci kosong, AI diminta berimprovisasi
-                    let teksKunci = q.kunciAsli ? `Kunci Jawaban yang Diharapkan: ${q.kunciAsli}` : `Soal ini bersifat terbuka (tidak ada kunci spesifik). Gunakan keahlian Anda sebagai guru untuk menilai.`;
-                    
-                    // Radar pintar penarik nama mapel dari berbagai kemungkinan variabel
-                    let namaMapel = 'Mata Pelajaran Ini';
-                    if (typeof ujianData !== 'undefined' && ujianData.mapel) {
-                        namaMapel = ujianData.mapel;
-                    } else if (typeof examData !== 'undefined' && examData.mapel) {
-                        namaMapel = examData.mapel;
-                    } else if (window.ujianData && window.ujianData.mapel) {
-                        namaMapel = window.ujianData.mapel;
-                    }
-                    
-                    // Memasukkan ketikan siswa (jika ada)
-                    let jwbSiswaTeks = (studentAns && typeof studentAns === 'string') ? studentAns : "Lihat foto tulisan tangan yang saya lampirkan.";
-                    
+                if (!q.missing && (qType === 'esai-singkat' || qType === 'esai-kompleks')) {
+                    const naskahBeres = String(q.naskah || '').replace(/<[^>]*>?/gm, '').trim();
+                    const teksKunci = !isEmptyAnswer(q.kunciAsli)
+                        ? `Kunci Jawaban yang Diharapkan: ${q.kunciAsli}`
+                        : `Soal ini bersifat terbuka (tidak ada kunci spesifik). Gunakan keahlian Anda sebagai guru untuk menilai.`;
+                    const namaMapel = examData?.mapel || currentGuruMapel || 'Mata Pelajaran Ini';
+                    const jwbSiswaTeks = (!isEmptyAnswer(studentAns) && (typeof studentAns === 'string' || typeof studentAns === 'number'))
+                        ? String(studentAns)
+                        : "Lihat foto tulisan tangan yang saya lampirkan.";
+
                     promptText = `Tolong bertindak sebagai asisten pengoreksi ujian mata pelajaran ${namaMapel}.\n\n` +
-                                 `**DATA SOAL:**\n- Soal: ${naskahBeres}\n- Kunci/Panduan: ${teksKunci}\n- Bobot Maksimal: ${bobot} poin.\n\n` +
-                                 `**JAWABAN SISWA:**\n${jwbSiswaTeks}\n\n` +
-                                 `**TUGAS ANDA:**\nEvaluasi jawaban siswa di atas (dan periksa foto tulisan tangan yang saya lampirkan bersama pesan ini, jika ada). Berapa skor yang layak didapatkan siswa ini dari skala 0 hingga ${bobot}? Jelaskan alasan Anda secara singkat dan tebalkan skor akhirnya (misal: **15/${bobot}**).`;
+                        `**DATA SOAL:**\n- Soal: ${naskahBeres}\n- Kunci/Panduan: ${teksKunci}\n- Bobot Maksimal: ${bobot} poin.\n\n` +
+                        `**JAWABAN SISWA:**\n${jwbSiswaTeks}\n\n` +
+                        `**TUGAS ANDA:**\nEvaluasi jawaban siswa di atas (dan periksa foto tulisan tangan yang saya lampirkan bersama pesan ini, jika ada). Berapa skor yang layak didapatkan siswa ini dari skala 0 hingga ${bobot}? Jelaskan alasan Anda secara singkat dan tebalkan skor akhirnya (misal: **15/${bobot}**).`;
                 }
 
                 div.innerHTML = `
                     <div>
                         <div class="flex justify-between items-start mb-3 border-b border-gray-100 dark:border-gray-700 pb-2">
-                            <span class="text-[10px] font-bold bg-gray-100 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 px-2 py-1 rounded text-gray-600 dark:text-gray-300 tracking-wider">NO. ${idx + 1} | ${q.type.toUpperCase()}</span>
+                            <span class="text-[10px] font-bold bg-gray-100 border border-gray-200 dark:border-gray-600 dark:bg-gray-700 px-2 py-1 rounded text-gray-600 dark:text-gray-300 tracking-wider">NO. ${idx + 1} | ${escapeHtml(qType.toUpperCase())}</span>
                             ${statusBadge}
                         </div>
-                        <div class="text-sm font-medium mb-2 text-gray-800 dark:text-white leading-relaxed whitespace-pre-wrap">${q.naskah}</div>
-                        ${q.naskahImage ? `<div class="my-3"><img src="${q.naskahImage}" class="max-h-48 rounded border border-gray-200 dark:border-gray-600 shadow-sm"></div>` : ''}
+                        <div class="text-sm font-medium mb-2 text-gray-800 dark:text-white leading-relaxed whitespace-pre-wrap">${q.naskah || ''}</div>
+                        ${q.naskahImage ? `<div class="my-3"><img src="${escapeAttr(q.naskahImage)}" class="max-h-48 rounded border border-gray-200 dark:border-gray-600 shadow-sm"></div>` : ''}
                         ${opsiHtml}
                     </div>
-                    
-                    ${(q.type === 'esai-singkat' || q.type === 'esai-kompleks') ? `
+
+                    ${(!q.missing && (qType === 'esai-singkat' || qType === 'esai-kompleks')) ? `
                     <div class="p-3 bg-blue-50 dark:bg-blue-900/10 rounded-lg border border-blue-200 dark:border-blue-800 mt-4">
                         <p class="text-[10px] opacity-70 uppercase font-bold mb-1.5 text-blue-800 dark:text-blue-300 tracking-wider">Jawaban Ketikan Siswa:</p>
                         <div class="font-mono text-sm break-words">${ansDisplay}</div>
                         ${imgHtml}
                         ${keyDisplay}
-                        
-                        <!-- TOMBOL AI PROMPT GENERATOR & ANALISIS LANGSUNG -->
+
                         <div class="mt-4 pt-3 border-t border-blue-200 dark:border-blue-800 flex flex-wrap gap-2 items-center">
-                            <textarea id="prompt-ai-${idx}" class="hidden">${promptText}</textarea>
-                            
-                            <!-- Opsi 1: Jalur Otomatis (Gemini API) -->
+                            <textarea id="prompt-ai-${idx}" class="hidden">${escapeHtml(promptText)}</textarea>
                             <button id="btn-ai-direct-${idx}" onclick="window.analisisAILangsung(${idx})" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm border border-blue-700">
                                 🤖 Minta AI Analisis Langsung
                             </button>
-
-                            <!-- Opsi 2: Jalur Manual (Clipboard) -->
                             <button id="btn-prompt-${idx}" onclick="window.salinPromptAI(${idx})" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm border border-gray-300 dark:border-gray-600">
                                 📝 Salin Instruksi
                             </button>
-
-                            <!-- Fullscreen Toggle -->
                             <button onclick="window.toggleFullscreenModal(this)" class="ml-auto px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm border border-slate-300 dark:border-slate-600">
                                 🔲 Layar Penuh
                             </button>
                         </div>
-                        <!-- KOTAK HASIL ANALISIS AI (Awalnya Disembunyikan) -->
-						<div id="ai-result-${idx}" class="hidden mt-3 p-3 bg-white dark:bg-gray-800 rounded-xl border border-blue-200 dark:border-gray-700 text-sm shadow-inner">
-						</div>
-                    </div>
-                    ` : ''}
+                        <div id="ai-result-${idx}" class="hidden mt-3 p-3 bg-white dark:bg-gray-800 rounded-xl border border-blue-200 dark:border-gray-700 text-sm shadow-inner"></div>
+                    </div>` : ''}
 
+                    ${!q.missing ? `
                     <div class="flex items-center justify-end gap-3 bg-gray-50 dark:bg-black/20 p-2 rounded-lg mt-4 border border-gray-100 dark:border-gray-700">
                         <label class="text-xs font-bold text-gray-500 dark:text-gray-400">Poin Didapat (Maksimal ${bobot}):</label>
-                        <input type="number" class="manual-score-input w-20 p-1.5 text-center font-bold text-sm border rounded outline-none focus:ring-2 ring-primary bg-white dark:bg-black text-gray-800 dark:text-white border-gray-300 dark:border-gray-700" 
-                            data-qid="${q.id}" data-max="${bobot}" value="${currentScore}" min="0" max="${bobot}" step="0.1">
-                    </div>
+                        <input type="number" class="manual-score-input w-20 p-1.5 text-center font-bold text-sm border rounded outline-none focus:ring-2 ring-primary bg-white dark:bg-black text-gray-800 dark:text-white border-gray-300 dark:border-gray-700"
+                            data-qid="${escapeAttr(q.id)}" data-max="${bobot}" data-display-val="${escapeAttr(displayScore)}" value="${escapeAttr(displayScore)}" min="0" max="${bobot}" step="0.1">
+                    </div>` : ''}
                 `;
                 container.appendChild(div);
             });
 
-            // Memicu MathJax untuk merender ulang rumus matematika di dalam modal koreksi
-            if(window.MathJax) MathJax.typesetPromise([document.getElementById('correction-content')]);
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise([document.getElementById('correction-content')]).catch(() => {});
+            }
         }
 
         async function saveCorrection() {
-            if(!currentCorrectionData) return;
-            
+            if (!currentCorrectionData) return;
+
             const inputs = document.querySelectorAll('.manual-score-input');
-            const finalScores = { ...currentCorrectionData.manualScores }; 
+            const finalScores = { ...currentCorrectionData.manualScores };
 
             inputs.forEach(inp => {
-                let val = parseFloat(inp.value);
-                const max = parseFloat(inp.dataset.max);
                 const qid = inp.dataset.qid;
-                if(isNaN(val)) val = 0;
-                if(val > max) val = max;
-                finalScores[qid] = val; 
+                // Pertahankan presisi float penuh jika input tidak diubah manual
+                if (inp.value === inp.dataset.displayVal && finalScores[qid] !== undefined) {
+                    return;
+                }
+                let val = parseFloat(String(inp.value).replace(',', '.'));
+                const max = parseFloat(inp.dataset.max);
+                if (isNaN(val) || val < 0) val = 0;
+                if (val > max) val = max;
+                finalScores[qid] = val;
             });
 
             let totalScore = 0;
             let maxScore = 0;
-
             currentCorrectionData.questions.forEach(q => {
-                const bobot = (currentCorrectionData.examData.kustomisasiBobot && currentCorrectionData.examData.kustomisasiBobot[q.id]) ? parseInt(currentCorrectionData.examData.kustomisasiBobot[q.id]) : (parseInt(q.skor) || 1);
-                maxScore += bobot;
-                
-                if (finalScores[q.id] !== undefined) {
-                    totalScore += finalScores[q.id];
-                }
+                if (q.missing) return;
+                maxScore += getQuestionWeight(currentCorrectionData.examData, q);
+                if (finalScores[q.id] !== undefined) totalScore += parseFloat(finalScores[q.id]) || 0;
             });
 
-            const finalPercent = maxScore > 0 ? ((totalScore / maxScore) * 100).toFixed(2) : 0;
+            const finalPercent = maxScore > 0 ? ((totalScore / maxScore) * 100).toFixed(2) : '0';
 
             try {
                 await updateDoc(doc(db, 'hasil_ujian', currentCorrectionData.docId), {
-                        skor: parseFloat(finalPercent),
-                        manualScores: finalScores, 
-                        dikoreksiOleh: auth.currentUser?.uid || 'system',
-                        dikoreksiPada: new Date().toISOString()
-                    });
-                    
-                    alert(`Tersimpan. Nilai Akhir Ujian Ini: ${finalPercent}`);
-                    
-                    // 1. Jalankan update memori lokal dulu selagi datanya masih ada
-                    for (const nis in scores) {
-                        for (const kUjian in scores[nis]) {
-                            if (scores[nis][kUjian] && scores[nis][kUjian].docId === currentCorrectionData.docId) {
-                                scores[nis][kUjian].skor = parseFloat(finalPercent);
-                                scores[nis][kUjian].manualScores = finalScores;
-                            }
+                    skor: parseFloat(finalPercent),
+                    manualScores: finalScores,
+                    dikoreksiOleh: auth.currentUser?.uid || 'system',
+                    dikoreksiPada: new Date().toISOString()
+                });
+
+                alert(`Tersimpan. Nilai Akhir Ujian Ini: ${finalPercent}`);
+
+                for (const nis in scores) {
+                    for (const kUjian in scores[nis]) {
+                        if (scores[nis][kUjian] && scores[nis][kUjian].docId === currentCorrectionData.docId) {
+                            scores[nis][kUjian].skor = parseFloat(finalPercent);
+                            scores[nis][kUjian].manualScores = finalScores;
                         }
                     }
-                    
-                    // 2. Gambar ulang tabelnya
-                    renderTable(); 
-                    
-                    // 3. BARU TUTUP MODALNYA DI PALING AKHIR
-                    closeCorrectionModal(); 
-            } catch(e) {
+                }
+
+                renderTable({ skipHeader: true });
+                closeCorrectionModal();
+            } catch (e) {
                 alert("Gagal simpan: " + e.message);
             }
         }
@@ -1931,115 +2566,145 @@
             currentCorrectionData = null;
         }
 
-        // HAPUS UJIAN INSTAN (FIX 3)
         async function deleteExamPermanently(docId, namaUjian, kodeUjian) {
-            if(!confirm(`HAPUS PERMANEN Ujian "${namaUjian}"?\nJadwal dan semua nilai siswa untuk ujian ini akan hilang selamanya.`)) return;
+            const targetExam = exams.find(e => e.id === docId);
+            const sourceCol = targetExam?.sourceCollection || 'ujian_terjadwal';
+            const jenisLabel = sourceCol === 'modul_sakti' ? 'Tugas LMS Modul Sakti' : 'Ujian CBT';
+
+            if (!confirm(`HAPUS PERMANEN ${jenisLabel} "${namaUjian}"?\nJadwal/tugas dan semua nilai siswa untuk item ini akan hilang selamanya.`)) return;
             const code = prompt(`Ketik "${kodeUjian}" untuk konfirmasi penghapusan:`);
             if (code !== kodeUjian) return alert("Penghapusan dibatalkan. Kode salah.");
 
             try {
-                await deleteDoc(doc(db, 'ujian_terjadwal', docId));
+                await deleteDoc(doc(db, sourceCol, docId));
                 const q = query(collection(db, 'hasil_ujian'), where('ujianId', '==', kodeUjian));
                 const snap = await getDocs(q);
-                const promises = [];
-                snap.forEach(d => promises.push(deleteDoc(d.ref)));
-                await Promise.all(promises);
-                
+                const docs = [];
+                snap.forEach(d => docs.push(d.ref));
+                for (const batch of chunkArray(docs, 20)) {
+                    await Promise.all(batch.map(ref => deleteDoc(ref)));
+                }
+
+                for (const nis in scores) {
+                    if (scores[nis] && scores[nis][kodeUjian]) delete scores[nis][kodeUjian];
+                }
                 exams = exams.filter(e => e.id !== docId);
                 const filterK = document.getElementById('filter-kelas').value;
-                if (filterK) renderTable(); else loadAllData(); 
-                
-            } catch (e) { alert("Gagal menghapus: " + e.message); }
+                if (filterK) renderTable(); else loadAllData();
+            } catch (e) {
+                alert("Gagal menghapus: " + e.message);
+            }
         }
 
+        // --- EXPORT EXCEL BERSIH (NAMA & NIS TERPISAH, TANPA KOLOM RAPOR) ---
         function exportToExcel() {
-            // 1. Ambil tabel asli
-            const table = document.getElementById('grades-table');
-            
-            // 2. Buat tiruan (clone) tabel di memori agar tampilan asli di layar tidak rusak
-            const cloneTable = table.cloneNode(true);
-            
-            // 3. Sapu bersih semua kotak <input> dan ubah menjadi teks angka biasa
-            const inputs = cloneTable.querySelectorAll('input');
-            inputs.forEach(input => {
-                const td = input.closest('td');
-                if (td) {
-                    // Ambil angka dari dalam kotak
-                    const nilai = input.value || '';
-                    // Timpa seluruh isi sel (termasuk ikon pensil/mata) dengan angka saja
-                    td.innerHTML = nilai; 
-                }
+            const filterK = document.getElementById('filter-kelas').value;
+            if (!filterK) return alert("Pilih kelas terlebih dahulu sebelum mengekspor ke Excel.");
+
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const sortMode = document.getElementById('sort-by').value;
+            const visibleExams = getVisibleExamsForClass(filterK);
+            const visibleCustomColumns = getVisibleCustomColumnsForClass(filterK);
+
+            const filteredStudents = students.filter(s => {
+                const matchName = String(s.nama || '').toLowerCase().includes(search) || String(s.id || '').toLowerCase().includes(search);
+                return matchName && s.kelas === filterK;
+            }).map(s => ({ ...s, ...calculateStudentSummary(s, filterK) }));
+
+            filteredStudents.sort((a, b) => {
+                if (sortMode === 'name_asc') return String(a.nama || '').localeCompare(String(b.nama || ''));
+                if (sortMode === 'name_desc') return String(b.nama || '').localeCompare(String(a.nama || ''));
+                if (sortMode === 'avg_desc') return b.avg - a.avg;
+                if (sortMode === 'avg_asc') return a.avg - b.avg;
+                return 0;
             });
 
-            // 4. Bersihkan tombol-tombol "Hapus Permanen" yang ada di baris Header (judul kolom)
-            const buttons = cloneTable.querySelectorAll('button');
-            buttons.forEach(btn => btn.remove());
+            const header = ['No', 'NIS', 'Nama Siswa', 'Kelas'];
+            visibleExams.forEach(e => header.push(e.namaUjian));
+            visibleCustomColumns.forEach(col => header.push(col.name));
+            header.push('Rata-rata Sistem', 'Nilai Akhir');
 
-            // 5. Ekspor tabel tiruan yang sudah bersih ke Excel
-            const wb = XLSX.utils.table_to_book(cloneTable, { sheet: "Nilai Siswa" });
-            XLSX.writeFile(wb, `Rekap_Nilai_${currentGuruMapel}.xlsx`);
+            const rows = [header];
+            filteredStudents.forEach((s, idx) => {
+                const row = [idx + 1, s.id, s.nama, s.kelas];
+                visibleExams.forEach(e => {
+                    const rec = scores[s.id]?.[e.kodeUjian];
+                    row.push(rec && rec.skor !== undefined && rec.skor !== null && rec.skor !== '' ? Number(parseFloat(rec.skor).toFixed(1)) : '');
+                });
+                visibleCustomColumns.forEach(col => {
+                    const val = customScores[s.id]?.[col.id];
+                    row.push(val !== undefined && val !== null && val !== '' ? parseFloat(val) : '');
+                });
+                row.push(Number(s.avg.toFixed(1)), Number(s.finalGrade));
+                rows.push(row);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Nilai Siswa");
+
+            const safeMapel = String(currentGuruMapel || 'Mapel').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const safeKelas = String(filterK).replace(/[^a-zA-Z0-9_-]/g, '_');
+            XLSX.writeFile(wb, `Rekap_Nilai_${safeMapel}_${safeKelas}.xlsx`);
         }
 
+        // --- CETAK RAPOR PERSONAL (100% SINKRON DENGAN TABEL UTAMA) ---
         function printReportCard(nis) {
             const s = students.find(x => x.id === nis);
-            if(!s) return alert("Data siswa tidak ditemukan.");
+            if (!s) return alert("Data siswa tidak ditemukan.");
 
             document.getElementById('print-name').textContent = s.nama;
             document.getElementById('print-class').textContent = s.kelas;
             document.getElementById('print-nis').textContent = s.id;
             document.getElementById('print-date').textContent = new Date().toLocaleDateString('id-ID');
             document.getElementById('print-teacher-name').textContent = currentGuruId || ".........................";
-            
+
             const tbody = document.getElementById('print-body');
             tbody.innerHTML = '';
-            
-            const filterK = document.getElementById('filter-kelas').value;
-            const studentExams = exams.filter(e => {
-                if (e.targetSemuaKelas) return true;
-                return e.targetKelas && e.targetKelas.includes(s.kelas);
-            });
 
-            let totalWeightedScore = 0;
-            let totalWeight = 0;
+            const summary = calculateStudentSummary(s, s.kelas);
             let displayedCount = 0;
 
-            studentExams.forEach((e) => {
+            summary.visibleExams.forEach(e => {
                 const record = scores[s.id]?.[e.kodeUjian];
-                const val = record ? Math.round(record.skor) : 0;
+                const hasScore = record && record.skor !== undefined && record.skor !== null && record.skor !== '' && !isNaN(parseFloat(record.skor));
+                const numScore = hasScore ? parseFloat(record.skor) : null;
                 const bobot = parseFloat(e.bobotNilai) || 1;
-                
-                if (record && record.skor !== undefined) {
-                    totalWeightedScore += parseFloat(record.skor) * bobot;
-                    totalWeight += bobot;
+                let predikat = '-';
+                if (hasScore) {
+                    if (numScore >= 90) predikat = "A";
+                    else if (numScore >= 80) predikat = "B";
+                    else if (numScore >= 70) predikat = "C";
+                    else predikat = "D";
                 }
-
-                let predikat = "D";
-                if(val >= 90) predikat = "A"; else if(val >= 80) predikat = "B"; else if(val >= 70) predikat = "C";
 
                 tbody.innerHTML += `<tr>
                     <td class="border border-black p-2 text-center">${++displayedCount}</td>
-                    <td class="border border-black p-2">[CBT] ${e.namaUjian}</td>
+                    <td class="border border-black p-2">[CBT] ${escapeHtml(e.namaUjian)}</td>
                     <td class="border border-black p-2 text-center">${bobot}</td>
-                    <td class="border border-black p-2 text-center font-bold">${val}</td>
+                    <td class="border border-black p-2 text-center font-bold">${hasScore ? formatScore(numScore) : '-'}</td>
                     <td class="border border-black p-2 text-center">${predikat}</td>
                 </tr>`;
             });
 
-            customColumns.forEach((col) => {
-                const cScore = customScores[s.id] && customScores[s.id][col.id] !== undefined ? parseFloat(customScores[s.id][col.id]) : 0;
+            summary.visibleCustomColumns.forEach(col => {
+                const rawScore = customScores[s.id]?.[col.id];
+                const hasScore = rawScore !== undefined && rawScore !== null && rawScore !== '' && !isNaN(parseFloat(rawScore));
+                const numScore = hasScore ? parseFloat(rawScore) : null;
                 const bobot = parseFloat(col.weight) || 1;
-                
-                totalWeightedScore += cScore * bobot;
-                totalWeight += bobot;
-
-                let predikat = "D";
-                if(cScore >= 90) predikat = "A"; else if(cScore >= 80) predikat = "B"; else if(cScore >= 70) predikat = "C";
+                let predikat = '-';
+                if (hasScore) {
+                    if (numScore >= 90) predikat = "A";
+                    else if (numScore >= 80) predikat = "B";
+                    else if (numScore >= 70) predikat = "C";
+                    else predikat = "D";
+                }
 
                 tbody.innerHTML += `<tr>
                     <td class="border border-black p-2 text-center">${++displayedCount}</td>
-                    <td class="border border-black p-2 text-indigo-800">[Manual] ${col.name}</td>
+                    <td class="border border-black p-2 text-indigo-800">[Manual] ${escapeHtml(col.name)}</td>
                     <td class="border border-black p-2 text-center">${bobot}</td>
-                    <td class="border border-black p-2 text-center font-bold">${cScore}</td>
+                    <td class="border border-black p-2 text-center font-bold">${hasScore ? formatScore(numScore) : '-'}</td>
                     <td class="border border-black p-2 text-center">${predikat}</td>
                 </tr>`;
             });
@@ -2049,60 +2714,55 @@
                 document.getElementById('print-avg').textContent = '0.00';
                 document.getElementById('print-final').textContent = '0';
             } else {
-                const finalAvg = totalWeight > 0 ? (totalWeightedScore / totalWeight) : 0;
-                document.getElementById('print-avg').textContent = finalAvg.toFixed(2);
-                
-                const finalGrade = editedFinalGrades[s.id] !== undefined ? editedFinalGrades[s.id] : Math.round(finalAvg);
-                document.getElementById('print-final').textContent = finalGrade;
+                document.getElementById('print-avg').textContent = summary.avg.toFixed(2);
+                document.getElementById('print-final').textContent = summary.finalGrade;
             }
 
             setTimeout(() => window.print(), 500);
         }
-		// --- MESIN PENYALIN PROMPT AI (Versi Tangguh untuk Offline) ---
+
+        // --- MESIN PENYALIN PROMPT AI (Versi Tangguh untuk Offline) ---
         window.salinPromptAI = (idx) => {
             const textArea = document.getElementById(`prompt-ai-${idx}`);
             const btn = document.getElementById(`btn-prompt-${idx}`);
+            if (!textArea || !btn) return;
             const teksAsli = btn.innerHTML;
-            
-            if (textArea) {
-                try {
-                    // Metode Klasik: Munculkan sebentar, sorot, salin, lalu sembunyikan lagi
-                    textArea.classList.remove('hidden');
-                    textArea.select();
-                    document.execCommand('copy');
-                    textArea.classList.add('hidden');
 
-                    // Animasi sukses pada tombol
-                    btn.innerHTML = '✅ Teks Instruksi Tersalin!';
-                    btn.classList.replace('text-gray-700', 'text-green-700');
-                    btn.classList.replace('bg-gray-200', 'bg-green-100');
-                    
-                    // Kembalikan ke wujud semula setelah 2.5 detik
-                    setTimeout(() => {
-                        btn.innerHTML = teksAsli;
-                        btn.classList.replace('text-green-700', 'text-gray-700');
-                        btn.classList.replace('bg-green-100', 'bg-gray-200');
-                    }, 2500);
-                } catch (err) {
-                    alert('Gagal menyalin teks. Browser memblokir akses papan klip.');
-                }
+            try {
+                textArea.classList.remove('hidden');
+                textArea.select();
+                document.execCommand('copy');
+                textArea.classList.add('hidden');
+
+                btn.innerHTML = '✅ Teks Instruksi Tersalin!';
+                btn.classList.replace('text-gray-700', 'text-green-700');
+                btn.classList.replace('bg-gray-200', 'bg-green-100');
+
+                setTimeout(() => {
+                    btn.innerHTML = teksAsli;
+                    btn.classList.replace('text-green-700', 'text-gray-700');
+                    btn.classList.replace('bg-green-100', 'bg-gray-200');
+                }, 2500);
+            } catch (err) {
+                alert('Gagal menyalin teks. Browser memblokir akses papan klip.');
             }
         };
-		// --- MESIN PEMANGGIL GEMINI API (OPSI PERTAMA) ---
+
+        // --- MESIN PEMANGGIL GEMINI API ---
         window.analisisAILangsung = async (idx) => {
             const btn = document.getElementById(`btn-ai-direct-${idx}`);
             const resultDiv = document.getElementById(`ai-result-${idx}`);
-            const promptText = document.getElementById(`prompt-ai-${idx}`).value;
+            const promptEl = document.getElementById(`prompt-ai-${idx}`);
+            if (!btn || !resultDiv || !promptEl) return;
+            const promptText = promptEl.value;
 
-            // 1. Cek atau Minta API Key (Disimpan di browser agar tidak perlu input terus)
             let apiKey = localStorage.getItem('sakti_gemini_api_key');
             if (!apiKey) {
                 apiKey = prompt("Masukkan Google Gemini API Key Anda:\n(Key ini hanya disimpan di browser perangkat ini)");
-                if (!apiKey) return; // Batal jika kosong
+                if (!apiKey) return;
                 localStorage.setItem('sakti_gemini_api_key', apiKey);
             }
 
-            // 2. Animasi Loading
             btn.disabled = true;
             btn.innerHTML = '⏳ Sedang Menganalisis...';
             btn.classList.replace('bg-blue-600', 'bg-gray-400');
@@ -2110,95 +2770,76 @@
             resultDiv.innerHTML = '<div class="text-blue-600 dark:text-blue-400 font-bold animate-pulse flex items-center gap-2"><span>🤖</span> AI sedang membaca jawaban siswa, mohon tunggu...</div>';
 
             try {
-                // 3. Menyiapkan Data Payload (Teks Prompt & Gambar dari UI)
-                let geminiParts = [{ text: promptText }];
+                const geminiParts = [{ text: promptText }];
+                let skippedNonBase64 = 0;
 
-                // MENDETEKSI GAMBAR LANGSUNG DARI TAMPILAN LAYAR GURU
                 const containerJawaban = btn.closest('.bg-blue-50, .dark\\:bg-blue-900\\/10');
                 if (containerJawaban) {
-                    // Cari semua elemen gambar di dalam kotak jawaban ini
                     const images = containerJawaban.querySelectorAll('img');
                     images.forEach(img => {
-                        const imgBase64 = img.src;
-                        // Pastikan itu gambar Base64 yang valid
-                        if (imgBase64 && imgBase64.startsWith('data:image')) {
-                            const mimeType = imgBase64.split(';')[0].split(':')[1];
-                            const base64Data = imgBase64.split(',')[1];
-                            geminiParts.push({
-                                inlineData: {
-                                    mimeType: mimeType,
-                                    data: base64Data
-                                }
-                            });
+                        const imgSrc = img.src;
+                        if (imgSrc && imgSrc.startsWith('data:image')) {
+                            const mimeType = imgSrc.split(';')[0].split(':')[1];
+                            const base64Data = imgSrc.split(',')[1];
+                            geminiParts.push({ inlineData: { mimeType, data: base64Data } });
+                        } else if (imgSrc) {
+                            skippedNonBase64++;
                         }
                     });
                 }
 
-                // 4. Memanggil API Gemini (Menggunakan model gemini-3.5-flash yang terbaru)
                 const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${apiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: geminiParts }]
-                    })
+                    body: JSON.stringify({ contents: [{ parts: geminiParts }] })
                 });
 
                 const data = await response.json();
-                
-                // Jika API Key salah atau limit habis
                 if (data.error) throw new Error(data.error.message);
 
-                // 5. Menampilkan Hasil & Parsing Markdown Dasar
-                let aiText = data.candidates[0].content.parts[0].text;
-                
-                // Mengubah format **tebal** bawaan AI menjadi tag HTML agar rapi
+                const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error("Respons AI kosong atau diblokir filter keamanan.");
+
+                let aiText = escapeHtml(rawText);
                 aiText = aiText.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-black dark:text-white">$1</strong>');
-                
+                const noteImg = skippedNonBase64 > 0
+                    ? `<div class="mt-2 text-xs text-amber-600 dark:text-amber-400">Catatan: ${skippedNonBase64} foto berbasis URL eksternal tidak ikut dikirim ke AI (hanya foto Base64 yang terbaca otomatis).</div>`
+                    : '';
+
                 resultDiv.innerHTML = `
                     <div class="text-xs font-bold text-blue-700 dark:text-blue-400 uppercase tracking-wider mb-2 border-b border-blue-200 dark:border-blue-800 pb-2">Hasil Analisis Asisten AI:</div>
                     <div class="text-gray-900 dark:text-gray-100 whitespace-pre-wrap font-sans text-sm leading-relaxed">${aiText}</div>
+                    ${noteImg}
                     <button onclick="localStorage.removeItem('sakti_gemini_api_key'); alert('API Key telah dihapus.');" class="mt-4 px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 dark:bg-red-900/30 dark:hover:bg-red-900/50 dark:text-red-400 rounded text-xs font-medium transition-colors border border-red-200 dark:border-red-800">🗑️ Hapus API Key dari memori</button>
                 `;
 
-                // 6. Membangunkan MathJax agar merender rumus matematika (LaTeX) di dalam kotak hasil
                 if (window.MathJax) {
                     if (MathJax.typesetPromise) {
-                        // Untuk MathJax versi 3 (Modern)
-                        MathJax.typesetPromise([resultDiv]).catch((err) => console.log('MathJax error:', err));
+                        MathJax.typesetPromise([resultDiv]).catch(err => console.log('MathJax error:', err));
                     } else if (MathJax.Hub) {
-                        // Untuk MathJax versi 2 (Legacy)
                         MathJax.Hub.Queue(["Typeset", MathJax.Hub, resultDiv]);
                     }
                 }
             } catch (error) {
-                // Tangani Error
                 resultDiv.innerHTML = `
                     <div class="text-red-500 font-bold mb-1">❌ Gagal menghubungi AI:</div>
-                    <div class="text-xs text-red-400">${error.message}</div>
+                    <div class="text-xs text-red-400">${escapeHtml(error.message)}</div>
                     <button onclick="localStorage.removeItem('sakti_gemini_api_key');" class="mt-2 px-2 py-1 bg-red-100 text-red-600 rounded text-xs">Reset API Key</button>
                 `;
             } finally {
-                // Kembalikan Tombol
                 btn.disabled = false;
                 btn.innerHTML = '🤖 Minta AI Analisis Langsung';
                 btn.classList.replace('bg-gray-400', 'bg-blue-600');
             }
         };
-		// --- FITUR TAMBAHAN LAYAR PENUH ---
-        // Menambahkan style CSS untuk merusak batasan ukuran modal menjadi layar penuh
-        document.head.insertAdjacentHTML('beforeend', '<style>.modal-fullscreen-active > div { width: 100vw !important; height: 100vh !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; }</style>');
 
-        // Fungsi mengubah ukuran modal
+        // --- FITUR TAMBAHAN LAYAR PENUH ---
+        document.head.insertAdjacentHTML('beforeend', '<style>.modal-fullscreen-active > div { width: 100vw !important; height: 100vh !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; }</style>');
         window.toggleFullscreenModal = (btn) => {
-            // Mencari pembungkus paling luar dari jendela modal (yang menutupi seluruh layar)
             const modalWrapper = btn.closest('.fixed.inset-0');
             if (modalWrapper) {
                 modalWrapper.classList.toggle('modal-fullscreen-active');
-                if (modalWrapper.classList.contains('modal-fullscreen-active')) {
-                    btn.innerHTML = '🔳 Perkecil Layar';
-                } else {
-                    btn.innerHTML = '🔲 Layar Penuh';
-                }
+                btn.innerHTML = modalWrapper.classList.contains('modal-fullscreen-active') ? '🔳 Perkecil Layar' : '🔲 Layar Penuh';
             }
         };
     </script>

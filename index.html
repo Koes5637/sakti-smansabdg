@@ -763,49 +763,669 @@
             if(el) el.innerHTML = val.toLocaleString('id-ID');
         }
         
-        // PENTING: Tambahkan library SheetJS agar fitur Unduh Excel bekerja
-        const script = document.createElement('script');
-        script.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
-        document.head.appendChild(script);
+        // Muat library SheetJS secara aman dan tunggu sampai siap dipakai
+        let xlsxLoadPromise = null;
+        function ensureXlsxLoaded() {
+            if (window.XLSX && window.XLSX.utils) return Promise.resolve(window.XLSX);
+            if (xlsxLoadPromise) return xlsxLoadPromise;
+            xlsxLoadPromise = new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+                script.onload = () => {
+                    if (window.XLSX && window.XLSX.utils) {
+                        resolve(window.XLSX);
+                    } else {
+                        xlsxLoadPromise = null;
+                        script.remove();
+                        reject(new Error('Library Excel (SheetJS) gagal diinisialisasi.'));
+                    }
+                };
+                script.onerror = () => {
+                    xlsxLoadPromise = null;
+                    script.remove();
+                    reject(new Error('Gagal mengunduh library Excel. Periksa koneksi internet Anda.'));
+                };
+                document.head.appendChild(script);
+            });
+            return xlsxLoadPromise;
+        }
+        ensureXlsxLoaded().catch(() => {});
+
+        // Pastikan koneksi AppSekolah aktif & sudah login anonim
+        async function getSchoolDbSafe() {
+            const savedConfig = localStorage.getItem('sakti_school_config');
+            if (!savedConfig) throw new Error('Sesi sekolah tidak ditemukan. Silakan login ulang.');
+            const existingApps = firebase.apps.filter(a => a.name === 'AppSekolah');
+            const schoolApp = existingApps.length === 0
+                ? firebase.initializeApp(JSON.parse(savedConfig), 'AppSekolah')
+                : firebase.app('AppSekolah');
+            if (!schoolApp.auth().currentUser) {
+                await schoolApp.auth().signInAnonymously();
+            }
+            return schoolApp.firestore();
+        }
+
+        // Rapikan Timestamp Firestore, objek bersarang, dan batasi panjang sel Excel
+        function formatDocForExcel(id, rawData) {
+            const clean = { ID: id };
+            Object.entries(rawData || {}).forEach(([k, v]) => {
+                let val = v;
+                if (val && typeof val.toDate === 'function') {
+                    val = val.toDate().toLocaleString('id-ID');
+                } else if (val instanceof Date) {
+                    val = val.toLocaleString('id-ID');
+                } else if (Array.isArray(val) || (val && typeof val === 'object')) {
+                    try {
+                        val = JSON.stringify(val);
+                    } catch {
+                        val = String(val);
+                    }
+                }
+                if (typeof val === 'string' && val.length > 32000) {
+                    val = val.slice(0, 32000) + '... [dipotong]';
+                }
+                clean[k] = val === undefined || val === null ? '' : val;
+            });
+            return clean;
+        }
+
+        // Helper: urutan kelas Romawi / angka (aman untuk nilai 0 seperti SD)
+        function sortKelasRomawiArsip(a, b) {
+            const romans = {
+                'SD': 0, '1': 1, '2': 2, '3': 3, '4': 4, '5': 5, '6': 6,
+                'VII': 7, 'VIII': 8, 'IX': 9, 'X': 10, 'XI': 11, 'XII': 12, 'UMUM': 99
+            };
+            const keyA = String(a || '').replace(/Kelas/i, '').trim().toUpperCase().split('-')[0];
+            const keyB = String(b || '').replace(/Kelas/i, '').trim().toUpperCase().split('-')[0];
+            const valA = romans[keyA] ?? 99;
+            const valB = romans[keyB] ?? 99;
+            if (valA !== valB) return valA - valB;
+            return String(a || '').localeCompare(String(b || ''), 'id', { numeric: true });
+        }
+
+        // Helper: nama tab Excel aman (maks 31 karakter, bebas karakter terlarang, unik)
+        function makeSafeSheetName(rawName, usedNames) {
+            let base = String(rawName || 'Kelas')
+                .replace(/[\\/*?:[\]]/g, '-')
+                .replace(/^'+|'+$/g, '')
+                .trim() || 'Kelas';
+            base = base.slice(0, 31);
+
+            let candidate = base;
+            let counter = 2;
+            while (usedNames.has(candidate.toLowerCase())) {
+                const suffix = `_${counter}`;
+                candidate = base.slice(0, 31 - suffix.length) + suffix;
+                counter++;
+            }
+            usedNames.add(candidate.toLowerCase());
+            return candidate;
+        }
+
+        // Helper: ubah 'YYYY-MM-DD' menjadi 'DD/MM/YY' (ringkas & jelas lintas tahun ajaran)
+        function formatTglPendek(dateStr) {
+            const [y, m, d] = String(dateStr || '').split('-');
+            if (!y || !m || !d) return dateStr;
+            return `${d}/${m}/${y.slice(-2)}`;
+        }
+
+        // Helper: ekstrak kelas & tanggal dari ID dokumen presensi
+        // Format baru: "${kelas}_${mapel}_${YYYY-MM-DD}" | Format lama: "${kelas}_${YYYY-MM-DD}"
+        function parsePresensiDocId(docId, docData, activeMapel, knownClasses) {
+            const mDate = String(docId || '').match(/^(.*)_(\d{4}-\d{2}-\d{2})$/);
+            if (!mDate) return null;
+
+            const prefix = mDate[1];
+            const tanggal = mDate[2];
+            const prefixLower = prefix.toLowerCase();
+
+            const mapelCandidates = [docData && docData.mapel, activeMapel]
+                .filter(Boolean)
+                .map(s => String(s).trim());
+
+            for (const m of mapelCandidates) {
+                const suffix = `_${m}`;
+                if (prefixLower.endsWith(suffix.toLowerCase())) {
+                    const kls = prefix.slice(0, prefix.length - suffix.length).trim();
+                    if (kls) return { kelas: kls, tanggal, isLegacy: false };
+                }
+            }
+
+            if (knownClasses.has(prefix.trim().toUpperCase())) {
+                return { kelas: knownClasses.get(prefix.trim().toUpperCase()), tanggal, isLegacy: true };
+            }
+
+            const lastIdx = prefix.lastIndexOf('_');
+            if (lastIdx > 0) {
+                return { kelas: prefix.slice(0, lastIdx).trim(), tanggal, isLegacy: false };
+            }
+            return { kelas: prefix.trim(), tanggal, isLegacy: true };
+        }
 
         window.downloadArsipPribadi = async () => {
             const btn = document.getElementById('btn-arsip-pribadi');
+            const originalHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = "Menyusun Arsip...";
-            
+            btn.textContent = "Menyusun Arsip...";
+
             try {
-                const mapel = localStorage.getItem('cbt_user_mapel');
-                const guruId = localStorage.getItem('cbt_user_id');
+                await ensureXlsxLoaded();
+                const schoolDb = await getSchoolDbSafe();
+
+                const mapel = (localStorage.getItem('cbt_user_mapel') || '').trim();
+                const guruId = (localStorage.getItem('cbt_user_id') || '').trim();
+                const guruName = (localStorage.getItem('cbt_user_name') || guruId).trim();
+                const isAdmin = mapel.toUpperCase() === 'ADMIN PUSAT' || guruId.toLowerCase() === 'admin';
+                const mapelUpper = mapel.toUpperCase();
+                const guruLower = guruId.toLowerCase();
+
+                let guruKelasList = [];
+                try {
+                    const rawKelas = localStorage.getItem('cbt_user_kelas');
+                    const parsedKelas = rawKelas ? JSON.parse(rawKelas) : [];
+                    if (Array.isArray(parsedKelas)) guruKelasList = parsedKelas;
+                } catch {}
+
+                if (!guruId || !mapel) {
+                    throw new Error('Data sesi guru/mapel tidak lengkap. Silakan login ulang.');
+                }
+
                 const wb = XLSX.utils.book_new();
+                const usedSheetNames = new Set();
+                const errors = [];
+                const ringkasanKelas = [];
 
-                // 1. Ambil Presensi Guru Ini
-                const snapPresensi = await firebase.app('AppSekolah').firestore().collection('presensi')
-                    .where('guru_id', '==', guruId)
-                    .where('mapel', '==', mapel).get();
-                
-                let dataPresensi = [];
-                snapPresensi.forEach(doc => dataPresensi.push({ ID: doc.id, ...doc.data() }));
-                if(dataPresensi.length > 0) {
-                    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataPresensi), "Arsip Presensi");
+                // 0. Ambil daftar siswa agar NIS bisa diterjemahkan ke Nama Siswa
+                const siswaById = new Map();
+                const siswaByKelasKey = new Map();
+                const kelasDisplayMap = new Map();
+                const guruKelasUpperSet = new Set();
+
+                guruKelasList.forEach(k => {
+                    const clean = String(k || '').trim();
+                    if (clean && clean.toUpperCase() !== 'SEMUA') {
+                        const key = clean.toUpperCase();
+                        guruKelasUpperSet.add(key);
+                        kelasDisplayMap.set(key, clean);
+                    }
+                });
+
+                try {
+                    const snapSiswa = await schoolDb.collection('siswa').get();
+                    snapSiswa.forEach(doc => {
+                        const d = doc.data() || {};
+                        const nama = String(d.nama || d.name || doc.id).trim();
+                        const kelas = String(d.kelas || '').trim();
+                        const kelasKey = kelas.toUpperCase();
+                        const info = { id: doc.id, nama, kelas };
+
+                        siswaById.set(doc.id, info);
+                        if (kelasKey) {
+                            if (!kelasDisplayMap.has(kelasKey)) kelasDisplayMap.set(kelasKey, kelas);
+                            if (!siswaByKelasKey.has(kelasKey)) siswaByKelasKey.set(kelasKey, []);
+                            siswaByKelasKey.get(kelasKey).push(info);
+                        }
+                    });
+                } catch (err) {
+                    console.warn('Gagal membaca koleksi siswa:', err);
+                    errors.push('siswa: ' + err.message);
                 }
 
-                // 2. Ambil Nilai/Ujian Guru Ini
-                const snapUjian = await firebase.app('AppSekolah').firestore().collection('hasil_ujian')
-                    .where('mapel', '==', mapel).get();
-                
-                let dataUjian = [];
-                snapUjian.forEach(doc => dataUjian.push({ ID: doc.id, ...doc.data() }));
-                if(dataUjian.length > 0) {
-                    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dataUjian), "Arsip Nilai Ujian");
+                // 1. Ambil & kelompokkan Presensi per Kelas -> Tanggal (hanya tanggal yang ada H/S/I/A)
+                const presensiByKelas = new Map();
+                try {
+                    const snapPresensi = await schoolDb.collection('presensi').get();
+                    snapPresensi.forEach(doc => {
+                        const d = doc.data() || {};
+                        const docGuru = String(d.guru_id ?? d.guruId ?? d.id_guru ?? d.idGuru ?? '').trim().toLowerCase();
+                        const docMapelRaw = String(d.mapel ?? d.nama_mapel ?? (d.metadata && d.metadata.mapel) ?? '').trim();
+                        const docMapelUpper = docMapelRaw.toUpperCase();
+
+                        if (!isAdmin && docMapelUpper !== mapelUpper) return;
+
+                        const parsed = parsePresensiDocId(doc.id, d, mapel, kelasDisplayMap);
+                        if (!parsed || !parsed.kelas || !parsed.tanggal) return;
+
+                        const kelasUpper = parsed.kelas.toUpperCase();
+                        if (!isAdmin) {
+                            if (docGuru && docGuru !== guruLower) return;
+                            if (!docGuru && !guruKelasUpperSet.has(kelasUpper)) return;
+                        }
+
+                        // Kumpulkan hanya entri siswa dengan status valid H/S/I/A
+                        const records = {};
+                        let validCount = 0;
+                        Object.entries(d).forEach(([fieldKey, val]) => {
+                            if (val && typeof val === 'object' && !Array.isArray(val) && 'status' in val) {
+                                const st = String(val.status || '').trim().toLowerCase();
+                                if (st === 'h' || st === 's' || st === 'i' || st === 'a') {
+                                    records[fieldKey] = st.toUpperCase();
+                                    validCount++;
+                                }
+                            }
+                        });
+
+                        // Lewati tanggal jika tidak ada satupun siswa yang tercatat absensinya
+                        if (validCount === 0) return;
+
+                        if (!kelasDisplayMap.has(kelasUpper)) kelasDisplayMap.set(kelasUpper, parsed.kelas);
+                        if (!presensiByKelas.has(kelasUpper)) presensiByKelas.set(kelasUpper, new Map());
+
+                        const dateKey = isAdmin && docMapelRaw
+                            ? `${parsed.tanggal}|${docMapelRaw}`
+                            : parsed.tanggal;
+                        const kelasMap = presensiByKelas.get(kelasUpper);
+                        const existing = kelasMap.get(dateKey);
+
+                        // Jika tanggal yang sama punya dokumen baru & legacy, utamakan format baru
+                        if (!existing || (existing.isLegacy && !parsed.isLegacy)) {
+                            kelasMap.set(dateKey, { isLegacy: parsed.isLegacy, records });
+                        }
+                    });
+                } catch (err) {
+                    console.warn('Gagal membaca koleksi presensi:', err);
+                    errors.push('presensi: ' + err.message);
                 }
 
-                XLSX.writeFile(wb, `Arsip_${mapel}_${guruId}_2026.xlsx`);
-                alert("Arsip berhasil diunduh!");
-            } catch(e) {
+                // Gabungkan kelas ampuan guru & kelas yang ditemukan pada data presensi
+                const targetKelasSet = new Set();
+                if (!isAdmin) {
+                    guruKelasUpperSet.forEach(k => targetKelasSet.add(k));
+                }
+                presensiByKelas.forEach((_, k) => targetKelasSet.add(k));
+
+                const sortedKelasKeys = Array.from(targetKelasSet).sort((a, b) =>
+                    sortKelasRomawiArsip(kelasDisplayMap.get(a) || a, kelasDisplayMap.get(b) || b)
+                );
+
+                // Buat 1 tab sheet per kelas
+                sortedKelasKeys.forEach(kelasUpper => {
+                    const kelasLabel = kelasDisplayMap.get(kelasUpper) || kelasUpper;
+                    const kelasMap = presensiByKelas.get(kelasUpper) || new Map();
+                    const validDates = Array.from(kelasMap.keys()).sort((a, b) => a.localeCompare(b));
+
+                    const activeStudents = [...(siswaByKelasKey.get(kelasUpper) || [])]
+                        .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+                    const activeIdSet = new Set(activeStudents.map(s => s.id));
+
+                    // Pastikan ID siswa yang pernah terabsen tapi tidak ada di kelas ini tetap tercatat
+                    const extraIdSet = new Set();
+                    validDates.forEach(dateKey => {
+                        Object.keys(kelasMap.get(dateKey).records).forEach(sid => {
+                            if (!activeIdSet.has(sid)) extraIdSet.add(sid);
+                        });
+                    });
+                    const extraStudents = Array.from(extraIdSet)
+                        .sort((a, b) => a.localeCompare(b, 'id'))
+                        .map(sid => {
+                            const other = siswaById.get(sid);
+                            if (other) {
+                                return { id: sid, nama: `${other.nama} [Kelas saat ini: ${other.kelas || '-'}]` };
+                            }
+                            return { id: sid, nama: `[Tidak terdaftar di data siswa]` };
+                        });
+
+                    const allRows = [...activeStudents, ...extraStudents];
+                    // Lewati jika kelas benar-benar tidak punya siswa maupun data presensi
+                    if (allRows.length === 0 && validDates.length === 0) return;
+
+                    const dateColStart = 3; // A=No, B=NIS, C=Nama Siswa, D..=Tanggal
+                    const numDates = validDates.length;
+                    const dateColEnd = dateColStart + numDates - 1;
+                    const totalCols = dateColStart + numDates + 4; // + Hadir, Sakit, Izin, Alpha
+
+                    const startTgl = numDates > 0 ? formatTglPendek(validDates[0].split('|')[0]) : '-';
+                    const endTgl = numDates > 0 ? formatTglPendek(validDates[numDates - 1].split('|')[0]) : '-';
+                    const periodeText = numDates > 0
+                        ? `${startTgl} s.d. ${endTgl} (${numDates} pertemuan)`
+                        : 'Belum ada presensi tercatat';
+
+                    const headers = [
+                        'No',
+                        'NIS',
+                        'Nama Siswa',
+                        ...validDates.map(dk => {
+                            const [tgl, mName] = dk.split('|');
+                            return mName ? `${formatTglPendek(tgl)} (${mName})` : formatTglPendek(tgl);
+                        }),
+                        'Hadir',
+                        'Sakit',
+                        'Izin',
+                        'Alpha'
+                    ];
+
+                    const aoa = [
+                        [`REKAP PRESENSI - ${mapel}`],
+                        [`Kelas: ${kelasLabel} | Guru: ${guruName} (${guruId}) | Periode: ${periodeText}`],
+                        [],
+                        headers
+                    ];
+
+                    const firstDateCol = numDates > 0 ? XLSX.utils.encode_col(dateColStart) : '';
+                    const lastDateCol = numDates > 0 ? XLSX.utils.encode_col(dateColEnd) : '';
+
+                    allRows.forEach((student, idx) => {
+                        const excelRowNum = idx + 5; // Header di baris 4, data mulai baris 5
+                        const row = [idx + 1, student.id, student.nama];
+                        let h = 0, s = 0, i = 0, a = 0;
+
+                        validDates.forEach(dateKey => {
+                            const st = kelasMap.get(dateKey).records[student.id] || '';
+                            row.push(st);
+                            if (st === 'H') h++;
+                            else if (st === 'S') s++;
+                            else if (st === 'I') i++;
+                            else if (st === 'A') a++;
+                        });
+
+                        if (numDates > 0) {
+                            const range = `${firstDateCol}${excelRowNum}:${lastDateCol}${excelRowNum}`;
+                            row.push(
+                                { t: 'n', f: `COUNTIF(${range},"H")`, v: h },
+                                { t: 'n', f: `COUNTIF(${range},"S")`, v: s },
+                                { t: 'n', f: `COUNTIF(${range},"I")`, v: i },
+                                { t: 'n', f: `COUNTIF(${range},"A")`, v: a }
+                            );
+                        } else {
+                            row.push(0, 0, 0, 0);
+                        }
+                        aoa.push(row);
+                    });
+
+                    const ws = XLSX.utils.aoa_to_sheet(aoa);
+                    ws['!merges'] = [
+                        { s: { r: 0, c: 0 }, e: { r: 0, c: Math.max(totalCols - 1, 6) } },
+                        { s: { r: 1, c: 0 }, e: { r: 1, c: Math.max(totalCols - 1, 6) } }
+                    ];
+                    ws['!cols'] = [
+                        { wch: 5 },  // No
+                        { wch: 15 }, // NIS
+                        { wch: 32 }, // Nama Siswa
+                        ...validDates.map(() => ({ wch: isAdmin ? 18 : 10 })),
+                        { wch: 8 },  // Hadir
+                        { wch: 8 },  // Sakit
+                        { wch: 8 },  // Izin
+                        { wch: 8 }   // Alpha
+                    ];
+                    if (allRows.length > 0) {
+                        ws['!autofilter'] = {
+                            ref: XLSX.utils.encode_range({
+                                s: { r: 3, c: 0 },
+                                e: { r: 3 + allRows.length, c: totalCols - 1 }
+                            })
+                        };
+                    }
+
+                    const sheetName = makeSafeSheetName(kelasLabel, usedSheetNames);
+                    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+                    ringkasanKelas.push(`${sheetName} (${numDates} tgl, ${allRows.length} siswa)`);
+                });
+
+                // 2. Ambil Daftar Ujian CBT (ujian_terjadwal) & Tugas LMS (modul_sakti)
+                const examsList = [];
+                const examCodeSet = new Set();
+
+                try {
+                    const [eSnap, mSnap] = await Promise.all([
+                        schoolDb.collection('ujian_terjadwal').get(),
+                        schoolDb.collection('modul_sakti').get()
+                    ]);
+
+                    eSnap.forEach(doc => {
+                        const d = doc.data() || {};
+                        const docMapel = String(d.mapel ?? (d.metadata && d.metadata.mapel) ?? '').trim().toUpperCase();
+                        if (!isAdmin && d.dibuatOleh !== guruId && d.jenis_ujian !== 'TERPUSAT') return;
+                        if (!isAdmin && docMapel && docMapel !== mapelUpper) return;
+                        if (d.status === 'aktif' && d.kodeUjian) {
+                            examsList.push({
+                                id: doc.id,
+                                kodeUjian: String(d.kodeUjian).trim(),
+                                namaUjian: String(d.namaUjian || d.kodeUjian).trim(),
+                                jenis: d.jenis_ujian === 'TERPUSAT' ? 'TERPUSAT' : 'CBT',
+                                bobot: parseFloat(d.bobotNilai) || 1,
+                                targetSemuaKelas: Boolean(d.targetSemuaKelas),
+                                targetKelas: Array.isArray(d.targetKelas) ? d.targetKelas.map(k => String(k).trim().toUpperCase()) : [],
+                                adaEsai: d.hasManualCorrection === true || d.adaEsai === true ? 'Ya' : 'Tidak',
+                                tanggal: d.tanggal || ''
+                            });
+                            examCodeSet.add(String(d.kodeUjian).trim());
+                        }
+                    });
+
+                    mSnap.forEach(doc => {
+                        const d = doc.data() || {};
+                        if (!isAdmin && d.guru_id !== guruId) return;
+                        if (d.tugasAktif && d.id_modul) {
+                            examsList.push({
+                                id: doc.id,
+                                kodeUjian: String(d.id_modul).trim(),
+                                namaUjian: 'Tugas: ' + String(d.judul || 'LMS').trim(),
+                                jenis: 'TUGAS LMS',
+                                bobot: parseFloat(d.bobotNilai) || 1,
+                                targetSemuaKelas: Boolean(d.is_publik) && (!Array.isArray(d.target_kelas) || d.target_kelas.length === 0),
+                                targetKelas: Array.isArray(d.target_kelas) ? d.target_kelas.map(k => String(k).trim().toUpperCase()) : [],
+                                adaEsai: d.hasManualCorrection === true ? 'Ya' : 'Tidak',
+                                tanggal: d.dibuat_pada || ''
+                            });
+                            examCodeSet.add(String(d.id_modul).trim());
+                        }
+                    });
+                } catch (err) {
+                    console.warn('Gagal membaca daftar ujian/tugas:', err);
+                    errors.push('ujian/modul: ' + err.message);
+                }
+
+                // 3. Ambil Hasil Ujian & Petakan per (kodeUjian -> nis -> skor)
+                const scoreMap = new Map();
+                let totalHasilUjian = 0;
+
+                try {
+                    const snapHasil = await schoolDb.collection('hasil_ujian').get();
+                    snapHasil.forEach(doc => {
+                        const d = doc.data() || {};
+                        const docCode = String(d.ujianId || d.kodeUjian || '').trim();
+                        const docNis = String(d.nis || d.userId || '').trim();
+                        const docMapel = String(d.mapel ?? d.nama_mapel ?? (d.metadata && d.metadata.mapel) ?? '').trim().toUpperCase();
+
+                        if (!docCode || !docNis) return;
+                        if (!isAdmin && !examCodeSet.has(docCode) && docMapel !== mapelUpper) return;
+
+                        if (!scoreMap.has(docCode)) scoreMap.set(docCode, new Map());
+                        const examScores = scoreMap.get(docCode);
+                        const numVal = parseFloat(d.skor);
+                        const scoreVal = !isNaN(numVal) ? Math.round(numVal * 100) / 100 : (d.skor ?? '');
+
+                        // Jika ada duplikat percobaan, simpan yang terbaru atau nilai yang sudah dikoreksi
+                        const existing = examScores.get(docNis);
+                        if (!existing || d.isRemedial || (d.waktuSelesai && String(d.waktuSelesai) >= String(existing.waktu || ''))) {
+                            examScores.set(docNis, { skor: scoreVal, waktu: d.waktuSelesai || '' });
+                        }
+                        totalHasilUjian++;
+                    });
+                } catch (err) {
+                    console.warn('Gagal membaca koleksi hasil_ujian:', err);
+                    errors.push('hasil_ujian: ' + err.message);
+                }
+				
+				// 3B. Ambil Nilai Akhir Manual dari Pengolahan Nilai (laporan_siswa)
+                const nilaiAkhirMap = new Map();
+                if (!isAdmin) {
+                    try {
+                        const snapRapor = await schoolDb.collection('laporan_siswa').get();
+                        snapRapor.forEach(doc => {
+                            const rData = doc.data() || {};
+                            const naObj = rData.nilai_akhir;
+                            if (!naObj || typeof naObj !== 'object') return;
+
+                            let val = naObj[mapel];
+                            if (val === undefined) {
+                                const matchedKey = Object.keys(naObj).find(
+                                    k => String(k).trim().toUpperCase() === mapelUpper
+                                );
+                                if (matchedKey !== undefined) val = naObj[matchedKey];
+                            }
+
+                            if (val !== undefined && val !== null && val !== '' && typeof val !== 'object') {
+                                const num = parseFloat(String(val).replace(',', '.'));
+                                nilaiAkhirMap.set(doc.id, !isNaN(num) ? num : val);
+                            }
+                        });
+                    } catch (err) {
+                        console.warn('Gagal membaca koleksi laporan_siswa:', err);
+                        errors.push('laporan_siswa: ' + err.message);
+                    }
+                }
+
+                // 4. Buat Sheet Daftar Ujian & Tugas
+                const ringkasanNilai = [];
+                if (examsList.length > 0) {
+                    const daftarRows = examsList.map((ex, i) => ({
+                        No: i + 1,
+                        'Kode Ujian/Tugas': ex.kodeUjian,
+                        'Nama Ujian/Tugas': ex.namaUjian,
+                        Jenis: ex.jenis,
+                        Bobot: ex.bobot,
+                        'Target Kelas': ex.targetSemuaKelas ? 'Semua Kelas' : (ex.targetKelas.join(', ') || '-'),
+                        'Ada Esai Kompleks': ex.adaEsai,
+                        'Jumlah Peserta': scoreMap.has(ex.kodeUjian) ? scoreMap.get(ex.kodeUjian).size : 0
+                    }));
+                    const wsDaftar = XLSX.utils.json_to_sheet(daftarRows);
+                    wsDaftar['!cols'] = [
+                        { wch: 5 }, { wch: 18 }, { wch: 36 }, { wch: 12 }, { wch: 8 }, { wch: 24 }, { wch: 18 }, { wch: 14 }
+                    ];
+                    const sheetDaftar = makeSafeSheetName('Daftar Ujian', usedSheetNames);
+                    XLSX.utils.book_append_sheet(wb, wsDaftar, sheetDaftar);
+                }
+
+                // 5. Buat Sheet Rekap Nilai per Kelas (1 tab per kelas)
+                sortedKelasKeys.forEach(kelasUpper => {
+                    const kelasLabel = kelasDisplayMap.get(kelasUpper) || kelasUpper;
+                    const students = [...(siswaByKelasKey.get(kelasUpper) || [])]
+                        .sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+                    if (students.length === 0) return;
+
+                    const studentIdSet = new Set(students.map(s => s.id));
+                    const kelasExams = examsList.filter(ex => {
+                        if (ex.targetKelas.includes(kelasUpper)) return true;
+                        if (ex.targetSemuaKelas) {
+                            const examScores = scoreMap.get(ex.kodeUjian);
+                            if (!examScores) return false;
+                            for (const nis of examScores.keys()) {
+                                if (studentIdSet.has(nis)) return true;
+                            }
+                        }
+                        return false;
+                    });
+                    if (kelasExams.length === 0) return;
+
+                    const numExams = kelasExams.length;
+                    const scoreColStart = 3; // A=No, B=NIS, C=Nama Siswa, D..=Ujian
+                    const scoreColEnd = scoreColStart + numExams - 1;
+                    const totalColsNilai = scoreColStart + numExams + 2; // + Rata-Rata + Nilai Akhir
+
+                    const aoaNilai = [
+                        [`REKAP NILAI - ${mapel}`],
+                        [`Kelas: ${kelasLabel} | Guru: ${guruName} (${guruId}) | Jumlah Ujian/Tugas: ${numExams}`],
+                        [],
+                        [
+                            'No',
+                            'NIS',
+                            'Nama Siswa',
+                            ...kelasExams.map(ex => `${ex.namaUjian} (B:${ex.bobot})`),
+                            'Rata-Rata',
+                            'Nilai Akhir'
+                        ]
+                    ];
+
+                    const firstScoreCol = XLSX.utils.encode_col(scoreColStart);
+                    const lastScoreCol = XLSX.utils.encode_col(scoreColEnd);
+
+                    students.forEach((student, idx) => {
+                        const excelRowNum = idx + 5;
+                        const row = [idx + 1, student.id, student.nama];
+                        const numericScores = [];
+
+                        kelasExams.forEach(ex => {
+                            const entry = scoreMap.get(ex.kodeUjian)?.get(student.id);
+                            if (entry && entry.skor !== '' && !isNaN(parseFloat(entry.skor))) {
+                                const val = parseFloat(entry.skor);
+                                row.push(val);
+                                numericScores.push(val);
+                            } else {
+                                row.push('');
+                            }
+                        });
+
+                        const rawAvg = numericScores.length > 0
+                            ? numericScores.reduce((a, b) => a + b, 0) / numericScores.length
+                            : null;
+                        const avgVal = rawAvg !== null ? Math.round(rawAvg * 100) / 100 : '';
+                        const range = `${firstScoreCol}${excelRowNum}:${lastScoreCol}${excelRowNum}`;
+                        const avgColLetter = XLSX.utils.encode_col(scoreColEnd + 1);
+                        const avgCellRef = `${avgColLetter}${excelRowNum}`;
+                        row.push({ t: 'n', f: `IFERROR(AVERAGE(${range}),"")`, v: avgVal === '' ? 0 : avgVal });
+
+                        const nilaiAkhir = nilaiAkhirMap.has(student.id)
+                            ? nilaiAkhirMap.get(student.id)
+                            : (rawAvg !== null
+                                ? { t: 'n', f: `IF(${avgCellRef}="","",ROUND(${avgCellRef},0))`, v: Math.round(rawAvg) }
+                                : '');
+                        row.push(nilaiAkhir);
+
+                        aoaNilai.push(row);
+                    });
+
+                    const wsNilai = XLSX.utils.aoa_to_sheet(aoaNilai);
+                    wsNilai['!merges'] = [
+                        { s: { r: 0, c: 0 }, e: { r: 0, c: Math.max(totalColsNilai - 1, 5) } },
+                        { s: { r: 1, c: 0 }, e: { r: 1, c: Math.max(totalColsNilai - 1, 5) } }
+                    ];
+                    wsNilai['!cols'] = [
+                        { wch: 5 },
+                        { wch: 15 },
+                        { wch: 32 },
+                        ...kelasExams.map(() => ({ wch: 20 })),
+                        { wch: 12 },
+                        { wch: 13 }
+                    ];
+                    wsNilai['!autofilter'] = {
+                        ref: XLSX.utils.encode_range({
+                            s: { r: 3, c: 0 },
+                            e: { r: 3 + students.length, c: totalColsNilai - 1 }
+                        })
+                    };
+
+                    const sheetNilaiName = makeSafeSheetName(`Nilai ${kelasLabel}`, usedSheetNames);
+                    XLSX.utils.book_append_sheet(wb, wsNilai, sheetNilaiName);
+                    ringkasanNilai.push(`${sheetNilaiName} (${numExams} ujian, ${students.length} siswa)`);
+                });
+
+                if (wb.SheetNames.length === 0) {
+                    if (errors.length > 0) {
+                        throw new Error('Tidak dapat membaca data arsip (' + errors.join('; ') + ').');
+                    }
+                    alert(`Belum ada data presensi atau hasil ujian untuk mapel "${mapel}" (ID: ${guruId}).`);
+                    return;
+                }
+
+                const safeMapel = mapel.replace(/[^a-zA-Z0-9_-]+/g, '_');
+                const safeGuru = guruId.replace(/[^a-zA-Z0-9_-]+/g, '_');
+                const tahun = new Date().getFullYear();
+
+                XLSX.writeFile(wb, `Arsip_${safeMapel}_${safeGuru}_${tahun}.xlsx`);
+
+                const infoKelas = ringkasanKelas.length > 0 ? ringkasanKelas.join('\n- ') : 'Tidak ada';
+                const infoNilai = ringkasanNilai.length > 0
+                    ? `\n\nRekap Nilai per kelas:\n- ${ringkasanNilai.join('\n- ')}\n(Total ${examsList.length} ujian/tugas, ${totalHasilUjian} entri nilai)`
+                    : '';
+                const catatanError = errors.length > 0 ? `\n\nCatatan (gagal dibaca): ${errors.join('; ')}` : '';
+                alert(`Arsip berhasil diunduh!\n\nPresensi per kelas:\n- ${infoKelas}${infoNilai}${catatanError}`);
+            } catch (e) {
+                console.error('Error downloadArsipPribadi:', e);
                 alert("Gagal membuat arsip: " + e.message);
             } finally {
                 btn.disabled = false;
-                btn.innerHTML = "Unduh Arsip Tahunan Saya (Excel)";
+                btn.innerHTML = originalHtml;
             }
         };
         

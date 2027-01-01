@@ -173,11 +173,17 @@
                 <span id="autoshape-badge" class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 text-[9px] font-extrabold">OFF</span>
             </button>
 
-            <button id="btn-open-templates" class="h-9 px-2.5 sm:px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer" title="Pustaka Template Bangun Ruang 2D & Template Saya">
+            <button id="btn-open-graph" class="h-9 px-2.5 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer" title="Grafik Fungsi">
+                <i class="fa-solid fa-chart-line"></i><span class="hidden sm:inline">Grafik</span>
+            </button>
+            <button id="btn-open-templates" class="h-9 px-2.5 sm:px-3 rounded-xl border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer" title="Pustaka Template & Template Saya">
                 <i class="fa-solid fa-cubes"></i>
                 <span class="hidden sm:inline">Template</span>
             </button>
 
+            <select id="mapel-selector" class="h-9 px-2 rounded-xl border border-teal-300 bg-teal-50 text-xs font-bold text-teal-800 cursor-pointer" title="Pilih Mata Pelajaran">
+                <option value="mat">Matematika</option><option value="fis">Fisika</option><option value="kim">Kimia</option><option value="bio">Biologi</option>
+            </select>
             <select id="bg-selector" class="h-9 px-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none focus:border-teal-500 cursor-pointer" title="Pilih Latar Papan Tulis">
                 <option value="plain">Putih Polos</option>
                 <option value="grid">Kotak Matematika</option>
@@ -685,6 +691,46 @@
         </div>
     </div>
 
+    <div id="modal-graph" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-3 text-sm max-h-full overflow-y-auto">
+            <h2 class="font-extrabold">Grafik fungsi &amp; program linear</h2>
+            <label class="block">Fungsi (maks. 4) atau pertidaksamaan linear (maks. 8), satu per baris
+                <textarea id="graph-input" rows="4" class="mt-1 w-full border border-slate-300 rounded-lg p-2" style="user-select:text" placeholder="y = x^2 - 4x + 3&#10;atau:&#10;x + y <= 6&#10;2x + y <= 8&#10;x >= 0&#10;y >= 0"></textarea>
+            </label>
+            <label class="block">Fungsi objektif (opsional, untuk program linear)
+                <input id="graph-obj" type="text" class="mt-1 w-full border border-slate-300 rounded-lg p-1.5" style="user-select:text" placeholder="z = 3x + 2y">
+            </label>
+            <label class="flex items-center gap-2"><input id="graph-auto" type="checkbox" checked> Atur batas otomatis (program linear)</label>
+            <div class="grid grid-cols-2 gap-2">
+                <label>x dari <input id="graph-x1" type="number" value="-10" class="w-full border border-slate-300 rounded-lg p-1.5"></label>
+                <label>x sampai <input id="graph-x2" type="number" value="10" class="w-full border border-slate-300 rounded-lg p-1.5"></label>
+                <label>y dari <input id="graph-y1" type="number" value="-10" class="w-full border border-slate-300 rounded-lg p-1.5"></label>
+                <label>y sampai <input id="graph-y2" type="number" value="10" class="w-full border border-slate-300 rounded-lg p-1.5"></label>
+            </div>
+            <label class="block">Sudut trigonometri
+                <select id="graph-unit" class="mt-1 w-full border border-slate-300 rounded-lg p-1.5">
+                    <option value="rad">Radian (angka biasa)</option><option value="pi">Radian dalam π</option><option value="deg">Derajat</option>
+                </select>
+            </label>
+            <p class="text-xs text-slate-500">Pada pilihan π, batas x ditulis sebagai kelipatan π (2 berarti 2π).</p>
+            <fieldset class="border border-slate-200 rounded-lg p-2 space-y-1">
+                <legend class="font-bold px-1">Tampilkan</legend>
+                <label class="flex items-center gap-2"><input id="show-x" type="checkbox" checked> Titik potong sumbu x</label>
+                <label class="flex items-center gap-2"><input id="show-y" type="checkbox" checked> Titik potong sumbu y</label>
+                <label class="flex items-center gap-2"><input id="show-corner" type="checkbox" checked> Titik pojok lain (program linear)</label>
+                <label class="flex items-center gap-2"><input id="show-shade" type="checkbox" checked> Arsiran (program linear)</label>
+                <label class="flex items-center gap-2">Ukuran angka <input id="graph-font" type="range" min="0.8" max="2" step="0.1" value="1" class="flex-1"> <span id="graph-font-val">100%</span></label>
+            </fieldset>
+            <p id="graph-error" class="text-rose-600 text-xs"></p>
+            <div class="flex justify-end gap-2">
+                <button id="graph-cancel" class="px-3 py-2 rounded-lg bg-slate-100 font-bold">Batal</button>
+                <button id="graph-draw" class="px-3 py-2 rounded-lg bg-teal-600 text-white font-bold">Gambar grafik</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="symbol-bar" class="hidden fixed top-16 left-1/2 -translate-x-1/2 bg-white border border-slate-300 rounded-xl shadow-lg p-1 flex flex-wrap justify-center gap-1" style="z-index:60;width:min(94vw,30rem)"></div>
+
     <!-- Toast Notifikasi -->
     <div id="toast-box" class="toast-hidden fixed bottom-5 left-1/2 z-[70] px-4 py-2 rounded-full bg-slate-900/95 text-white text-xs font-bold shadow-xl whitespace-nowrap">
         <span id="toast-msg">Notifikasi</span>
@@ -1061,25 +1107,27 @@
                 const sy = newB.h / Math.max(1, oldB.h);
                 const mapX = x => newB.x + (x - oldB.x) * sx;
                 const mapY = y => newB.y + (y - oldB.y) * sy;
+                // posisi tiap bagian dihitung relatif terhadap kotak lama, bukan disamakan dengan kotak baru
+                const box = { x: mapX(obj.x), y: mapY(obj.y), w: obj.w * sx, h: obj.h * sy };
 
                 if (obj.type === 'line' || obj.type === 'arrow') {
                     obj.x1 = mapX(obj.x1); obj.y1 = mapY(obj.y1);
                     obj.x2 = mapX(obj.x2); obj.y2 = mapY(obj.y2);
                 } else if (obj.type === 'polygon' && Array.isArray(obj.points)) {
                     obj.points.forEach(p => { p.x = mapX(p.x); p.y = mapY(p.y); });
-                    obj.x = newB.x; obj.y = newB.y; obj.w = newB.w; obj.h = newB.h;
+                    Object.assign(obj, box);
                 } else if (obj.type === 'angle' || obj.type === 'angle-plain') {
                     obj.vertex = { x: mapX(obj.vertex.x), y: mapY(obj.vertex.y) };
                     obj.p1 = { x: mapX(obj.p1.x), y: mapY(obj.p1.y) };
                     obj.p2 = { x: mapX(obj.p2.x), y: mapY(obj.p2.y) };
                 } else if (obj.type === 'group') {
-                    obj.x = newB.x; obj.y = newB.y; obj.w = newB.w; obj.h = newB.h;
+                    Object.assign(obj, box);
                     (obj.children || []).forEach(ch => scaleObjectInBox(ch, oldB, newB));
                 } else if (obj.type === 'text') {
-                    obj.x = newB.x; obj.y = newB.y; obj.w = newB.w; obj.h = newB.h;
+                    Object.assign(obj, box);
                     obj.fontSize = Math.max(12, Math.round((obj.fontSize || 22) * ((sx + sy) / 2)));
                 } else {
-                    obj.x = newB.x; obj.y = newB.y; obj.w = newB.w; obj.h = newB.h;
+                    Object.assign(obj, box);
                 }
             }
 
@@ -1089,6 +1137,7 @@
                     (obj.children || []).forEach(ch => applyColorToObject(ch, color));
                     return;
                 }
+                if (obj.type === 'image' && obj.graph) { recolorGraph(obj, color); return; }
                 if (obj.type === 'image' || obj.type === 'fill-layer') return;
                 obj.color = color;
             }
@@ -2022,6 +2071,22 @@
             }
 
             // Isi Warna & Arsiran (Mode Area/Irisan 2D vs Mode 1 Bangun Utuh)
+            const hasGraph = o => (o.type === 'image' && !!o.graph && !o.graph.isRegion) || (o.type === 'group' && (o.children || []).some(hasGraph));
+            function drawBoundary(ctx, o) {
+                if (o.type === 'fill-layer' || o.type === 'text') return;
+                if (!hasGraph(o)) { drawObject(ctx, o); return; }
+                if (o.type === 'group') { o.children.forEach(ch => drawBoundary(ctx, ch)); return; }
+                const before = opt;
+                opt = { ...o.graph.style, boundary: true };
+                const cv = buildGraph(...o.graph.args);
+                opt = before;
+                ctx.save();
+                ctx.translate(o.x + o.w / 2, o.y + o.h / 2);
+                ctx.rotate(o.rotation || 0);
+                ctx.drawImage(cv, -o.w / 2, -o.h / 2, o.w, o.h);
+                ctx.restore();
+            }
+
             function handleHybridFillAt(pt) {
                 const page = currentPage();
                 const fillObj = {
@@ -2071,7 +2136,7 @@
                 boundaryCanvas.height = h;
                 const bctx = boundaryCanvas.getContext('2d', { willReadFrequently: true });
                 page.objects.forEach(o => {
-                    if (o.type !== 'fill-layer' && o.type !== 'text') drawObject(bctx, o);
+                    if (o.type !== 'fill-layer' && o.type !== 'text') drawBoundary(bctx, o);
                 });
 
                 const imgData = bctx.getImageData(0, 0, w, h).data;
@@ -2161,8 +2226,12 @@
                     src: outCanvas.toDataURL('image/png'),
                     rotation: 0
                 };
-                // Tempatkan di bawah garis agar garis batas tetap tajam
-                page.objects.unshift(layerObj);
+                // Tempatkan di bawah garis; di atas grafik agar tidak tertutup latar putihnya
+                let under = 0;
+                page.objects.forEach((o, i) => {
+                    if (hasGraph(o) && pt.x >= o.x && pt.x <= o.x + o.w && pt.y >= o.y && pt.y <= o.y + o.h) under = i + 1;
+                });
+                page.objects.splice(under, 0, layerObj);
                 getCachedImage(layerObj.src, () => renderMain());
                 commitHistory();
                 renderMain();
@@ -2262,7 +2331,10 @@
 
             function commitTextEditor() {
                 if (inlineTextEditor.classList.contains('hidden')) return;
-                const text = inlineTextEditor.innerText.trim();
+                let text = inlineTextEditor.innerText.trim();
+                if (document.getElementById('mapel-selector').value === 'kim') {
+                    text = text.replace(/([A-Z][a-z]?|\))(\d+)/g, (_, a, n) => a + n.replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]));
+                }
                 const x = parseFloat(inlineTextEditor.style.left) || 40;
                 const y = parseFloat(inlineTextEditor.style.top) || 40;
                 const fs = parseFloat(inlineTextEditor.style.fontSize) || 22;
@@ -3462,7 +3534,7 @@
             function renderTemplatesModal() {
                 // 1. Built-in 7 Bangun Ruang 2D
                 tplPanelBuiltin.innerHTML = '';
-                BUILTIN_TEMPLATES.forEach(tpl => {
+                TEMPLATE_MAPEL[mapelSelector.value].list.forEach(tpl => {
                     const card = document.createElement('button');
                     card.className = 'p-3 rounded-2xl border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 bg-white flex flex-col items-center gap-2 transition cursor-pointer group';
                     card.innerHTML = `<canvas width="110" height="90" class="w-[110px] h-[90px]"></canvas><span class="text-xs font-bold text-slate-700 group-hover:text-teal-700">${tpl.name}</span>`;
@@ -3493,7 +3565,7 @@
                     card.innerHTML = `
                         <button class="btn-del-tpl absolute top-2 right-2 w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer" title="Hapus Template"><i class="fa-solid fa-trash"></i></button>
                         <canvas width="130" height="92" class="w-[130px] h-[92px] cursor-pointer"></canvas>
-                        <span class="text-xs font-bold text-slate-700 truncate w-full text-center cursor-pointer">${tpl.name}</span>
+                        <span class="text-xs font-bold text-slate-700 truncate w-full text-center cursor-pointer">${String(tpl.name).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)}</span>
                     `;
                     renderMiniPreview(tpl.objects || [], card.querySelector('canvas'));
                     card.querySelector('canvas').addEventListener('click', () => insertTemplateObjects(tpl.objects, tpl.name));
@@ -3728,6 +3800,547 @@
                 renderMain();
                 updateFloatingBar();
             }
+
+
+            // ----- Template Fisika & Kimia -----
+            const paint = () => ({ color: state.color, lineWidth: state.lineWidth, dashStyle: 'solid', rotation: 0 });
+            function mkArrow(x1, y1, x2, y2) { return { id: nextId(), type: 'arrow', x1, y1, x2, y2, ...paint() }; }
+            function mkRect(x, y, w, h) { return { id: nextId(), type: 'rect', x, y, w, h, ...paint() }; }
+            function mkText(x, y, text, fs = 18) {
+                mainCtx.font = `600 ${fs}px Inter, sans-serif`;
+                return { id: nextId(), type: 'text', x, y, w: mainCtx.measureText(text).width + 16, h: fs * 1.35 + 8, text, fontSize: fs, color: state.color, rotation: 0 };
+            }
+            // titik "x,y x,y ..." menjadi rangkaian garis
+            function mkPath(points, dash) {
+                const p = points.split(' ').map(q => q.split(',').map(Number));
+                return p.slice(1).map((b, i) => mkLine(p[i][0], p[i][1], b[0], b[1], dash));
+            }
+            const tpl = (name, build) => ({ name, build });
+
+            const FISIKA = [
+                tpl('Vektor & Komponen', () => [mkArrow(0,160,240,160), mkArrow(0,160,0,0), mkArrow(0,160,190,40),
+                    ...mkPath('190,40 190,160', 'dashed'), ...mkPath('190,40 0,40', 'dashed'),
+                    mkText(195,15,'F'), mkText(90,165,'Fx'), mkText(-35,85,'Fy'), mkText(40,132,'θ')]),
+                tpl('Gaya pada Balok', () => [...mkPath('0,180 300,180'), mkRect(100,110,100,70),
+                    mkArrow(150,145,150,45), mkArrow(150,145,150,255), mkArrow(200,145,285,145), mkArrow(100,145,30,145),
+                    mkText(158,45,'N'), mkText(158,230,'w'), mkText(270,115,'F'), mkText(30,115,'f')]),
+                tpl('Bidang Miring', () => [...mkPath('0,200 320,200 320,40 0,200'),
+                    ...mkPath('139,99 193,72 213,112 159,139 139,99'),
+                    mkArrow(176,106,176,196), mkArrow(176,106,136,26), mkArrow(176,106,248,70),
+                    mkText(182,170,'w'), mkText(112,18,'N'), mkText(245,45,'f'), mkText(55,175,'θ')]),
+                tpl('Katrol', () => [...mkPath('20,0 180,0'), ...mkPath('100,0 100,40'), mkEllipse(60,40,80,80),
+                    ...mkPath('60,80 60,190'), ...mkPath('140,80 140,150'), mkRect(35,190,50,45), mkRect(115,150,50,45),
+                    mkText(40,198,'m₁'), mkText(120,158,'m₂')]),
+                tpl('Pegas', () => [...mkPath('0,0 0,100 260,100'), ...mkPath('0,70 20,70 30,50 50,90 70,50 90,90 110,50 130,90 140,70 160,70'),
+                    mkRect(160,40,60,60), mkArrow(220,70,280,70), mkText(180,55,'m'), mkText(275,40,'F'), mkText(80,15,'k')]),
+                tpl('Rangkaian Seri', () => [...mkPath('110,160 0,160 0,0 50,0'), mkRect(50,-15,60,30), ...mkPath('110,0 170,0'),
+                    mkRect(170,-15,60,30), ...mkPath('230,0 280,0 280,160 150,160'), ...mkPath('110,135 110,185'), ...mkPath('150,148 150,172'),
+                    mkText(65,-48,'R₁'), mkText(185,-48,'R₂'), mkText(122,190,'V')]),
+                tpl('Rangkaian Paralel', () => [...mkPath('110,180 0,180 0,40 70,40 70,0 110,0'), mkRect(110,-15,70,30),
+                    ...mkPath('180,0 220,0 220,80 180,80'), mkRect(110,65,70,30), ...mkPath('110,80 70,80 70,40'),
+                    ...mkPath('220,40 290,40 290,180 165,180'), ...mkPath('125,155 125,205'), ...mkPath('165,168 165,192'),
+                    mkText(130,-48,'R₁'), mkText(130,100,'R₂'), mkText(138,208,'V')]),
+                tpl('Lensa Cembung', () => [...mkPath('0,100 400,100'), mkEllipse(188,0,24,200),
+                    ...[60,130,270,340].flatMap(x => mkPath(`${x},93 ${x},107`)),
+                    mkText(40,112,'2F₂'), mkText(115,112,'F₂'), mkText(255,112,'F₁'), mkText(320,112,'2F₁'), mkArrow(80,100,80,40)]),
+                tpl('Grafik v–t (GLBB)', () => [mkArrow(0,180,280,180), mkArrow(0,180,0,0), ...mkPath('0,140 220,40'),
+                    ...mkPath('220,40 220,180', 'dashed'), ...mkPath('220,40 0,40', 'dashed'),
+                    mkText(-10,-30,'v (m/s)'), mkText(285,170,'t (s)'), mkText(-35,128,'v₀'), mkText(-35,28,'vₜ')])
+            ];
+
+            const KIMIA = [
+                tpl('Benzena', () => [...mkPath('70,0 140,40 140,120 70,160 0,120 0,40 70,0'), mkEllipse(30,40,80,80)]),
+                tpl('Metana (CH₄)', () => [mkText(80,80,'C',24), mkText(80,0,'H',24), mkText(80,160,'H',24), mkText(0,80,'H',24), mkText(160,80,'H',24),
+                    ...mkPath('96,42 96,76'), ...mkPath('96,124 96,158'), ...mkPath('36,101 74,101'), ...mkPath('118,101 156,101')]),
+                tpl('Etena (C₂H₄)', () => [mkText(60,60,'C',24), mkText(140,60,'C',24), mkText(0,0,'H',24), mkText(0,120,'H',24), mkText(200,0,'H',24), mkText(200,120,'H',24),
+                    ...mkPath('96,76 136,76'), ...mkPath('96,86 136,86'), ...mkPath('32,34 62,64'), ...mkPath('32,128 62,98'), ...mkPath('198,34 168,64'), ...mkPath('198,128 168,98')]),
+                tpl('Lewis H₂O', () => [mkText(80,40,'O',30), mkText(10,100,'H',30), mkText(150,100,'H',30),
+                    mkText(80,8,'• •',22), mkText(122,45,'••',22), mkText(48,70,'• •',22), mkText(118,75,'• •',22)]),
+                tpl('Atom Bohr (Na)', () => [mkText(91,88,'11+',16), ...[40,70,100].map(r => mkEllipse(110-r,100-r,2*r,2*r)),
+                    ...[[40,2],[70,8],[100,1]].flatMap(([r,n]) => Array.from({length:n}, (_, i) => {
+                        const a = 2 * Math.PI * i / n - Math.PI / 2;
+                        return mkText(110 + r*Math.cos(a) - 13, 100 + r*Math.sin(a) - 16, '●', 14);
+                    }))]),
+                tpl('Panah Kesetimbangan', () => [mkArrow(0,0,160,0), mkArrow(160,18,0,18)]),
+                tpl('Gelas Kimia', () => [...mkPath('0,0 12,10 12,160 132,160 132,0'), ...mkPath('12,70 132,70', 'dashed'),
+                    ...[40,70,100,130].flatMap(y => mkPath(`112,${y} 132,${y}`))]),
+                tpl('Erlenmeyer', () => [...mkPath('55,0 105,0'), ...mkPath('60,0 60,60 0,170 160,170 100,60 100,0'), ...mkPath('27,120 133,120', 'dashed')]),
+                tpl('Tabung Reaksi', () => [...mkPath('0,0 60,0'), ...mkPath('10,0 10,150 16,166 30,172 44,166 50,150 50,0'), ...mkPath('10,100 50,100', 'dashed')])
+            ];
+
+            const BIOLOGI = [
+                tpl('Sel Hewan', () => [mkEllipse(0,0,260,200), mkEllipse(90,60,80,75), mkEllipse(118,85,22,22), mkEllipse(30,50,50,24), mkEllipse(170,135,55,26), mkEllipse(185,45,25,25),
+                    ...mkPath('150,75 290,30'), mkText(292,15,'Nukleus'), ...mkPath('215,148 290,160'), mkText(292,148,'Mitokondria'), ...mkPath('40,170 -20,205'), mkText(-90,205,'Membran sel')]),
+                tpl('Sel Tumbuhan', () => [mkRect(0,0,280,200), mkRect(10,10,260,180), mkEllipse(70,55,150,95), mkEllipse(215,25,45,45), mkEllipse(25,25,50,28), mkEllipse(30,145,50,28),
+                    mkText(105,88,'Vakuola'), ...mkPath('250,45 310,30'), mkText(312,15,'Nukleus'), ...mkPath('75,160 310,170'), mkText(312,158,'Kloroplas'), ...mkPath('280,100 310,100'), mkText(312,88,'Dinding sel')]),
+                tpl('Mitosis', () => ['Profase','Metafase','Anafase','Telofase'].flatMap((n, i) => {
+                    const o = i * 150, q = d => d.split(' ').map(c => { const [x, y] = c.split(','); return `${+x + o},${y}`; }).join(' ');
+                    const inti = [['40,35 70,75', '70,35 40,75'], ['50,45 70,55 50,65', '70,45 50,55 70,65'], ['30,30 50,20 70,30', '30,90 50,100 70,90'], ['35,25 65,35', '35,95 65,85']][i];
+                    const sel = i === 3 ? [mkEllipse(o,0,100,60), mkEllipse(o,60,100,60)] : [mkEllipse(o,0,100,120)];
+                    return [...sel, ...inti.flatMap(d => mkPath(q(d))), mkText(o + 10, 130, n, 16)];
+                })),
+                tpl('DNA', () => {
+                    const pt = (i, f) => `${60 + f * 50 * Math.sin(i * Math.PI / 8)},${i * 12}`;
+                    const strand = f => Array.from({ length: 25 }, (_, i) => pt(i, f)).join(' ');
+                    return [...mkPath(strand(1)), ...mkPath(strand(-1)), ...[2,4,6,10,12,14,18,20,22].flatMap(i => mkPath(`${pt(i, 1)} ${pt(i, -1)}`))];
+                }),
+                tpl('Neuron', () => [mkEllipse(40,40,80,80), mkEllipse(65,65,30,30), ...mkPath('50,55 10,20 0,0'), ...mkPath('10,20 -10,35'), ...mkPath('45,100 0,135'), ...mkPath('80,40 85,0'),
+                    ...mkPath('120,80 400,80'), ...[140,205,270].map(x => mkEllipse(x,65,55,30)), ...mkPath('400,80 440,45'), ...mkPath('400,80 445,80'), ...mkPath('400,80 440,115'),
+                    mkText(-10,145,'Dendrit'), mkText(45,125,'Badan sel'), mkText(190,100,'Akson (mielin)')]),
+                tpl('Persilangan (Punnett)', () => [mkRect(0,0,240,240), ...mkPath('80,0 80,240'), ...mkPath('160,0 160,240'), ...mkPath('0,80 240,80'), ...mkPath('0,160 240,160'),
+                    mkText(30,28,'♂×♀'), mkText(110,28,'A'), mkText(190,28,'a'), mkText(30,108,'A'), mkText(30,188,'a'),
+                    mkText(100,108,'AA'), mkText(180,108,'Aa'), mkText(100,188,'Aa'), mkText(180,188,'aa')]),
+                tpl('Bagan Silsilah', () => [mkRect(40,0,50,50), mkEllipse(160,0,50,50), ...mkPath('90,25 160,25'), ...mkPath('125,25 125,90'), ...mkPath('45,90 205,90'),
+                    ...mkPath('45,90 45,120'), ...mkPath('125,90 125,120'), ...mkPath('205,90 205,120'), mkRect(20,120,50,50), mkEllipse(100,120,50,50), mkRect(180,120,50,50)]),
+                tpl('Rantai Makanan', () => ['Padi','Belalang','Katak','Ular','Elang'].flatMap((n, i) => [mkText(i * 130, 0, n), ...(i < 4 ? [mkArrow(i * 130 + 90, 16, i * 130 + 125, 16)] : [])])),
+                tpl('Piramida Ekologi', () => [...mkPath('160,0 320,240 0,240 160,0'), ...mkPath('120,60 200,60'), ...mkPath('80,120 240,120'), ...mkPath('40,180 280,180'),
+                    mkText(330,20,'Konsumen III'), mkText(330,75,'Konsumen II'), mkText(330,135,'Konsumen I'), mkText(330,195,'Produsen')])
+            ];
+
+            // ----- Tombol simbol rumus -----
+            const symbolBar = document.getElementById('symbol-bar');
+            const SYMBOLS = {
+                graph: ['²','³','√(','π','≤','≥'],
+                text: ['²','³','ⁿ','₁','₂','√','π','θ','α','β','≤','≥','≠','±','×','÷','°','∞','∫','Σ','½','→']
+            };
+            const symbolKind = el => el === inlineTextEditor ? 'text' : (el && (el.id === 'graph-input' || el.id === 'graph-obj') ? 'graph' : null);
+            document.addEventListener('focusin', e => {
+                const kind = symbolKind(e.target);
+                if (!kind) return;
+                symbolBar.innerHTML = SYMBOLS[kind].map(c => `<button type="button" class="min-w-[2.25rem] h-9 px-2 rounded-lg bg-slate-100 font-bold">${c.replace('<', '&lt;')}</button>`).join('');
+                if (kind === 'graph') {
+                    // di jendela grafik: menjadi bagian isi, tepat di bawah kotak yang sedang diisi
+                    symbolBar.className = 'flex flex-wrap gap-1';
+                    symbolBar.style.cssText = '';
+                    e.target.closest('label').after(symbolBar);
+                } else {
+                    // di alat teks: melayang di sisi layar yang jauh dari kotak teks
+                    const low = e.target.getBoundingClientRect().top > window.innerHeight / 2;
+                    symbolBar.className = 'fixed left-1/2 -translate-x-1/2 bg-white border border-slate-300 rounded-xl shadow-lg p-1 flex flex-wrap justify-center gap-1 ' + (low ? 'top-16' : 'bottom-16');
+                    symbolBar.style.cssText = 'z-index:60;width:min(94vw,30rem)';
+                    document.body.appendChild(symbolBar);
+                }
+            });
+            document.addEventListener('focusout', e => {
+                if (symbolKind(e.target) === 'text') setTimeout(() => { if (!symbolKind(document.activeElement)) symbolBar.classList.add('hidden'); }, 100);
+            });
+            // cegah fokus pindah saat tombol simbol ditekan
+            ['pointerdown', 'mousedown'].forEach(ev => symbolBar.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); }));
+            symbolBar.addEventListener('click', e => {
+                const b = e.target.closest('button');
+                if (b) document.execCommand('insertText', false, b.textContent);
+            });
+
+            const TEMPLATE_MAPEL = {
+                mat: { nama: 'Matematika', label: 'Bangun Ruang 2D', list: BUILTIN_TEMPLATES },
+                fis: { nama: 'Fisika', label: 'Fisika', list: FISIKA },
+                kim: { nama: 'Kimia', label: 'Kimia', list: KIMIA },
+                bio: { nama: 'Biologi', label: 'Biologi', list: BIOLOGI }
+            };
+            const mapelSelector = document.getElementById('mapel-selector');
+            function applyMapel(value) {
+                const m = TEMPLATE_MAPEL[value] || TEMPLATE_MAPEL.mat;
+                mapelSelector.value = TEMPLATE_MAPEL[value] ? value : 'mat';
+                document.getElementById('tpl-tab-builtin').textContent = `${m.label} (${m.list.length})`;
+                document.querySelector('header h1').textContent = `PTV ${m.nama}`;
+                document.title = `Papan Tulis Virtual (PTV) ${m.nama} - SAKTI`;
+                renderTemplatesModal();
+                try { localStorage.setItem('sakti_ptv_mapel', mapelSelector.value); } catch (_) {}
+            }
+            mapelSelector.addEventListener('change', () => { applyMapel(mapelSelector.value); showToast(`Mode ${TEMPLATE_MAPEL[mapelSelector.value].nama}`); });
+
+            // ----- Grafik fungsi -----
+            let opt = { x: true, y: true, corner: true, shade: true, fs: 1 };
+            function compileFn(src, deg) {
+                const clean = src.toLowerCase().replace(/\s+/g, '').replace(/^(y|f\(x\))=/, '')
+                    .replace(/²/g, '^2').replace(/³/g, '^3').replace(/[−–]/g, '-').replace(/π/g, 'pi').replace(/,/g, '.').replace(/√|akar/g, 'sqrt');
+                const re = /\d+(\.\d+)?|sqrt|sin|cos|tan|log|ln|abs|pi|[xe()+\-*\/^]/g;
+                const t = clean.match(re) || [];
+                if (!t.length || t.join('') !== clean) throw new Error('Penulisan tidak dikenali: ' + src);
+                const k = deg ? Math.PI / 180 : 1;
+                const F = { sqrt: Math.sqrt, sin: a => Math.sin(a * k), cos: a => Math.cos(a * k), tan: a => Math.tan(a * k), log: Math.log10, ln: Math.log, abs: Math.abs };
+                let i = 0;
+                const fail = () => { throw new Error('Periksa tanda kurung atau operator: ' + src); };
+                function expr() {
+                    let a = term();
+                    while (t[i] === '+' || t[i] === '-') { const op = t[i++], l = a, r = term(); a = op === '+' ? x => l(x) + r(x) : x => l(x) - r(x); }
+                    return a;
+                }
+                function term() {
+                    let a = unary();
+                    while (i < t.length && !['+', '-', ')'].includes(t[i])) {
+                        const op = (t[i] === '*' || t[i] === '/') ? t[i++] : '*';
+                        const l = a, r = unary();
+                        a = op === '*' ? x => l(x) * r(x) : x => l(x) / r(x);
+                    }
+                    return a;
+                }
+                function unary() {
+                    if (t[i] === '-') { i++; const a = unary(); return x => -a(x); }
+                    return power();
+                }
+                function power() {
+                    const a = atom();
+                    if (t[i] !== '^') return a;
+                    i++; const b = unary();
+                    return x => Math.pow(a(x), b(x));
+                }
+                function atom() {
+                    const v = t[i++];
+                    if (v === 'x') return x => x;
+                    if (v === 'pi') return () => Math.PI;
+                    if (v === 'e') return () => Math.E;
+                    if (/^\d/.test(v)) return () => Number(v);
+                    if (v === '(') { const a = expr(); if (t[i++] !== ')') fail(); return a; }
+                    if (F[v]) { const a = power(); return x => F[v](a(x)); }
+                    fail();
+                }
+                const f = expr();
+                if (i !== t.length) fail();
+                return f;
+            }
+
+            function niceStep(range) {
+                const raw = range / 10, p = Math.pow(10, Math.floor(Math.log10(raw)));
+                return p * [1, 2, 5, 10].find(m => m * p >= raw);
+            }
+
+            function piLabel(v) {
+                const k = v / Math.PI;
+                if (Math.abs(k) < 1e-6) return '0';
+                const d = [1, 2, 3, 4, 6, 8, 12].find(q => Math.abs(k * q - Math.round(k * q)) < 1e-6);
+                if (!d) return +k.toFixed(2) + 'π';
+                const n = Math.round(k * d);
+                return (n < 0 ? '-' : '') + (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'π' + (d > 1 ? '/' + d : '');
+            }
+
+            // akar: perubahan tanda (bagi dua) atau kurva yang menyinggung sumbu x
+            function findRoots(f, x1, x2) {
+                const N = 2000, h = (x2 - x1) / N, roots = [];
+                const add = r => { if (Math.abs(f(r)) < 1e-6 && !roots.some(q => Math.abs(q - r) < h * 2)) roots.push(r); };
+                for (let i = 0; i <= N; i++) {
+                    const x = x1 + i * h, v = f(x), w = f(x + h), u = f(x - h);
+                    if (Math.abs(v) < 1e-9) add(x);
+                    else if (i < N && v * w < 0) {
+                        let lo = x, hi = x + h;
+                        for (let n = 0; n < 60; n++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; }
+                        add((lo + hi) / 2);
+                    } else if (u * v > 0 && v * w > 0 && Math.abs(v) <= Math.abs(u) && Math.abs(v) < Math.abs(w)) {
+                        let lo = x - h, hi = x + h;
+                        for (let n = 0; n < 80; n++) { const p = lo + (hi - lo) / 3, q = hi - (hi - lo) / 3; if (Math.abs(f(p)) < Math.abs(f(q))) hi = q; else lo = p; }
+                        add((lo + hi) / 2);
+                    }
+                }
+                return roots.length > 30 ? [] : roots; // terlalu banyak titik tidak terbaca
+            }
+
+            function buildGraph(lines, x1, x2, y1, y2, unit) {
+                const deg = unit === 'deg', isPi = unit === 'pi';
+                if (isPi) { x1 *= Math.PI; x2 *= Math.PI; }
+                // baris "x = a" adalah garis tegak, misalnya sumbu simetri
+                const vert = lines.map(l => {
+                    const m = l.replace(/\s+/g, '').match(/^x=(.+)$/i);
+                    if (!m) return null;
+                    const a = /x/i.test(m[1]) ? NaN : compileFn(m[1], deg)(0);
+                    if (!Number.isFinite(a)) throw new Error('Garis tegak ditulis x = bilangan, misalnya x = 2');
+                    return a;
+                });
+                const fns = lines.map((l, n) => vert[n] === null ? compileFn(l, deg) : null);
+                const W = 720, H = 540, cv = document.createElement('canvas');
+                cv.width = W; cv.height = H;
+                const g = cv.getContext('2d');
+                // mode batas arsir: hanya sumbu, kurva, dan bingkai pada latar transparan
+                if (opt.boundary) g.fillText = g.fill = g.fillRect = () => {};
+                const X = x => (x - x1) / (x2 - x1) * W, Y = y => H - (y - y1) / (y2 - y1) * H;
+                const line = (a, b, c, d, color, lw) => { if (opt.boundary && color === '#e2e8f0') return; g.strokeStyle = color; g.lineWidth = lw; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
+                g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+                g.font = `${Math.round(13 * opt.fs)}px Inter, sans-serif`;
+                const ax = Math.min(W - 30, Math.max(30 * opt.fs, X(0))), ay = Math.min(H - 20 * opt.fs, Math.max(16, Y(0)));
+                const span = (x2 - x1) / Math.PI;
+                const sx = isPi ? Math.PI * (span <= 2 ? 0.25 : span <= 5 ? 0.5 : niceStep(span)) : niceStep(x2 - x1);
+                const sy = niceStep(y2 - y1), num = v => String(+v.toFixed(6)), numX = v => isPi ? piLabel(v) : num(v);
+                for (let v = Math.ceil(x1 / sx) * sx; v <= x2; v += sx) {
+                    line(X(v), 0, X(v), H, '#e2e8f0', 1);
+                    g.fillStyle = '#475569'; g.textAlign = 'center'; g.fillText(numX(v), X(v), ay + 15 * opt.fs);
+                }
+                for (let v = Math.ceil(y1 / sy) * sy; v <= y2; v += sy) {
+                    line(0, Y(v), W, Y(v), '#e2e8f0', 1);
+                    g.fillStyle = '#475569'; g.textAlign = 'right';
+                    if (Math.abs(v) > sy / 2) g.fillText(num(v), ax - 5, Y(v) + 4);
+                }
+                line(0, Y(0), W, Y(0), '#0f172a', 1.5); line(X(0), 0, X(0), H, '#0f172a', 1.5);
+                const colors = opt.color ? Array(4).fill(opt.color) : ['#0d9488', '#d97706', '#7c3aed', '#78350f'];
+                fns.forEach((f, n) => {
+                    g.strokeStyle = colors[n]; g.lineWidth = 3; g.beginPath();
+                    let prev = null;
+                    if (!f) { g.moveTo(X(vert[n]), 0); g.lineTo(X(vert[n]), H); }
+                    for (let px = 0; f && px <= W; px += 0.5) {
+                        const py = Y(f(x1 + px / W * (x2 - x1)));
+                        const ok = Number.isFinite(py) && py > -H && py < 2 * H;
+                        // lompatan besar berarti asimtot: garis diputus
+                        if (ok && prev !== null && Math.abs(py - prev) < H / 2) g.lineTo(px, py);
+                        else if (ok) g.moveTo(px, py);
+                        prev = ok ? py : null;
+                    }
+                    g.stroke();
+                    g.setLineDash([]);
+                    g.fillStyle = colors[n]; g.textAlign = 'left'; g.font = `600 ${Math.round(16 * opt.fs)}px Inter, sans-serif`;
+                    g.fillText(lines[n], 12, (24 + n * 22) * opt.fs);
+                });
+                // titik potong digambar paling akhir agar tidak tertutup kurva
+                const RED = '#dc2626', BLUE = '#2563eb';
+                const short = v => String(+v.toFixed(2)), used = [];
+                const dot = (x, y, color, label) => {
+                    if (x < x1 || x > x2 || y < y1 || y > y2) return;
+                    const px = X(x), py = Y(y);
+                    g.fillStyle = color; g.beginPath(); g.arc(px, py, 6, 0, 2 * Math.PI); g.fill();
+                    g.font = `700 ${Math.round(14 * opt.fs)}px Inter, sans-serif`; g.textAlign = 'left';
+                    const tx = Math.min(px + 8, W - g.measureText(label).width - 4);
+                    let ty = Math.max(py - 9, 14);
+                    while (used.some(u => Math.abs(u[0] - tx) < 70 * opt.fs && Math.abs(u[1] - ty) < 15 * opt.fs)) ty += 16 * opt.fs;
+                    used.push([tx, ty]); g.fillText(label, tx, ty);
+                };
+                fns.forEach((f, n) => {
+                    if (!f) {
+                        const a = vert[n];
+                        if (opt.x) dot(a, 0, RED, `(${isPi ? piLabel(a) : short(a)}, 0)`);
+                        return;
+                    }
+                    if (opt.x) findRoots(f, x1, x2).forEach(r => dot(r, 0, RED, `(${isPi ? piLabel(r) : short(r)}, 0)`));
+                    const c = f(0);
+                    if (opt.y && Number.isFinite(c)) dot(0, c, BLUE, `(0, ${short(c)})`);
+                });
+                g.font = `700 ${Math.round(13 * opt.fs)}px Inter, sans-serif`; g.textAlign = 'right';
+                if (opt.x) { g.fillStyle = RED; g.fillText('● Titik potong sumbu x', W - 10, H - 10 - (opt.y ? 18 * opt.fs : 0)); }
+                if (opt.y) { g.fillStyle = BLUE; g.fillText('● Titik potong sumbu y', W - 10, H - 10); }
+                if (opt.boundary) { g.strokeStyle = '#000'; g.lineWidth = 3; g.strokeRect(0, 0, W, H); return cv; }
+                return cv.toDataURL('image/png');
+            }
+
+            // ----- Daerah penyelesaian program linear -----
+            function parseLinear(src) {
+                const out = { a: 0, b: 0, c: 0 };
+                const terms = src.match(/[+-]?[^+-]+/g);
+                if (!terms || terms.join('') !== src) throw new Error('Penulisan tidak dikenali: ' + src);
+                terms.forEach(t => {
+                    const m = t.match(/^([+-]?)(\d+(?:\.\d+)?(?:\/\d+)?)?\*?([xy])?$/);
+                    if (!m || (!m[2] && !m[3])) throw new Error('Suku tidak dikenali: ' + t);
+                    const [p, q] = (m[2] || '1').split('/');
+                    const v = (m[1] === '-' ? -1 : 1) * p / (q || 1);
+                    out[m[3] === 'x' ? 'a' : m[3] === 'y' ? 'b' : 'c'] += v;
+                });
+                return out;
+            }
+            const tidy = s => s.toLowerCase().replace(/\s+/g, '').replace(/<=|=</g, '≤').replace(/>=|=>/g, '≥').replace(/[−–]/g, '-').replace(/,/g, '.');
+
+            // setiap syarat dinyatakan sebagai a*x + b*y <= c
+            function parseConstraints(lines) {
+                return lines.flatMap(src => {
+                    const part = tidy(src).split(/([<>≤≥])/);
+                    if (part.length < 3) throw new Error('Tanda pertidaksamaan tidak ada: ' + src);
+                    const res = [];
+                    for (let i = 1; i < part.length; i += 2) {
+                        const L = parseLinear(part[i - 1]), R = parseLinear(part[i + 1]);
+                        const k = '<≤'.includes(part[i]) ? 1 : -1;
+                        const con = { a: k * (L.a - R.a), b: k * (L.b - R.b), c: k * (R.c - L.c), strict: '<>'.includes(part[i]), text: src };
+                        if (!con.a && !con.b) throw new Error('Tidak memuat x atau y: ' + src);
+                        res.push(con);
+                    }
+                    return res;
+                });
+            }
+
+            const holds = (c, x, y) => c.a * x + c.b * y <= c.c + 1e-7;
+            function cornerPoints(cons) {
+                const pts = [];
+                cons.forEach((p, i) => cons.slice(i + 1).forEach(q => {
+                    const d = p.a * q.b - q.a * p.b;
+                    if (Math.abs(d) < 1e-9) return;
+                    const x = (p.c * q.b - q.c * p.b) / d + 0, y = (p.a * q.c - q.a * p.c) / d + 0;
+                    if (cons.every(c => holds(c, x, y)) && !pts.some(r => Math.hypot(r.x - x, r.y - y) < 1e-6))
+                        pts.push({ x, y, open: cons.some(c => c.strict && Math.abs(c.a * x + c.b * y - c.c) < 1e-7) });
+                }));
+                return pts;
+            }
+            // potong poligon dengan satu setengah bidang
+            function clipPoly(poly, c) {
+                const val = p => c.a * p[0] + c.b * p[1] - c.c;
+                return poly.flatMap((p, i) => {
+                    const q = poly[(i + 1) % poly.length], u = val(p), v = val(q), res = [];
+                    if (u <= 1e-9) res.push(p);
+                    if (u * v < -1e-12) { const t = u / (u - v); res.push([p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])]); }
+                    return res;
+                });
+            }
+            // adakah arah tak terbatas yang membuat z terus naik (sign 1) atau turun (sign -1)
+            function unbounded(cons, z, sign) {
+                const dirs = cons.flatMap(c => [[-c.b, c.a], [c.b, -c.a], [-c.a, -c.b]]);
+                return dirs.some(([x, y]) => cons.every(c => c.a * x + c.b * y <= 1e-9) && sign * (z.a * x + z.b * y) > 1e-9);
+            }
+
+            function buildRegion(lines, objText, box, auto) {
+                const cons = parseConstraints(lines), pts = cornerPoints(cons);
+                const z = objText ? parseLinear(tidy(objText).replace(/^(z|f\(x\.y\))=/, '')) : null;
+                let [x1, x2, y1, y2] = box;
+                if (auto) {
+                    const all = pts.map(p => [p.x, p.y]).concat([[0, 0]]);
+                    cons.forEach(c => { if (c.a) all.push([c.c / c.a, 0]); if (c.b) all.push([0, c.c / c.b]); });
+                    const range = k => {
+                        const v = all.map(p => p[k]), lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo || 10) * 0.15;
+                        return [lo - pad, hi + pad];
+                    };
+                    [x1, x2] = range(0); [y1, y2] = range(1);
+                }
+                let poly = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]];
+                cons.forEach(c => { poly = clipPoly(poly, c); });
+                if (poly.length < 3 && !pts.length) throw new Error('Tidak ada daerah penyelesaian pada batas gambar ini.');
+
+                const W = 720, H = 540, cv = document.createElement('canvas');
+                cv.width = W; cv.height = H;
+                const g = cv.getContext('2d');
+                const X = x => (x - x1) / (x2 - x1) * W, Y = y => H - (y - y1) / (y2 - y1) * H;
+                const line = (a, b, c, d, color, lw, dash = []) => { g.strokeStyle = color; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); g.setLineDash([]); };
+                g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+
+                // arsiran hanya pada daerah penyelesaian
+                if (opt.shade && poly.length > 2) {
+                    g.save(); g.beginPath();
+                    poly.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](X(x), Y(y)));
+                    g.closePath(); g.fillStyle = opt.color || '#0d9488'; g.globalAlpha = 0.12; g.fill(); g.globalAlpha = 1; g.clip();
+                    for (let d = -H; d < W; d += 14) line(d, H, d + H, 0, opt.color || '#0d9488', 1.2);
+                    g.restore();
+                }
+                const ax = Math.min(W - 30, Math.max(34 * opt.fs, X(0))), ay = Math.min(H - 20 * opt.fs, Math.max(16, Y(0)));
+                const sx = niceStep(x2 - x1), sy = niceStep(y2 - y1), num = v => String(+v.toFixed(2));
+                g.font = `${Math.round(13 * opt.fs)}px Inter, sans-serif`; g.fillStyle = '#475569';
+                g.textAlign = 'center';
+                for (let v = Math.ceil(x1 / sx) * sx; v <= x2; v += sx) { line(X(v), ay - 4, X(v), ay + 4, '#0f172a', 1); g.fillText(num(v), X(v), ay + 17 * opt.fs); }
+                g.textAlign = 'right';
+                for (let v = Math.ceil(y1 / sy) * sy; v <= y2; v += sy) { line(ax - 4, Y(v), ax + 4, Y(v), '#0f172a', 1); if (Math.abs(v) > sy / 2) g.fillText(num(v), ax - 7, Y(v) + 4); }
+                line(0, Y(0), W, Y(0), '#0f172a', 1.5); line(X(0), 0, X(0), H, '#0f172a', 1.5);
+
+                const colors = opt.color ? Array(8).fill(opt.color) : ['#d97706', '#7c3aed', '#2563eb', '#be185d', '#78350f', '#4d7c0f', '#0369a1', '#334155'];
+                cons.forEach((c, i) => {
+                    const color = colors[i % 8], dash = c.strict ? [10, 7] : [];
+                    if (c.b) line(X(x1), Y((c.c - c.a * x1) / c.b), X(x2), Y((c.c - c.a * x2) / c.b), color, 2.5, dash);
+                    else line(X(c.c / c.a), 0, X(c.c / c.a), H, color, 2.5, dash);
+                    g.fillStyle = color; g.font = `600 ${Math.round(15 * opt.fs)}px Inter, sans-serif`; g.textAlign = 'right';
+                    g.fillText(c.text, W - 10, (22 + i * 20) * opt.fs);
+                });
+                const shown = p => {
+                    const onX = Math.abs(p.y) < 1e-7, onY = Math.abs(p.x) < 1e-7;
+                    return (onX && opt.x) || (onY && opt.y) || (!onX && !onY && opt.corner);
+                };
+                pts.filter(shown).forEach(p => {
+                    g.beginPath(); g.arc(X(p.x), Y(p.y), 6, 0, 2 * Math.PI);
+                    g.fillStyle = p.open ? '#fff' : '#dc2626'; g.fill(); g.strokeStyle = '#dc2626'; g.lineWidth = 2; g.stroke();
+                    const label = `(${num(p.x)}, ${num(p.y)})`;
+                    g.font = `700 ${Math.round(14 * opt.fs)}px Inter, sans-serif`; g.textAlign = 'left'; g.fillStyle = '#991b1b';
+                    g.fillText(label, Math.min(X(p.x) + 9, W - g.measureText(label).width - 4), Math.max(Y(p.y) - 9, 14));
+                });
+                if (!z || !pts.length) return cv.toDataURL('image/png');
+
+                // tabel nilai fungsi objektif di bawah grafik
+                const val = p => z.a * p.x + z.b * p.y + z.c;
+                const rows = pts.map(p => `(${num(p.x)}, ${num(p.y)}) → z = ${num(val(p))}${p.open ? ' (titik tidak termasuk)' : ''}`);
+                [['maksimum', 1], ['minimum', -1]].forEach(([nama, s]) => {
+                    if (unbounded(cons, z, s)) { rows.push(`Nilai ${nama}: tidak ada`); return; }
+                    const best = pts.reduce((m, p) => s * val(p) > s * val(m) ? p : m);
+                    rows.push(`Nilai ${nama}: ${best.open ? 'tidak tercapai' : num(val(best))}`);
+                });
+                const out = document.createElement('canvas');
+                out.width = W; out.height = H + (rows.length * 22 + 36) * opt.fs;
+                const o = out.getContext('2d');
+                o.fillStyle = '#fff'; o.fillRect(0, 0, W, out.height); o.drawImage(cv, 0, 0);
+                o.fillStyle = '#0f172a'; o.font = `600 ${Math.round(16 * opt.fs)}px Inter, sans-serif`;
+                [objText, ...rows].forEach((r, i) => o.fillText(r, 16, H + (24 + i * 22) * opt.fs));
+                return out.toDataURL('image/png');
+            }
+
+            // gambar ulang grafik yang sudah ada dengan warna pilihan
+            function recolorGraph(obj, color) {
+                const { isRegion, args, style } = obj.graph;
+                opt = { ...style, color };
+                obj.src = (isRegion ? buildRegion : buildGraph)(...args);
+                obj.graph = { isRegion, args, style: opt };
+            }
+
+            const modalGraph = document.getElementById('modal-graph');
+            const graphInput = document.getElementById('graph-input');
+            const graphError = document.getElementById('graph-error');
+            graphInput.addEventListener('keydown', e => e.stopPropagation());
+            document.getElementById('graph-obj').addEventListener('keydown', e => e.stopPropagation());
+            document.getElementById('btn-open-graph').addEventListener('click', () => { commitTextEditor(); graphError.textContent = ''; modalGraph.classList.remove('hidden'); graphInput.focus(); });
+            document.getElementById('graph-cancel').addEventListener('click', () => modalGraph.classList.add('hidden'));
+            document.getElementById('graph-unit').addEventListener('change', e => {
+                const [lx, ly] = { rad: [10, 10], pi: [2, 3], deg: [360, 3] }[e.target.value];
+                [['x1', -lx], ['x2', lx], ['y1', -ly], ['y2', ly]].forEach(([id, v]) => document.getElementById('graph-' + id).value = v);
+            });
+            document.getElementById('graph-font').addEventListener('input', e => document.getElementById('graph-font-val').textContent = Math.round(e.target.value * 100) + '%');
+            document.getElementById('graph-draw').addEventListener('click', () => {
+                const on = id => document.getElementById('show-' + id).checked;
+                opt = { x: on('x'), y: on('y'), corner: on('corner'), shade: on('shade'), fs: Number(document.getElementById('graph-font').value) };
+                const lines = graphInput.value.split('\n').map(l => l.trim()).filter(Boolean);
+                const [x1, x2, y1, y2] = ['x1', 'x2', 'y1', 'y2'].map(id => parseFloat(document.getElementById('graph-' + id).value));
+                if (!lines.length) { graphError.textContent = 'Tulis minimal satu fungsi.'; return; }
+                if (!(x2 > x1 && y2 > y1)) { graphError.textContent = 'Batas "sampai" harus lebih besar dari batas "dari".'; return; }
+                const isRegion = lines.some(l => /[<>≤≥]/.test(l));
+                if (lines.length > (isRegion ? 8 : 4)) { graphError.textContent = `Maksimal ${isRegion ? 8 : 4} baris.`; return; }
+                try {
+                    const args = isRegion
+                        ? [lines, document.getElementById('graph-obj').value.trim(), [x1, x2, y1, y2], document.getElementById('graph-auto').checked]
+                        : [lines, x1, x2, y1, y2, document.getElementById('graph-unit').value];
+                    const src = (isRegion ? buildRegion : buildGraph)(...args);
+                    const probe = atob(src.split(',')[1].slice(0, 32));
+                    const at = i => probe.charCodeAt(i) * 256 + probe.charCodeAt(i + 1);
+                    const iw = at(18), ih = at(22); // ukuran gambar PNG
+                    const k = Math.min(1, mainCanvas.width * 0.8 / iw, mainCanvas.height * 0.9 / ih);
+                    const obj = { id: nextId(), type: 'image', src, w: iw * k, h: ih * k, x: (mainCanvas.width - iw * k) / 2, y: (mainCanvas.height - ih * k) / 2, rotation: 0, graph: { isRegion, args, style: opt } };
+                    currentPage().objects.push(obj);
+                    selectTool('select');
+                    state.selectedIds = [obj.id];
+                    commitHistory(); renderMain(); renderOverlay(); updateFloatingBar();
+                    modalGraph.classList.add('hidden');
+                } catch (err) { graphError.textContent = err.message; }
+            });
+
+            // ----- Simpan otomatis -----
+            const AUTOSAVE_KEY = 'sakti_ptv_autosave_v1';
+            const snapshotPages = () => JSON.stringify({ index: state.currentPageIndex, pages: state.pages.map(p => ({ bg: p.bg, objects: p.objects })) });
+            let lastSaved = '', saveFailed = false;
+            try {
+                const saved = JSON.parse(localStorage.getItem(AUTOSAVE_KEY));
+                if (saved && saved.pages && saved.pages.length) {
+                    state.pages = saved.pages.map(p => {
+                        const pg = createPage(p.bg);
+                        pg.objects = p.objects || [];
+                        pg.history = [JSON.stringify(pg.objects)];
+                        return pg;
+                    });
+                    state.currentPageIndex = Math.min(saved.index || 0, state.pages.length - 1);
+                }
+            } catch (_) {}
+            function autoSave() {
+                if (state.isPointerDown) return;
+                const snap = snapshotPages();
+                if (snap === lastSaved) return;
+                try {
+                    localStorage.setItem(AUTOSAVE_KEY, snap);
+                    lastSaved = snap; saveFailed = false;
+                } catch (_) {
+                    if (!saveFailed) showToast('Simpan otomatis gagal (penyimpanan penuh). Simpan sebagai Proyek.');
+                    saveFailed = true;
+                }
+            }
+            setInterval(autoSave, 3000);
+            window.addEventListener('pagehide', () => { commitTextEditor(); autoSave(); });
+            window.addEventListener('beforeunload', e => {
+                commitTextEditor(); autoSave();
+                if (saveFailed) { e.preventDefault(); e.returnValue = ''; }
+            });
+            let savedMapel = 'mat';
+            try { savedMapel = localStorage.getItem('sakti_ptv_mapel') || 'mat'; } catch (_) {}
+            applyMapel(savedMapel);
 
             window.addEventListener('resize', resizeCanvases);
             if (typeof ResizeObserver !== 'undefined') {

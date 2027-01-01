@@ -3931,6 +3931,17 @@
                 if (b) document.execCommand('insertText', false, b.textContent);
             });
 
+            BUILTIN_TEMPLATES.push(tpl('Limas Segitiga', () => [
+                ...mkPath('0,150 80,200 200,150'), ...mkPath('0,150 200,150', 'dashed'),
+                ...mkPath('95,0 0,150'), ...mkPath('95,0 80,200'), ...mkPath('95,0 200,150'),
+                mkText(87,-30,'T'), mkText(-26,140,'A'), mkText(72,204,'B'), mkText(204,140,'C')
+            ]));
+
+            BUILTIN_TEMPLATES.push(tpl('Limas Segitiga Polos', () => [
+                ...mkPath('0,150 80,200 200,150'), ...mkPath('0,150 200,150', 'dashed'),
+                ...mkPath('95,0 0,150'), ...mkPath('95,0 80,200'), ...mkPath('95,0 200,150')
+            ]));
+
             const TEMPLATE_MAPEL = {
                 mat: { nama: 'Matematika', label: 'Bangun Ruang 2D', list: BUILTIN_TEMPLATES },
                 fis: { nama: 'Fisika', label: 'Fisika', list: FISIKA },
